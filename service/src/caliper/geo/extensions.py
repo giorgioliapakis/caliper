@@ -435,3 +435,136 @@ def summarize_multicell_curve(
         saturation_ratio=sat_ratio,
         interpretation=interp,
     )
+
+
+@dataclass(frozen=True)
+class PulsedGeoWave:
+    wave: int
+    start_date: str
+    end_date: str
+    cooldown_end_date: str
+    treatment_geos: list[str]
+    control_geos: list[str]
+    mde: float
+    r2: float
+    budget_pct: float
+
+
+@dataclass(frozen=True)
+class PulsedGeoSchedule:
+    channel_id: str
+    experiment_type: str
+    pulse_days: int
+    cooldown_days: int
+    waves: list[PulsedGeoWave]
+    warnings: list[str]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "channel_id": self.channel_id,
+            "experiment_type": self.experiment_type,
+            "pulse_days": self.pulse_days,
+            "cooldown_days": self.cooldown_days,
+            "waves": [asdict(w) for w in self.waves],
+            "warnings": self.warnings,
+        }
+
+
+def design_pulsed_geo(
+    frame: pd.DataFrame,
+    *,
+    channel_id: str,
+    start_date: Any,
+    kpi: str = "conversions",
+    experiment_type: str = "heavy_up",
+    budget_pct: float = 0.35,
+    n_waves: int = 3,
+    pulse_days: int = 21,
+    cooldown_days: int = 14,
+    max_conversions_percent: float = 0.2,
+    n_candidates: int = 10_000,
+    seed: int = 42,
+    engine: GeoEngine | str = "caliper",
+) -> PulsedGeoSchedule:
+    """Design a rotating pulsed geo-experiment schedule across disjoint geo waves.
+
+    Enforces minimum pulse duration (>= 14 days for ad-platform learning stability)
+    and mandatory cooldown gaps (>= 14 days to avoid carryover contamination), and
+    excludes previously pulsed geos from subsequent waves so no region is toggled
+    back and forth.
+    """
+    from datetime import date as _date
+
+    if pulse_days < 14:
+        raise ValueError(
+            f"pulse_days={pulse_days} is too short for ad-platform learning phase (minimum 14 days)"
+        )
+    if cooldown_days < 14:
+        raise ValueError(
+            f"cooldown_days={cooldown_days} is too short to prevent carryover contamination (minimum 14 days)"
+        )
+    if n_waves < 2:
+        raise ValueError("n_waves must be >= 2 for a rotating pulsed schedule")
+
+    cur_start = _date.fromisoformat(str(start_date)) if not isinstance(start_date, _date) else start_date
+    warnings: list[str] = []
+    if abs(budget_pct) < 0.20:
+        warnings.append(
+            f"Pulse size {budget_pct:+.0%} is small; under high organic/PLG noise, pulses "
+            "smaller than +/-20% typically have low power unless pooled over many waves."
+        )
+
+    used_treated: set[str] = set()
+    waves: list[PulsedGeoWave] = []
+    exp_enum = GeoExperimentType(experiment_type)
+
+    for w in range(1, n_waves + 1):
+        req = GeoDesignRequest(
+            kpi=kpi,
+            cells=[
+                GeoCell(
+                    experiment_type=exp_enum,
+                    channel_ids=[channel_id],
+                    budget_pct=float(budget_pct),
+                )
+            ],
+            experiment_duration_days=pulse_days,
+            max_conversions_percent=max_conversions_percent,
+            excluded_geos=sorted(used_treated),
+            n_candidates=n_candidates,
+            n_ranked_candidates=40,
+            design_output_count=1,
+            seed=seed + w,
+        )
+        ds = _design(frame, req, engine=engine)
+        if not ds.designs:
+            warnings.append(f"Could not find a valid disjoint design for wave {w}; stopped early.")
+            break
+        d0 = ds.designs[0]
+        c0 = d0.cells[0]
+        wave_end = cur_start + timedelta(days=pulse_days - 1)
+        cd_end = wave_end + timedelta(days=cooldown_days)
+        waves.append(
+            PulsedGeoWave(
+                wave=w,
+                start_date=cur_start.isoformat(),
+                end_date=wave_end.isoformat(),
+                cooldown_end_date=cd_end.isoformat(),
+                treatment_geos=list(c0.treatment_geos),
+                control_geos=list(d0.control_geos),
+                mde=round(float(c0.mde), 4),
+                r2=round(float(c0.r2), 4),
+                budget_pct=float(budget_pct),
+            )
+        )
+        used_treated.update(c0.treatment_geos)
+        cur_start = cd_end + timedelta(days=1)
+
+    return PulsedGeoSchedule(
+        channel_id=channel_id,
+        experiment_type=experiment_type,
+        pulse_days=pulse_days,
+        cooldown_days=cooldown_days,
+        waves=waves,
+        warnings=warnings,
+    )

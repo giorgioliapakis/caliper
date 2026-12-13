@@ -297,3 +297,101 @@ def register(app: typer.Typer) -> None:
     app.command("diagnose")(diagnose_cmd)
     app.command("anomalies")(anomalies_cmd)
     app.command("iterate")(iterate_cmd)
+    app.command("screen-controls")(screen_controls_cmd)
+    app.command("tv-roi")(tv_roi_cmd)
+    app.command("voi-roadmap")(voi_roadmap_cmd)
+
+
+def screen_controls_cmd(
+    folder: Annotated[Path, typer.Argument(help="Validated data-contract folder.")],
+    min_gain: Annotated[
+        float, typer.Option(help="Minimum out-of-sample RMSE reduction fraction to accept.")
+    ] = 0.005,
+    mediator_corr: Annotated[
+        float, typer.Option(help="Lagged spend correlation threshold for mediator rejection.")
+    ] = 0.65,
+    json_: JsonOpt = False,
+) -> None:
+    """Proactively screen control columns in `controls_daily` without requiring an anomaly.
+
+    Checks each control for post-treatment mediator leakage, spend collinearity, and
+    time-blocked out-of-sample KPI prediction gain.
+    """
+    from caliper.controls_screen import screen_controls
+
+    try:
+        wk, _, _ = _load_folder_dataset(folder)
+    except Exception as exc:
+        emit(Envelope.failure("E_BAD_DATA", str(exc)), json_)
+
+    res = screen_controls(
+        wk,
+        min_oos_gain_pct=min_gain,
+        mediator_corr_threshold=mediator_corr,
+    )
+    emit(Envelope.success(res.to_dict()), json_)
+
+
+def tv_roi_cmd(
+    folder: Annotated[Path, typer.Argument(help="Validated data-contract folder.")],
+    knots: Annotated[int, typer.Option(help="Smooth time knots across the date range.")] = 5,
+    json_: JsonOpt = False,
+) -> None:
+    """Estimate smooth time-varying channel ROI with 90% intervals and drift diagnosis."""
+    from caliper.time_varying import estimate_time_varying_roi
+
+    try:
+        wk, _, _ = _load_folder_dataset(folder)
+    except Exception as exc:
+        emit(Envelope.failure("E_BAD_DATA", str(exc)), json_)
+
+    res = estimate_time_varying_roi(wk, n_knots=knots)
+    emit(Envelope.success(res.to_dict()), json_)
+
+
+def voi_roadmap_cmd(
+    folder: Annotated[Path, typer.Argument(help="Validated data-contract folder.")],
+    horizon_quarters: Annotated[int, typer.Option(help="Planning horizon in quarters.")] = 4,
+    test_weeks: Annotated[int, typer.Option(help="Holdout duration in weeks.")] = 4,
+    holdout_share: Annotated[float, typer.Option(help="Share of geos held out.")] = 0.20,
+    chains: Annotated[int, typer.Option(help="MCMC chains per multiverse member.")] = 2,
+    warmup: Annotated[int, typer.Option(help="Warmup draws per chain.")] = 250,
+    draws: Annotated[int, typer.Option(help="Posterior draws per chain.")] = 250,
+    seed: Annotated[int, typer.Option(help="Random seed.")] = 42,
+    json_: JsonOpt = False,
+) -> None:
+    """Compute multi-quarter net expected dollar VOI for geo-testing each channel."""
+    from caliper.engines.response import StackedResponseSurface
+    from caliper.multiverse import run_multiverse
+    from caliper.voi_multi import compute_multi_quarter_voi
+
+    try:
+        wk, base_spec, _ = _load_folder_dataset(folder)
+    except Exception as exc:
+        emit(Envelope.failure("E_BAD_DATA", str(exc)), json_)
+
+    spec = base_spec.model_copy(
+        update={
+            "sampler": SamplerSettings(
+                chains=chains,
+                warmup=warmup,
+                draws=draws,
+                seed=seed,
+                target_accept=0.9,
+                init_radius=0.5,
+            )
+        }
+    )
+    mv = run_multiverse(spec, wk)
+    surf = StackedResponseSurface.from_multiverse(
+        mv, wk, horizon_weeks=13, n_mixture_draws=800, seed=seed
+    )
+    res = compute_multi_quarter_voi(
+        surf,
+        mv.stacked_roi_draws,
+        horizon_quarters=horizon_quarters,
+        test_weeks=test_weeks,
+        holdout_share=holdout_share,
+        seed=seed,
+    )
+    emit(Envelope.success(res.to_dict()), json_)

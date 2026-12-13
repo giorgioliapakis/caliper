@@ -678,5 +678,149 @@ def improve_model(
     return Envelope.success(res.to_dict()).model_dump(mode="json")
 
 
+@server.tool(
+    description="Proactively screen control columns in the workspace's loaded dataset without "
+    "requiring an anomaly. Flags post-treatment mediator leakage, spend collinearity, and "
+    "time-blocked out-of-sample KPI RMSE gain, returning `accept` or `reject_*` per control."
+)
+def screen_controls(
+    workspace: str = "default",
+    min_oos_gain_pct: float = 0.005,
+    mediator_corr_threshold: float = 0.65,
+) -> dict[str, Any]:
+    from caliper.contracts import ChannelSpec, ModelSpec
+    from caliper.controls_screen import screen_controls as _screen
+    from caliper.datasets import load_snapshot
+    from caliper.engines.checks import conform
+
+    with _session() as s:
+        if (denied := _gate(s, workspace)) is not None:
+            return denied
+        dh = queries.data_health(s, workspace)
+        snap_id = (dh or {}).get("snapshot_id")
+        if not snap_id:
+            return Envelope.failure("E_NO_DATA", "No data snapshot loaded.").model_dump(mode="json")
+        ds = load_snapshot(s, snap_id)
+    base_spec = ModelSpec(
+        kpi="revenue" if ds.revenue_per_kpi is None else "conversions",
+        kpi_is_revenue=ds.revenue_per_kpi is None,
+        time_grain="week",
+        geo_level="region",
+        channels=[ChannelSpec(name=c, spend_column=c) for c in ds.channels],
+        controls=list(ds.control_names),
+        seasonality="knots",
+        geo_scale="kpi",
+    )
+    wk, _ = conform(base_spec, ds)
+    res = _screen(
+        wk,
+        min_oos_gain_pct=min_oos_gain_pct,
+        mediator_corr_threshold=mediator_corr_threshold,
+    )
+    return Envelope.success(res.to_dict()).model_dump(mode="json")
+
+
+@server.tool(
+    description="Estimate smooth time-varying channel ROI with 90% intervals and diagnose "
+    "whether efficiency drops are consistent with saturation vs. creative fatigue or drift."
+)
+def time_varying_roi(
+    workspace: str = "default",
+    n_knots: int = 5,
+) -> dict[str, Any]:
+    from caliper.contracts import ChannelSpec, ModelSpec
+    from caliper.datasets import load_snapshot
+    from caliper.engines.checks import conform
+    from caliper.time_varying import estimate_time_varying_roi
+
+    with _session() as s:
+        if (denied := _gate(s, workspace)) is not None:
+            return denied
+        dh = queries.data_health(s, workspace)
+        snap_id = (dh or {}).get("snapshot_id")
+        if not snap_id:
+            return Envelope.failure("E_NO_DATA", "No data snapshot loaded.").model_dump(mode="json")
+        ds = load_snapshot(s, snap_id)
+    base_spec = ModelSpec(
+        kpi="revenue" if ds.revenue_per_kpi is None else "conversions",
+        kpi_is_revenue=ds.revenue_per_kpi is None,
+        time_grain="week",
+        geo_level="region",
+        channels=[ChannelSpec(name=c, spend_column=c) for c in ds.channels],
+        controls=list(ds.control_names),
+        seasonality="knots",
+        geo_scale="kpi",
+    )
+    wk, _ = conform(base_spec, ds)
+    return Envelope.success(estimate_time_varying_roi(wk, n_knots=n_knots).to_dict()).model_dump(
+        mode="json"
+    )
+
+
+@server.tool(
+    description="Compute multi-quarter net expected dollar Value of Information (VOI) for "
+    "geo-testing each channel, comparing expected multi-quarter budget profit gain against "
+    "the holdout cost and returning `run_test` or `skip_test` per channel."
+)
+def voi_roadmap(
+    workspace: str = "default",
+    horizon_quarters: int = 4,
+    test_weeks: int = 4,
+    holdout_share: float = 0.20,
+    chains: int = 2,
+    warmup: int = 250,
+    draws: int = 250,
+    seed: int = 42,
+) -> dict[str, Any]:
+    from caliper.contracts import ChannelSpec, ModelSpec
+    from caliper.contracts.spec import SamplerSettings
+    from caliper.datasets import load_snapshot
+    from caliper.engines.checks import conform
+    from caliper.engines.response import StackedResponseSurface
+    from caliper.multiverse import run_multiverse
+    from caliper.voi_multi import compute_multi_quarter_voi
+
+    with _session() as s:
+        if (denied := _gate(s, workspace)) is not None:
+            return denied
+        dh = queries.data_health(s, workspace)
+        snap_id = (dh or {}).get("snapshot_id")
+        if not snap_id:
+            return Envelope.failure("E_NO_DATA", "No data snapshot loaded.").model_dump(mode="json")
+        ds = load_snapshot(s, snap_id)
+    base_spec = ModelSpec(
+        kpi="revenue" if ds.revenue_per_kpi is None else "conversions",
+        kpi_is_revenue=ds.revenue_per_kpi is None,
+        time_grain="week",
+        geo_level="region",
+        channels=[ChannelSpec(name=c, spend_column=c) for c in ds.channels],
+        controls=list(ds.control_names),
+        seasonality="knots",
+        geo_scale="kpi",
+        sampler=SamplerSettings(
+            chains=chains,
+            warmup=warmup,
+            draws=draws,
+            seed=seed,
+            target_accept=0.9,
+            init_radius=0.5,
+        ),
+    )
+    wk, _ = conform(base_spec, ds)
+    mv = run_multiverse(base_spec, wk)
+    surf = StackedResponseSurface.from_multiverse(
+        mv, wk, horizon_weeks=13, n_mixture_draws=800, seed=seed
+    )
+    res = compute_multi_quarter_voi(
+        surf,
+        mv.stacked_roi_draws,
+        horizon_quarters=horizon_quarters,
+        test_weeks=test_weeks,
+        holdout_share=holdout_share,
+        seed=seed,
+    )
+    return Envelope.success(res.to_dict()).model_dump(mode="json")
+
+
 def main() -> None:  # pragma: no cover
     server.run("stdio")
