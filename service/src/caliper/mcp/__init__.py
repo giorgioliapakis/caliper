@@ -822,5 +822,118 @@ def voi_roadmap(
     return Envelope.success(res.to_dict()).model_dump(mode="json")
 
 
+@server.tool(
+    description="Run a Brand Blind-Spot Map on the workspace's loaded dataset: sweeps planted-truth "
+    "spike-in probes across multiple spend shares (e.g. 2%, 5%, 10%, 20%) to find the exact "
+    "minimum channel size MMM can reliably detect on this dataset vs. channels that need geo tests."
+)
+def blindspot_map(
+    workspace: str = "default",
+    spend_shares: list[float] | None = None,
+    true_roi: float = 2.0,
+    chains: int = 2,
+    warmup: int = 250,
+    draws: int = 250,
+    seed: int = 42,
+) -> dict[str, Any]:
+    from caliper.blindspot import run_blindspot_map
+    from caliper.contracts import ChannelSpec, ModelSpec
+    from caliper.contracts.spec import SamplerSettings
+    from caliper.datasets import load_snapshot
+    from caliper.engines.checks import conform
+
+    with _session() as s:
+        if (denied := _gate(s, workspace)) is not None:
+            return denied
+        dh = queries.data_health(s, workspace)
+        snap_id = (dh or {}).get("snapshot_id")
+        if not snap_id:
+            return Envelope.failure("E_NO_DATA", "No data snapshot loaded.").model_dump(mode="json")
+        ds = load_snapshot(s, snap_id)
+    base_spec = ModelSpec(
+        kpi="revenue" if ds.revenue_per_kpi is None else "conversions",
+        kpi_is_revenue=ds.revenue_per_kpi is None,
+        time_grain="week",
+        geo_level="region",
+        channels=[ChannelSpec(name=c, spend_column=c) for c in ds.channels],
+        controls=list(ds.control_names),
+        seasonality="knots",
+        geo_scale="kpi",
+        sampler=SamplerSettings(
+            chains=chains,
+            warmup=warmup,
+            draws=draws,
+            seed=seed,
+            target_accept=0.9,
+            init_radius=0.5,
+        ),
+    )
+    wk, _ = conform(base_spec, ds)
+    shares = tuple(spend_shares) if spend_shares else (0.02, 0.05, 0.10, 0.20)
+    res = run_blindspot_map(base_spec, wk, spend_shares=shares, true_roi=true_roi, seed=seed)
+    return Envelope.success(res.to_dict()).model_dump(mode="json")
+
+
+@server.tool(
+    description="Simulate a Q1 (geo-test locked) -> Q2 (conditional on Low / Expected / High "
+    "geo-test lift) contingency budget playbook across the workspace's stacked posterior."
+)
+def contingency_playbook(
+    workspace: str = "default",
+    test_channel: str | None = None,
+    total_mult: float = 1.0,
+    chains: int = 2,
+    warmup: int = 250,
+    draws: int = 250,
+    seed: int = 42,
+) -> dict[str, Any]:
+    from caliper.contracts import ChannelSpec, ModelSpec
+    from caliper.contracts.spec import SamplerSettings
+    from caliper.datasets import load_snapshot
+    from caliper.engines.checks import conform
+    from caliper.engines.response import StackedResponseSurface
+    from caliper.multiverse import run_multiverse
+    from caliper.playbook import build_contingency_playbook
+
+    with _session() as s:
+        if (denied := _gate(s, workspace)) is not None:
+            return denied
+        dh = queries.data_health(s, workspace)
+        snap_id = (dh or {}).get("snapshot_id")
+        if not snap_id:
+            return Envelope.failure("E_NO_DATA", "No data snapshot loaded.").model_dump(mode="json")
+        ds = load_snapshot(s, snap_id)
+    base_spec = ModelSpec(
+        kpi="revenue" if ds.revenue_per_kpi is None else "conversions",
+        kpi_is_revenue=ds.revenue_per_kpi is None,
+        time_grain="week",
+        geo_level="region",
+        channels=[ChannelSpec(name=c, spend_column=c) for c in ds.channels],
+        controls=list(ds.control_names),
+        seasonality="knots",
+        geo_scale="kpi",
+        sampler=SamplerSettings(
+            chains=chains,
+            warmup=warmup,
+            draws=draws,
+            seed=seed,
+            target_accept=0.9,
+            init_radius=0.5,
+        ),
+    )
+    wk, _ = conform(base_spec, ds)
+    mv = run_multiverse(base_spec, wk)
+    surf = StackedResponseSurface.from_multiverse(
+        mv, wk, horizon_weeks=13, n_mixture_draws=800, seed=seed
+    )
+    res = build_contingency_playbook(
+        surf,
+        mv.stacked_roi_draws,
+        test_channel=test_channel,
+        total_mult=total_mult,
+    )
+    return Envelope.success(res.to_dict()).model_dump(mode="json")
+
+
 def main() -> None:  # pragma: no cover
     server.run("stdio")

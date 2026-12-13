@@ -300,6 +300,8 @@ def register(app: typer.Typer) -> None:
     app.command("screen-controls")(screen_controls_cmd)
     app.command("tv-roi")(tv_roi_cmd)
     app.command("voi-roadmap")(voi_roadmap_cmd)
+    app.command("blindspot")(blindspot_cmd)
+    app.command("playbook")(playbook_cmd)
 
 
 def screen_controls_cmd(
@@ -393,5 +395,91 @@ def voi_roadmap_cmd(
         test_weeks=test_weeks,
         holdout_share=holdout_share,
         seed=seed,
+    )
+    emit(Envelope.success(res.to_dict()), json_)
+
+
+def blindspot_cmd(
+    folder: Annotated[Path, typer.Argument(help="Validated data-contract folder.")],
+    shares: Annotated[
+        str, typer.Option(help="Comma-separated spend shares to probe (e.g. 0.02,0.05,0.10,0.20).")
+    ] = "0.02,0.05,0.10,0.20",
+    true_roi: Annotated[float, typer.Option(help="Planted ground-truth ROI for each probe.")] = 2.0,
+    chains: Annotated[int, typer.Option(help="MCMC chains per probe.")] = 2,
+    warmup: Annotated[int, typer.Option(help="Warmup draws per chain.")] = 250,
+    draws: Annotated[int, typer.Option(help="Posterior draws per chain.")] = 250,
+    seed: Annotated[int, typer.Option(help="Random seed.")] = 42,
+    json_: JsonOpt = False,
+) -> None:
+    """Map the minimum spend share where MMM reliably recovers planted truth on this dataset."""
+    from caliper.blindspot import run_blindspot_map
+
+    try:
+        wk, base_spec, _ = _load_folder_dataset(folder)
+        share_vals = tuple(float(s.strip()) for s in shares.split(",") if s.strip())
+    except Exception as exc:
+        emit(Envelope.failure("E_BAD_DATA", str(exc)), json_)
+
+    spec = base_spec.model_copy(
+        update={
+            "sampler": SamplerSettings(
+                chains=chains,
+                warmup=warmup,
+                draws=draws,
+                seed=seed,
+                target_accept=0.9,
+                init_radius=0.5,
+            )
+        }
+    )
+    res = run_blindspot_map(spec, wk, spend_shares=share_vals, true_roi=true_roi, seed=seed)
+    emit(Envelope.success(res.to_dict()), json_)
+
+
+def playbook_cmd(
+    folder: Annotated[Path, typer.Argument(help="Validated data-contract folder.")],
+    test_channel: Annotated[
+        str | None, typer.Option(help="Channel to lock in Q1 while geo-testing (default: highest uncertainty).")
+    ] = None,
+    total_mult: Annotated[
+        float, typer.Option(help="Quarterly total budget multiplier (1.0 flat, 0.8 cut, 1.2 scale).")
+    ] = 1.0,
+    chains: Annotated[int, typer.Option(help="MCMC chains per multiverse member.")] = 2,
+    warmup: Annotated[int, typer.Option(help="Warmup draws per chain.")] = 250,
+    draws: Annotated[int, typer.Option(help="Posterior draws per chain.")] = 250,
+    seed: Annotated[int, typer.Option(help="Random seed.")] = 42,
+    json_: JsonOpt = False,
+) -> None:
+    """Simulate a Q1 (test-locked) -> Q2 (conditional on Low/Mid/High test readout) budget playbook."""
+    from caliper.engines.response import StackedResponseSurface
+    from caliper.multiverse import run_multiverse
+    from caliper.playbook import build_contingency_playbook
+
+    try:
+        wk, base_spec, _ = _load_folder_dataset(folder)
+    except Exception as exc:
+        emit(Envelope.failure("E_BAD_DATA", str(exc)), json_)
+
+    spec = base_spec.model_copy(
+        update={
+            "sampler": SamplerSettings(
+                chains=chains,
+                warmup=warmup,
+                draws=draws,
+                seed=seed,
+                target_accept=0.9,
+                init_radius=0.5,
+            )
+        }
+    )
+    mv = run_multiverse(spec, wk)
+    surf = StackedResponseSurface.from_multiverse(
+        mv, wk, horizon_weeks=13, n_mixture_draws=800, seed=seed
+    )
+    res = build_contingency_playbook(
+        surf,
+        mv.stacked_roi_draws,
+        test_channel=test_channel,
+        total_mult=total_mult,
     )
     emit(Envelope.success(res.to_dict()), json_)

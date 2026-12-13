@@ -144,13 +144,13 @@ def iterate_model(
         cand_spec = specs[best.name]
         if verify_spikein:
             sp = run_spikein(cand_spec, data, true_roi=2.0)
-            rel_err = abs(sp.estimated_roi - sp.true_roi) / max(sp.true_roi, 1e-9)
+            rel_err = abs(sp.estimated_median - sp.true_roi) / max(sp.true_roi, 1e-9)
             spikein_passed = bool(sp.covered_90 or rel_err <= 0.35)
             spikein_summary = {
                 "true_roi": sp.true_roi,
-                "estimated_roi": round(sp.estimated_roi, 3),
-                "ci_low": round(sp.ci_low, 3),
-                "ci_high": round(sp.ci_high, 3),
+                "estimated_roi": round(sp.estimated_median, 3),
+                "ci_low": round(sp.lo_90, 3),
+                "ci_high": round(sp.hi_90, 3),
                 "covered_90": sp.covered_90,
                 "rel_error": round(rel_err, 4),
             }
@@ -161,12 +161,12 @@ def iterate_model(
                 reason = (
                     f"Promoted '{best.name}': improved out-of-sample PSIS-LOO ELPD by "
                     f"+{elpd_gain:.1f} and passed spike-in truth check "
-                    f"(estimated ${sp.estimated_roi:.2f} vs planted ${sp.true_roi:.2f})."
+                    f"(estimated ${sp.estimated_median:.2f} vs planted ${sp.true_roi:.2f})."
                 )
             else:
                 reason = (
                     f"Rejected '{best.name}': improved PSIS-LOO ELPD (+{elpd_gain:.1f}) "
-                    f"but failed spike-in truth check (estimated ${sp.estimated_roi:.2f} vs "
+                    f"but failed spike-in truth check (estimated ${sp.estimated_median:.2f} vs "
                     f"planted ${sp.true_roi:.2f}, rel_err={rel_err:.1%}). Kept baseline."
                 )
         else:

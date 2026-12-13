@@ -21,10 +21,10 @@ That speed changes how measurement works. Instead of running one slow model and 
 |---|---|---|
 | **Rust MMM (`engine/core`)** | Geo-level Bayesian MMM ported from Google Meridian (adstock, diminishing returns, regional trends, and geo-experiment calibration) | 10-40s |
 | **Rust Geo Experiments (`engine/geo`)** | Design 2-cell, multi-cell (holdout + scale-up), or rotating pulsed geo tests; track post-test cooldown carryover; detect halo/spillover on secondary KPIs; read out with `TBR_HAC`, Synthetic Diff-in-Diff, GeoLift, and Trimmed Match | Under 1-3s |
-| **Budget Simulator & Multi-Quarter VOI** | Test flat, cut, or increased quarterly budgets with downside risk (`p20`), channel locks, and net expected dollar Value of Information (`voi-roadmap`) for deciding which geo test is worth running | Under 1s |
-| **Built-In Trust Checks & Self-Improvement** | Compare competing models (`multiverse`), run a planted-truth check (`spikein`), flag KPI spikes (`anomalies`), proactively screen covariates with a mediator guard (`screen-controls`), track time-varying ROI and creative fatigue (`tv-roi`), model lagged `trial -> paid` funnels (`caliper.funnel`), and auto-tune specs out-of-sample (`iterate`) | 1-45s (no database needed) |
+| **Budget Simulator, VOI & Playbooks** | Test flat, cut, or increased quarterly budgets with downside risk (`p20`), compute net expected dollar Value of Information (`voi-roadmap`), and simulate conditional Q1 -> Q2 contingency playbooks (`playbook`) | Under 1s |
+| **Built-In Trust Checks & Self-Improvement** | Compare competing models (`multiverse`), run planted-truth checks (`spikein`) and a spend-share Blind-Spot Map (`blindspot`), flag KPI spikes (`anomalies`), screen covariates with a mediator guard (`screen-controls`), track time-varying ROI (`tv-roi`), model lagged `trial -> paid` funnels (`caliper.funnel`), and auto-tune specs out-of-sample (`iterate`) | 1-45s (no database needed) |
 | **Optional PyMC-Marketing Engine** | Run PyMC-Marketing locally (via Rust `nutpie`) as a second independent engine behind the exact same budget simulator | 3-8 min (no GPU needed) |
-| **Agent & Approval Layer** | 17-tool MCP server (`caliper mcp`), JSON CLI, 14 agent skills, scheduled refresh + Slack alert template (`examples/scheduled-refresh/`), and a Next.js approval UI (`app/`) | Real-time |
+| **Agent & Approval Layer** | 19-tool MCP server (`caliper mcp`), JSON CLI, 14 agent skills, scheduled refresh + Slack alert template (`examples/scheduled-refresh/`), and a Next.js approval UI (`app/`) | Real-time |
 
 ## Quickstart (Local, No Database Needed)
 
@@ -68,7 +68,7 @@ Start the MCP server for Claude, Cursor, Codex, or any MCP-compatible agent:
 CALIPER_TOKEN=<agent-token> uv run caliper mcp
 ```
 
-Available MCP tools: `channel_roi`, `data_health`, `what_changed`, `trust_report`, `recommend_test`, `design_test`, `test_status`, `propose`, `proposal_status`, `diagnose_model`, `run_multiverse`, `run_spikein`, `detect_anomalies`, `improve_model`, `screen_controls`, `time_varying_roi`, `voi_roadmap`.
+Available MCP tools: `channel_roi`, `data_health`, `what_changed`, `trust_report`, `recommend_test`, `design_test`, `test_status`, `propose`, `proposal_status`, `diagnose_model`, `run_multiverse`, `run_spikein`, `detect_anomalies`, `improve_model`, `screen_controls`, `time_varying_roi`, `voi_roadmap`, `blindspot_map`, `contingency_playbook`.
 
 ## Bringing Your Own Data (CSV or Parquet)
 
