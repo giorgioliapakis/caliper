@@ -1,0 +1,401 @@
+{
+  "$defs": {
+    "CheckEntry": {
+      "additionalProperties": false,
+      "description": "One KPI forecast checked against later data.",
+      "properties": {
+        "actual": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The national KPI over the window (scored only)",
+          "title": "Actual"
+        },
+        "advice_run_id": {
+          "title": "Advice Run Id",
+          "type": "string"
+        },
+        "checked_on": {
+          "title": "Checked On",
+          "type": "string"
+        },
+        "data_end": {
+          "description": "Last complete day of the data checked against",
+          "title": "Data End",
+          "type": "string"
+        },
+        "fit_converged": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Fit Converged"
+        },
+        "forecast_run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Forecast Run Id"
+        },
+        "held": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "boolean"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Whether each stated range ('0.8', '0.9') held the actual (scored only)",
+          "title": "Held"
+        },
+        "issued_on": {
+          "title": "Issued On",
+          "type": "string"
+        },
+        "key": {
+          "description": "<forecast run or advice run>/<prediction id>",
+          "title": "Key",
+          "type": "string"
+        },
+        "kpi": {
+          "title": "Kpi",
+          "type": "string"
+        },
+        "log_error": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "log(actual / median) (scored only)",
+          "title": "Log Error"
+        },
+        "median": {
+          "title": "Median",
+          "type": "number"
+        },
+        "observed_share": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Share of the window's region-days with an observed KPI in the data",
+          "title": "Observed Share"
+        },
+        "plan": {
+          "description": "as_run: the fit's forecast re-made under the spend that ran (D695); its issued_on is the predictions' (the fit and the rules were fixed then)",
+          "enum": [
+            "today",
+            "suggested",
+            "as_run"
+          ],
+          "title": "Plan",
+          "type": "string"
+        },
+        "plan_ran": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "True for the one forecast per prediction set whose plan is closest to the spend run, when that spend is close to it; False for the others; None until the window's spend is known. The as_run re-forecast is judged on its own: true unless spend the fit doesn't see (other channels, new regions) moves the total or mix past the tolerances",
+          "title": "Plan Ran"
+        },
+        "prediction_id": {
+          "title": "Prediction Id",
+          "type": "string"
+        },
+        "ranges": {
+          "additionalProperties": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Ranges",
+          "type": "object"
+        },
+        "side": {
+          "anyOf": [
+            {
+              "enum": [
+                "below",
+                "inside",
+                "above"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Where the actual fell against the 90% range (scored only)",
+          "title": "Side"
+        },
+        "spend": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SpendMatch"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Spend run against spend assumed (when known)"
+        },
+        "status": {
+          "description": "scored: every region's KPI known on every day of the window; pending: the data doesn't reach the window's end yet; incomplete: some region-days' KPI unobserved (never read as zero, D111); not_covered: the data starts after the window does",
+          "enum": [
+            "scored",
+            "pending",
+            "incomplete",
+            "not_covered"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "window": {
+          "$ref": "#/$defs/Window"
+        }
+      },
+      "required": [
+        "key",
+        "prediction_id",
+        "plan",
+        "forecast_run_id",
+        "advice_run_id",
+        "issued_on",
+        "window",
+        "kpi",
+        "status",
+        "data_end",
+        "observed_share",
+        "actual",
+        "median",
+        "ranges",
+        "held",
+        "side",
+        "log_error",
+        "spend",
+        "plan_ran",
+        "fit_converged",
+        "checked_on"
+      ],
+      "title": "CheckEntry",
+      "type": "object"
+    },
+    "CheckSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "held": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "Of the plan_ran ones, how many each range held",
+          "title": "Held",
+          "type": "object"
+        },
+        "incomplete": {
+          "title": "Incomplete",
+          "type": "integer"
+        },
+        "not_covered": {
+          "title": "Not Covered",
+          "type": "integer"
+        },
+        "pending": {
+          "title": "Pending",
+          "type": "integer"
+        },
+        "plan_ran": {
+          "description": "Of those, the forecasts that count, at most one per prediction set: the re-forecast under the spend that ran (as_run) where there is one, else the plan that ran",
+          "title": "Plan Ran",
+          "type": "integer"
+        },
+        "scored": {
+          "description": "Forecasts scored, whatever the spend",
+          "title": "Scored",
+          "type": "integer"
+        },
+        "sentence": {
+          "title": "Sentence",
+          "type": "string"
+        },
+        "separate_windows": {
+          "description": "The most of those forecasts whose windows don't overlap: about how many separate outcomes the score rests on",
+          "title": "Separate Windows",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "scored",
+        "plan_ran",
+        "separate_windows",
+        "held",
+        "pending",
+        "incomplete",
+        "not_covered",
+        "sentence"
+      ],
+      "title": "CheckSummary",
+      "type": "object"
+    },
+    "SpendMatch": {
+      "additionalProperties": false,
+      "description": "How the spend actually run over a forecast's window compares with the spend the\nforecast assumed.",
+      "properties": {
+        "actual": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "Spend run by channel over the window",
+          "title": "Actual",
+          "type": "object"
+        },
+        "assumed": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "Spend the forecast assumed by channel",
+          "title": "Assumed",
+          "type": "object"
+        },
+        "close": {
+          "description": "Total within the stated tolerance and the mix within its tolerance: the forecast's spend is the spend that ran",
+          "title": "Close",
+          "type": "boolean"
+        },
+        "mix_distance": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Half the sum over channels of |share run - share assumed| (0: the same mix, 1: no channel in common)",
+          "title": "Mix Distance"
+        },
+        "total_change": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Total spend run / total assumed - 1 (None when nothing was assumed)",
+          "title": "Total Change"
+        },
+        "unassumed": {
+          "description": "Channels that spent in the window but the forecast assumed nothing for (e.g. a channel the fit left out)",
+          "items": {
+            "type": "string"
+          },
+          "title": "Unassumed",
+          "type": "array"
+        }
+      },
+      "required": [
+        "actual",
+        "assumed",
+        "unassumed",
+        "total_change",
+        "mix_distance",
+        "close"
+      ],
+      "title": "SpendMatch",
+      "type": "object"
+    },
+    "Window": {
+      "additionalProperties": false,
+      "properties": {
+        "first_day": {
+          "description": "First day covered (YYYY-MM-DD)",
+          "title": "First Day",
+          "type": "string"
+        },
+        "last_day": {
+          "description": "Last day covered, inclusive (YYYY-MM-DD)",
+          "title": "Last Day",
+          "type": "string"
+        },
+        "weeks": {
+          "title": "Weeks",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "first_day",
+        "last_day",
+        "weeks"
+      ],
+      "title": "Window",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "checks.json: every forecast checked so far, the latest check of each.",
+  "properties": {
+    "entries": {
+      "items": {
+        "$ref": "#/$defs/CheckEntry"
+      },
+      "title": "Entries",
+      "type": "array"
+    },
+    "ledger_version": {
+      "default": "1",
+      "title": "Ledger Version",
+      "type": "string"
+    },
+    "summary": {
+      "$ref": "#/$defs/CheckSummary"
+    },
+    "tolerances": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "description": "When spend counts as the forecast's plan (total_change, mix_distance)",
+      "title": "Tolerances",
+      "type": "object"
+    }
+  },
+  "required": [
+    "tolerances",
+    "entries",
+    "summary"
+  ],
+  "title": "CheckLedger",
+  "type": "object"
+}

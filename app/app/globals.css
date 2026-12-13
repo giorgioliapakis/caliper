@@ -1,0 +1,10 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Caliper UI — tokens, utilities, keyframes (synced; edit in the library) */
+@import "./styles/foundation.css";
+@import "./styles/blocks/records-table.css";
+@import "./styles/blocks/sidebar-nav.css";
+@import "./styles/blocks/insight-cards.css";

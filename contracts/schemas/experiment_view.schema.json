@@ -1,0 +1,1217 @@
+{
+  "$defs": {
+    "AuditCheck": {
+      "properties": {
+        "campaigns": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Campaigns",
+          "type": "array"
+        },
+        "check": {
+          "description": "holdout_exclusions, location_presence, shared_budgets, ...",
+          "title": "Check",
+          "type": "string"
+        },
+        "fixes": {
+          "description": "change_ids in the fix list",
+          "items": {
+            "type": "string"
+          },
+          "title": "Fixes",
+          "type": "array"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "platform": {
+          "title": "Platform",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/CheckStatus"
+        }
+      },
+      "required": [
+        "check",
+        "platform",
+        "status",
+        "message"
+      ],
+      "title": "AuditCheck",
+      "type": "object"
+    },
+    "Change": {
+      "description": "One change, in the platform's terms but not tied to one platform's API.",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/ChangeAction"
+        },
+        "campaigns": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Campaign ids it applies to. None: every campaign on the channel, including automated types (Advantage+, Performance Max, Smart+) and campaigns created later",
+          "title": "Campaigns"
+        },
+        "change_id": {
+          "description": "c1, c2, ... within its list",
+          "title": "Change Id",
+          "type": "string"
+        },
+        "channel": {
+          "title": "Channel",
+          "type": "string"
+        },
+        "detail": {
+          "description": "Plain English: what to do and why",
+          "title": "Detail",
+          "type": "string"
+        },
+        "effective_from": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "First day, account time",
+          "title": "Effective From"
+        },
+        "effective_to": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Last day it holds (inclusive); None until reversed",
+          "title": "Effective To"
+        },
+        "geos": {
+          "description": "Caliper geo ids (the data's)",
+          "items": {
+            "type": "string"
+          },
+          "title": "Geos",
+          "type": "array"
+        },
+        "multiplier": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "scale_geo_spend: spend in `geos` x this",
+          "title": "Multiplier"
+        },
+        "platform": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Only on this platform; None: wherever the channel runs",
+          "title": "Platform"
+        }
+      },
+      "required": [
+        "change_id",
+        "action",
+        "channel",
+        "detail"
+      ],
+      "title": "Change",
+      "type": "object"
+    },
+    "ChangeAction": {
+      "enum": [
+        "exclude_geos",
+        "remove_geo_exclusions",
+        "scale_geo_spend",
+        "restore_geo_spend",
+        "set_location_presence",
+        "separate_shared_budget",
+        "separate_portfolio_bidding",
+        "end_conflicting_test",
+        "revert_edit",
+        "stop_holdout_delivery"
+      ],
+      "title": "ChangeAction",
+      "type": "string"
+    },
+    "ChangeList": {
+      "properties": {
+        "change_list_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Change List Version",
+          "type": "string"
+        },
+        "changes": {
+          "items": {
+            "$ref": "#/$defs/Change"
+          },
+          "title": "Changes",
+          "type": "array"
+        },
+        "channel": {
+          "title": "Channel",
+          "type": "string"
+        },
+        "control_geos": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Control Geos",
+          "type": "array"
+        },
+        "end_date": {
+          "format": "date",
+          "title": "End Date",
+          "type": "string"
+        },
+        "experiment_id": {
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "purpose": {
+          "enum": [
+            "launch",
+            "fix",
+            "reversal"
+          ],
+          "title": "Purpose",
+          "type": "string"
+        },
+        "start_date": {
+          "format": "date",
+          "title": "Start Date",
+          "type": "string"
+        },
+        "treatment_geos": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Treatment Geos",
+          "type": "array"
+        },
+        "treatment_type": {
+          "enum": [
+            "geo_holdout",
+            "geo_scale_down",
+            "geo_scale_up"
+          ],
+          "title": "Treatment Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "purpose",
+        "channel",
+        "treatment_type",
+        "treatment_geos",
+        "start_date",
+        "end_date",
+        "changes"
+      ],
+      "title": "ChangeList",
+      "type": "object"
+    },
+    "CheckStatus": {
+      "enum": [
+        "pass",
+        "warn",
+        "fail"
+      ],
+      "title": "CheckStatus",
+      "type": "string"
+    },
+    "DesignFlag": {
+      "properties": {
+        "code": {
+          "description": "underpowered, power_unknown, risk_assumed, ...",
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "DesignFlag",
+      "type": "object"
+    },
+    "DesignSummary": {
+      "description": "A design as people and agents read it: TestDesign without the engine's detail.",
+      "properties": {
+        "aa_p_value": {
+          "description": "A/A test p-value (large is good)",
+          "title": "Aa P Value",
+          "type": "number"
+        },
+        "change_list": {
+          "$ref": "#/$defs/ChangeList"
+        },
+        "channel": {
+          "title": "Channel",
+          "type": "string"
+        },
+        "control_geos": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Control Geos",
+          "type": "array"
+        },
+        "design_inputs_hash": {
+          "title": "Design Inputs Hash",
+          "type": "string"
+        },
+        "designs_found": {
+          "title": "Designs Found",
+          "type": "integer"
+        },
+        "end_date": {
+          "format": "date",
+          "title": "End Date",
+          "type": "string"
+        },
+        "excluded_geos": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Excluded Geos",
+          "type": "array"
+        },
+        "expected_effect": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Expected Effect"
+        },
+        "experiment_id": {
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "flags": {
+          "items": {
+            "$ref": "#/$defs/DesignFlag"
+          },
+          "title": "Flags",
+          "type": "array"
+        },
+        "kpi": {
+          "title": "Kpi",
+          "type": "string"
+        },
+        "mde_abs": {
+          "title": "Mde Abs",
+          "type": "number"
+        },
+        "mde_pct": {
+          "title": "Mde Pct",
+          "type": "number"
+        },
+        "post_period_days": {
+          "title": "Post Period Days",
+          "type": "integer"
+        },
+        "power": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Power"
+        },
+        "pretest_r2": {
+          "description": "Out-of-sample R\u00b2 of the pre-test fit",
+          "title": "Pretest R2",
+          "type": "number"
+        },
+        "revenue_at_risk_pct": {
+          "title": "Revenue At Risk Pct",
+          "type": "number"
+        },
+        "risk": {
+          "$ref": "#/$defs/RiskBasis"
+        },
+        "snapshot_id": {
+          "title": "Snapshot Id",
+          "type": "string"
+        },
+        "spend_multiplier": {
+          "title": "Spend Multiplier",
+          "type": "number"
+        },
+        "start_date": {
+          "format": "date",
+          "title": "Start Date",
+          "type": "string"
+        },
+        "treatment_geos": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Treatment Geos",
+          "type": "array"
+        },
+        "treatment_type": {
+          "enum": [
+            "geo_holdout",
+            "geo_scale_down",
+            "geo_scale_up"
+          ],
+          "title": "Treatment Type",
+          "type": "string"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "channel",
+        "treatment_type",
+        "spend_multiplier",
+        "start_date",
+        "end_date",
+        "post_period_days",
+        "treatment_geos",
+        "control_geos",
+        "excluded_geos",
+        "kpi",
+        "mde_pct",
+        "mde_abs",
+        "expected_effect",
+        "power",
+        "revenue_at_risk_pct",
+        "risk",
+        "flags",
+        "designs_found",
+        "pretest_r2",
+        "aa_p_value",
+        "change_list",
+        "design_inputs_hash",
+        "snapshot_id"
+      ],
+      "title": "DesignSummary",
+      "type": "object"
+    },
+    "ExperimentStatus": {
+      "enum": [
+        "designed",
+        "launched",
+        "ended",
+        "read_out",
+        "calibrated",
+        "stopped"
+      ],
+      "title": "ExperimentStatus",
+      "type": "string"
+    },
+    "Finding": {
+      "properties": {
+        "campaigns": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Campaigns",
+          "type": "array"
+        },
+        "day": {
+          "format": "date",
+          "title": "Day",
+          "type": "string"
+        },
+        "finding_id": {
+          "description": "Stable: the same problem gets the same id each day",
+          "title": "Finding Id",
+          "type": "string"
+        },
+        "first_seen": {
+          "format": "date",
+          "title": "First Seen",
+          "type": "string"
+        },
+        "geos": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Geos",
+          "type": "array"
+        },
+        "kind": {
+          "$ref": "#/$defs/FindingKind"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "platform": {
+          "title": "Platform",
+          "type": "string"
+        },
+        "proposal_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Proposal Id"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "e.g. the leak's share of usual spend",
+          "title": "Value"
+        }
+      },
+      "required": [
+        "finding_id",
+        "kind",
+        "platform",
+        "first_seen",
+        "day",
+        "message"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "FindingKind": {
+      "enum": [
+        "leak",
+        "campaign_missing_exclusions",
+        "mid_test_edit",
+        "delivery_drop",
+        "treatment_off_target",
+        "setup"
+      ],
+      "title": "FindingKind",
+      "type": "string"
+    },
+    "GeoMethod": {
+      "enum": [
+        "tbr",
+        "tbr_hac",
+        "classic_tbr",
+        "trimmed_match",
+        "ratio",
+        "synthetic_control",
+        "synthdid"
+      ],
+      "title": "GeoMethod",
+      "type": "string"
+    },
+    "MethodLift": {
+      "properties": {
+        "ci": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ci"
+        },
+        "covers_all_treatment_geos": {
+          "title": "Covers All Treatment Geos",
+          "type": "boolean"
+        },
+        "lift": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Lift"
+        },
+        "method": {
+          "$ref": "#/$defs/GeoMethod"
+        }
+      },
+      "required": [
+        "method",
+        "lift",
+        "ci",
+        "covers_all_treatment_geos"
+      ],
+      "title": "MethodLift",
+      "type": "object"
+    },
+    "MonitorDay": {
+      "properties": {
+        "day": {
+          "format": "date",
+          "title": "Day",
+          "type": "string"
+        },
+        "experiment_id": {
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "holdout_impressions": {
+          "title": "Holdout Impressions",
+          "type": "number"
+        },
+        "holdout_spend": {
+          "title": "Holdout Spend",
+          "type": "number"
+        },
+        "platform": {
+          "title": "Platform",
+          "type": "string"
+        },
+        "status": {
+          "description": "ok or the worst finding's kind",
+          "title": "Status",
+          "type": "string"
+        },
+        "treatment_delivery_ratio": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Treatment Delivery Ratio"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "day",
+        "platform",
+        "status",
+        "holdout_spend",
+        "holdout_impressions",
+        "treatment_delivery_ratio"
+      ],
+      "title": "MonitorDay",
+      "type": "object"
+    },
+    "ReadoutSummary": {
+      "properties": {
+        "analysis_end": {
+          "format": "date",
+          "title": "Analysis End",
+          "type": "string"
+        },
+        "analysis_start": {
+          "format": "date",
+          "title": "Analysis Start",
+          "type": "string"
+        },
+        "calibration_row": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Calibration Row"
+        },
+        "channel": {
+          "title": "Channel",
+          "type": "string"
+        },
+        "ci_level": {
+          "title": "Ci Level",
+          "type": "number"
+        },
+        "conclusion": {
+          "title": "Conclusion",
+          "type": "string"
+        },
+        "experiment_id": {
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "iroas": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Iroas"
+        },
+        "iroas_ci": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Iroas Ci"
+        },
+        "lift": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Lift"
+        },
+        "lift_ci": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Lift Ci"
+        },
+        "methods": {
+          "items": {
+            "$ref": "#/$defs/MethodLift"
+          },
+          "title": "Methods",
+          "type": "array"
+        },
+        "primary_method": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GeoMethod"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "roi": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Roi"
+        },
+        "roi_ci": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Roi Ci"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "channel",
+        "analysis_start",
+        "analysis_end",
+        "primary_method",
+        "lift",
+        "lift_ci",
+        "iroas",
+        "iroas_ci",
+        "roi",
+        "roi_ci",
+        "ci_level",
+        "conclusion",
+        "methods",
+        "calibration_row"
+      ],
+      "title": "ReadoutSummary",
+      "type": "object"
+    },
+    "RiskBasis": {
+      "description": "How revenue at risk was computed (D403), so a person can check it.",
+      "properties": {
+        "revenue_over_test": {
+          "description": "All regions' revenue over a test's length",
+          "title": "Revenue Over Test",
+          "type": "number"
+        },
+        "revenue_per_kpi": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revenue Per Kpi"
+        },
+        "roi_bound": {
+          "description": "Holdout and scale-down: an upper ROI (revenue lost per unit of spend removed). Scale-up: a lower ROI (revenue each extra unit brings back)",
+          "title": "Roi Bound",
+          "type": "number"
+        },
+        "roi_source": {
+          "description": "The fit run it came from, or 'assumed'",
+          "title": "Roi Source",
+          "type": "string"
+        },
+        "spend_changed": {
+          "description": "Spend removed (or added) over the test",
+          "title": "Spend Changed",
+          "type": "number"
+        }
+      },
+      "required": [
+        "spend_changed",
+        "roi_bound",
+        "roi_source",
+        "revenue_over_test"
+      ],
+      "title": "RiskBasis",
+      "type": "object"
+    },
+    "SetupAudit": {
+      "properties": {
+        "change_list": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ChangeList"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What fixes the failures"
+        },
+        "checked_on": {
+          "format": "date",
+          "title": "Checked On",
+          "type": "string"
+        },
+        "checks": {
+          "items": {
+            "$ref": "#/$defs/AuditCheck"
+          },
+          "title": "Checks",
+          "type": "array"
+        },
+        "experiment_id": {
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "platforms": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Platforms",
+          "type": "array"
+        },
+        "status": {
+          "$ref": "#/$defs/CheckStatus",
+          "description": "The worst check"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "checked_on",
+        "platforms",
+        "status",
+        "checks",
+        "change_list"
+      ],
+      "title": "SetupAudit",
+      "type": "object"
+    }
+  },
+  "description": "One test, everything about it.",
+  "properties": {
+    "alerts": {
+      "description": "Each finding once, as last seen",
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "title": "Alerts",
+      "type": "array"
+    },
+    "approved_by": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Approved By"
+    },
+    "audit": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SetupAudit"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "calibrated_by": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The fit that used the readout as a prior",
+      "title": "Calibrated By"
+    },
+    "channel": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Channel"
+    },
+    "created_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Created At"
+    },
+    "design": {
+      "$ref": "#/$defs/DesignSummary"
+    },
+    "design_run_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Design Run Id"
+    },
+    "end_date": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "End Date"
+    },
+    "experiment_id": {
+      "title": "Experiment Id",
+      "type": "string"
+    },
+    "fixes_issued": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Fixes Issued",
+      "type": "array"
+    },
+    "monitoring": {
+      "items": {
+        "$ref": "#/$defs/MonitorDay"
+      },
+      "title": "Monitoring",
+      "type": "array"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "readout": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReadoutSummary"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "readout_due": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The day the post-period ends",
+      "title": "Readout Due"
+    },
+    "readout_run_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Readout Run Id"
+    },
+    "reversal": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ChangeList"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "start_date": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Start Date"
+    },
+    "status": {
+      "$ref": "#/$defs/ExperimentStatus"
+    },
+    "type": {
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "experiment_id",
+    "name",
+    "type",
+    "channel",
+    "status",
+    "start_date",
+    "end_date",
+    "readout_due",
+    "design_run_id",
+    "readout_run_id",
+    "approved_by",
+    "created_at",
+    "design",
+    "audit",
+    "monitoring",
+    "alerts",
+    "reversal",
+    "readout",
+    "calibrated_by"
+  ],
+  "title": "ExperimentView",
+  "type": "object"
+}

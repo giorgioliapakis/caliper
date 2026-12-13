@@ -1,0 +1,19 @@
+[package]
+name = "caliper-loo"
+description = "PSIS-LOO, model comparison and stacking weights (ports of arviz-stats; Vehtari et al. 2017, 2024; Yao et al. 2018)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true
+rayon = "1.11"
+rand.workspace = true
+rand_chacha.workspace = true
+caliper-diag = { path = "../diag" }
+
+[dev-dependencies]
+approx.workspace = true

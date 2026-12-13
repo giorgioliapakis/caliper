@@ -1,0 +1,384 @@
+{
+  "$defs": {
+    "KpiForecast": {
+      "additionalProperties": false,
+      "description": "The national KPI summed over `window` if the brand runs `plan`.",
+      "properties": {
+        "band": {
+          "description": "naive_shrunk: width from the brand's own forecast error (D690); pooled: one width for every brand, when the history is too short for its own",
+          "enum": [
+            "naive_shrunk",
+            "pooled"
+          ],
+          "title": "Band",
+          "type": "string"
+        },
+        "brand_scale": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The brand's 4-week-mean forecaster's log error on its own history (None: too short)",
+          "title": "Brand Scale"
+        },
+        "centre": {
+          "description": "seasonal: last year's weeks, level-adjusted; last4: the last 4 weeks' level held flat (under 56 fitted weeks)",
+          "enum": [
+            "seasonal",
+            "last4"
+          ],
+          "title": "Centre",
+          "type": "string"
+        },
+        "id": {
+          "description": "Stable id, e.g. kpi.today or kpi.suggested",
+          "title": "Id",
+          "type": "string"
+        },
+        "kpi": {
+          "title": "Kpi",
+          "type": "string"
+        },
+        "media_share": {
+          "description": "Share of the forecast's centre the model puts down to paid media",
+          "title": "Media Share",
+          "type": "number"
+        },
+        "median": {
+          "description": "The forecast's centre (posterior median, KPI units)",
+          "title": "Median",
+          "type": "number"
+        },
+        "plan": {
+          "description": "today: today's spend held flat; suggested: the suggested shift; as_run: the spend that actually ran (made by `caliper check --as-run` from the same fit and rules, after the fact; never written to predictions.json; D695)",
+          "enum": [
+            "today",
+            "suggested",
+            "as_run"
+          ],
+          "title": "Plan",
+          "type": "string"
+        },
+        "ranges": {
+          "additionalProperties": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "description": "Central ranges by level ('0.8', '0.9'): [low, high] in KPI units",
+          "title": "Ranges",
+          "type": "object"
+        },
+        "spend": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "Spend by channel over the window that the forecast assumes, to compare with the spend actually run",
+          "title": "Spend",
+          "type": "object"
+        },
+        "window": {
+          "$ref": "#/$defs/Window"
+        }
+      },
+      "required": [
+        "id",
+        "plan",
+        "window",
+        "kpi",
+        "median",
+        "ranges",
+        "band",
+        "centre",
+        "brand_scale",
+        "spend",
+        "media_share"
+      ],
+      "title": "KpiForecast",
+      "type": "object"
+    },
+    "ShiftPrediction": {
+      "additionalProperties": false,
+      "description": "The suggested budget shift's expected profit change, as the re-plan stated it.",
+      "properties": {
+        "carryover_weeks": {
+          "title": "Carryover Weeks",
+          "type": "integer"
+        },
+        "chance_gain": {
+          "description": "The posterior's chance the shift gains profit",
+          "title": "Chance Gain",
+          "type": "number"
+        },
+        "checkable": {
+          "default": false,
+          "description": "Whether later data alone can check it: no, a brand sees only one of the two worlds; the KPI forecasts are what later data checks",
+          "title": "Checkable",
+          "type": "boolean"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Currency"
+        },
+        "gain_mean": {
+          "description": "Expected profit change (revenue less spend added)",
+          "title": "Gain Mean",
+          "type": "number"
+        },
+        "gain_median": {
+          "title": "Gain Median",
+          "type": "number"
+        },
+        "id": {
+          "default": "shift.suggested",
+          "title": "Id",
+          "type": "string"
+        },
+        "multipliers": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "Each channel's spend, x today's plan",
+          "title": "Multipliers",
+          "type": "object"
+        },
+        "plan_weeks": {
+          "title": "Plan Weeks",
+          "type": "integer"
+        },
+        "ranges": {
+          "additionalProperties": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "description": "Central ranges of the profit change by level ('0.8', '0.9')",
+          "title": "Ranges",
+          "type": "object"
+        },
+        "recalibrated": {
+          "default": false,
+          "description": "False: the raw posterior numbers (D692: the suggested shift is not recalibrated; see `reliability`)",
+          "title": "Recalibrated",
+          "type": "boolean"
+        },
+        "reliability": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How the shipped re-plan's stated numbers held on simulated brands (D692): plans, stated_chance_gain, came_true, raw_cover80, raw_cover90. None when the advice ran with other settings than the measured ones",
+          "title": "Reliability"
+        },
+        "spend_change": {
+          "description": "Spend change over the plan's weeks (currency)",
+          "title": "Spend Change",
+          "type": "number"
+        },
+        "window": {
+          "$ref": "#/$defs/Window",
+          "description": "The plan's weeks plus the carryover weeks counted"
+        }
+      },
+      "required": [
+        "window",
+        "plan_weeks",
+        "carryover_weeks",
+        "multipliers",
+        "spend_change",
+        "currency",
+        "gain_mean",
+        "gain_median",
+        "ranges",
+        "chance_gain",
+        "reliability"
+      ],
+      "title": "ShiftPrediction",
+      "type": "object"
+    },
+    "Window": {
+      "additionalProperties": false,
+      "properties": {
+        "first_day": {
+          "description": "First day covered (YYYY-MM-DD)",
+          "title": "First Day",
+          "type": "string"
+        },
+        "last_day": {
+          "description": "Last day covered, inclusive (YYYY-MM-DD)",
+          "title": "Last Day",
+          "type": "string"
+        },
+        "weeks": {
+          "title": "Weeks",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "first_day",
+        "last_day",
+        "weeks"
+      ],
+      "title": "Window",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "predictions.json: what the fit says will happen, written down before it does.",
+  "properties": {
+    "advice_run_id": {
+      "title": "Advice Run Id",
+      "type": "string"
+    },
+    "brand": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Brand"
+    },
+    "caveats": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Caveats",
+      "type": "array"
+    },
+    "currency": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Currency"
+    },
+    "data_end": {
+      "description": "Last day of the data the fit saw (YYYY-MM-DD)",
+      "title": "Data End",
+      "type": "string"
+    },
+    "fit_converged": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Fit Converged"
+    },
+    "fit_run_id": {
+      "title": "Fit Run Id",
+      "type": "string"
+    },
+    "forecast_run_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The recorded `forecast` run (replayable); set when written",
+      "title": "Forecast Run Id"
+    },
+    "issued_on": {
+      "description": "When the predictions were made (YYYY-MM-DD)",
+      "title": "Issued On",
+      "type": "string"
+    },
+    "kpi": {
+      "title": "Kpi",
+      "type": "string"
+    },
+    "kpi_forecasts": {
+      "items": {
+        "$ref": "#/$defs/KpiForecast"
+      },
+      "title": "Kpi Forecasts",
+      "type": "array"
+    },
+    "kpi_is_revenue": {
+      "title": "Kpi Is Revenue",
+      "type": "boolean"
+    },
+    "method": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Where each rule comes from (D-entries)",
+      "title": "Method",
+      "type": "object"
+    },
+    "predictions_version": {
+      "default": "1",
+      "title": "Predictions Version",
+      "type": "string"
+    },
+    "shift": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ShiftPrediction"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "None when the re-plan keeps today's plan"
+    }
+  },
+  "required": [
+    "issued_on",
+    "data_end",
+    "kpi",
+    "kpi_is_revenue",
+    "fit_run_id",
+    "advice_run_id",
+    "fit_converged",
+    "kpi_forecasts",
+    "shift",
+    "method",
+    "caveats"
+  ],
+  "title": "Predictions",
+  "type": "object"
+}

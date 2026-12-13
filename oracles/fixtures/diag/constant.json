@@ -1,0 +1,203 @@
+{
+ "reference": {
+  "name": "arviz-stats",
+  "version": "1.3.3",
+  "arviz-base": "1.3.1",
+  "numpy": "2.4.6",
+  "scipy": "1.18.1",
+  "second": "posterior 1.7.0 (R 4.6.1)"
+ },
+ "inputs": {
+  "recipe": {
+   "name": "constant",
+   "seed": 20,
+   "chains": 4,
+   "draws": 100,
+   "params": [
+    {
+     "kind": "constant",
+     "value": 2.5
+    }
+   ]
+  },
+  "shape": [
+   4,
+   100,
+   1
+  ],
+  "sha256": "68cee8ba7cbafcfa25585f762ccd694d627e66a9ca0818c8743d4f6fea64894c"
+ },
+ "outputs": {
+  "arviz": {
+   "rhat": [
+    NaN
+   ],
+   "rhat_bulk": [
+    NaN
+   ],
+   "rhat_tail": [
+    NaN
+   ],
+   "rhat_split": [
+    NaN
+   ],
+   "ess_bulk": [
+    400.0
+   ],
+   "ess_tail": [
+    400.0
+   ],
+   "ess_mean": [
+    400.0
+   ],
+   "ess_q05": [
+    400.0
+   ],
+   "ess_q50": [
+    400.0
+   ],
+   "ess_q95": [
+    400.0
+   ],
+   "mcse_mean": [
+    0.0
+   ],
+   "mcse_sd": [
+    NaN
+   ],
+   "mcse_q05": [
+    0.0
+   ],
+   "mcse_q50": [
+    0.0
+   ],
+   "mcse_q95": [
+    0.0
+   ],
+   "bfmi": [
+    NaN,
+    NaN,
+    NaN,
+    NaN
+   ],
+   "summary_mean": [
+    2.5
+   ],
+   "summary_sd": [
+    0.0
+   ],
+   "summary_eti90_lb": [
+    2.5
+   ],
+   "summary_eti90_ub": [
+    2.5
+   ],
+   "summary_ess_bulk": [
+    400.0
+   ],
+   "summary_ess_tail": [
+    400.0
+   ],
+   "summary_r_hat": [
+    NaN
+   ],
+   "summary_mcse_mean": [
+    0.0
+   ],
+   "summary_mcse_sd": [
+    NaN
+   ],
+   "summary_hdi90_lb": [
+    2.5
+   ],
+   "summary_hdi90_ub": [
+    2.5
+   ]
+  },
+  "posterior": {
+   "rhat": [
+    NaN
+   ],
+   "rhat_split": [
+    NaN
+   ],
+   "ess_bulk": [
+    NaN
+   ],
+   "ess_tail": [
+    NaN
+   ],
+   "ess_mean": [
+    NaN
+   ],
+   "ess_q05": [
+    NaN
+   ],
+   "ess_q50": [
+    NaN
+   ],
+   "ess_q95": [
+    NaN
+   ],
+   "mcse_mean": [
+    NaN
+   ],
+   "mcse_sd": [
+    NaN
+   ],
+   "mcse_q05": [
+    NaN
+   ],
+   "mcse_q50": [
+    NaN
+   ],
+   "mcse_q95": [
+    NaN
+   ],
+   "mean": [
+    2.5
+   ],
+   "sd": [
+    0.0
+   ],
+   "q05": [
+    2.5
+   ],
+   "q95": [
+    2.5
+   ]
+  },
+  "posterior_skip": {
+   "ess_bulk": {
+    "0": "posterior returns NA for constant or non-finite draws; arviz-stats computes"
+   },
+   "ess_tail": {
+    "0": "posterior returns NA for constant or non-finite draws; arviz-stats computes"
+   },
+   "ess_mean": {
+    "0": "posterior returns NA for constant or non-finite draws; arviz-stats computes"
+   },
+   "ess_q05": {
+    "0": "posterior returns NA for constant or non-finite draws; arviz-stats computes"
+   },
+   "ess_q50": {
+    "0": "posterior returns NA for constant or non-finite draws; arviz-stats computes"
+   },
+   "ess_q95": {
+    "0": "posterior returns NA for constant or non-finite draws; arviz-stats computes"
+   },
+   "mcse_mean": {
+    "0": "posterior returns NA for constant or non-finite draws; arviz-stats computes"
+   },
+   "mcse_q05": {
+    "0": "posterior returns NA for constant or non-finite draws; arviz-stats computes"
+   },
+   "mcse_q50": {
+    "0": "posterior returns NA for constant or non-finite draws; arviz-stats computes"
+   },
+   "mcse_q95": {
+    "0": "posterior returns NA for constant or non-finite draws; arviz-stats computes"
+   }
+  }
+ }
+}

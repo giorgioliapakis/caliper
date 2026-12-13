@@ -1,0 +1,12 @@
+brand: Northwind Goods (simulated)
+experience: beginner
+business_model: DTC ecommerce
+kpis: [{name: revenue, is_revenue: true, source: simulated shop}]
+channels:
+  - {name: google_search}
+  - {name: meta}
+  - {name: pinterest}
+  - {name: tiktok}
+regions: US states
+goals:
+  target_roi: 1.5

@@ -1,0 +1,87 @@
+{
+  "additionalProperties": false,
+  "description": "One channel's delivery in one geo on one day (`media_daily`).\n\nA missing row means zero spend. Spend is in the reporting currency,\nconverted at that day's rate, and is the latest restated figure.",
+  "properties": {
+    "channel_id": {
+      "description": "A channels.channel_id",
+      "title": "Channel Id",
+      "type": "string"
+    },
+    "clicks": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Clicks"
+    },
+    "currency": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Optional; if present, must be the manifest's reporting currency on every row",
+      "title": "Currency"
+    },
+    "date": {
+      "format": "date",
+      "title": "Date",
+      "type": "string"
+    },
+    "geo_id": {
+      "description": "A geos.geo_id, UNKNOWN (couldn't be placed) or NATIONAL (national-only media)",
+      "title": "Geo Id",
+      "type": "string"
+    },
+    "impressions": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Impressions"
+    },
+    "reach": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reach"
+    },
+    "spend": {
+      "description": "Reporting currency, finite, >= 0",
+      "minimum": 0,
+      "title": "Spend",
+      "type": "number"
+    }
+  },
+  "required": [
+    "date",
+    "geo_id",
+    "channel_id",
+    "spend"
+  ],
+  "title": "MediaDailyRow",
+  "type": "object"
+}

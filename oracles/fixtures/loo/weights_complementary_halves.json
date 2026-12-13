@@ -1,0 +1,88 @@
+{
+ "reference": {
+  "name": "arviz-stats",
+  "version": "1.3.3",
+  "arviz-base": "1.3.1",
+  "numpy": "2.4.6",
+  "scipy": "1.18.1",
+  "second": "loo 2.10.1 (R 4.6.1)"
+ },
+ "inputs": {
+  "case": {
+   "name": "complementary_halves",
+   "seed": 33,
+   "n_obs": 120,
+   "offsets": [
+    0.0,
+    0.0
+   ],
+   "spreads": [
+    0.0,
+    0.0
+   ],
+   "halves": 1.5
+  },
+  "shape": [
+   120,
+   2
+  ],
+  "sha256": "fe24bc4b1678d6f9b754426ae04ece73f184ec0fa709bc2034117899e8ed62b7"
+ },
+ "outputs": {
+  "arviz": {
+   "weight_stacking": [
+    0.5,
+    0.5
+   ],
+   "elpd": [
+    -217.3818949871373,
+    -217.3818949871373
+   ],
+   "elpd_diff": [
+    0.0,
+    0.0
+   ],
+   "dse": [
+    0.0,
+    16.431676725154983
+   ],
+   "p_worse": [
+    NaN,
+    NaN
+   ],
+   "rank": [
+    0,
+    1
+   ],
+   "weight_bb_pseudo_bma": [
+    0.5118965821005468,
+    0.4881034178994532
+   ],
+   "se_bb_pseudo_bma": [
+    9.951927541011209,
+    9.412442221992935
+   ],
+   "weight_pseudo_bma": [
+    0.5,
+    0.5
+   ],
+   "stacking_log_score": -186.38996329640042
+  },
+  "loo": {
+   "stacking": [
+    0.5000000000000017,
+    0.49999999999999833
+   ],
+   "pseudo_bma": [
+    0.4999999999999858,
+    0.5000000000000142
+   ],
+   "pseudo_bma_plus": [
+    0.500302456770151,
+    0.4996975432298498
+   ],
+   "bb_n": 20000,
+   "seed": 20261016
+  }
+ }
+}

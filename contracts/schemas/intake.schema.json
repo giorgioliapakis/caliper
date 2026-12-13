@@ -1,0 +1,419 @@
+{
+  "$defs": {
+    "ChannelInfo": {
+      "properties": {
+        "budget_set_by": {
+          "default": "unknown",
+          "enum": [
+            "fixed_plan",
+            "follows_sales",
+            "auto_bidding",
+            "agency",
+            "unknown"
+          ],
+          "title": "Budget Set By",
+          "type": "string"
+        },
+        "can_hold_out_regions": {
+          "default": true,
+          "title": "Can Hold Out Regions",
+          "type": "boolean"
+        },
+        "can_pause": {
+          "default": true,
+          "title": "Can Pause",
+          "type": "boolean"
+        },
+        "fixed_budget": {
+          "default": false,
+          "description": "Spend is committed (a contract, a sponsorship, a minimum the business sets): `caliper report --intake` keeps it at today's level in the budget shift",
+          "title": "Fixed Budget",
+          "type": "boolean"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        },
+        "platform": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Platform"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ChannelInfo",
+      "type": "object"
+    },
+    "DataSource": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        },
+        "status": {
+          "enum": [
+            "connected",
+            "available",
+            "elsewhere",
+            "missing"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "status"
+      ],
+      "title": "DataSource",
+      "type": "object"
+    },
+    "Goals": {
+      "description": "What the brand is aiming for and the limits on a budget change (D646).\n\n`caliper report --intake` gives the limits to the budget shift and compares each\nchannel's range with the target. Every field is optional; unset means Caliper's default.",
+      "properties": {
+        "max_channel_growth": {
+          "default": 1.5,
+          "description": "Most a channel may grow to in one budget shift, as a multiple of today's plan (Caliper's default 1.5, the limit its confident re-plan was chosen with)",
+          "minimum": 1,
+          "title": "Max Channel Growth",
+          "type": "number"
+        },
+        "min_channel_cut": {
+          "default": 0.5,
+          "description": "Least a channel may be cut to, as a multiple of today's plan (0: it may stop; default 0.5)",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Min Channel Cut",
+          "type": "number"
+        },
+        "monthly_budget": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Total paid spend a month the budget shift may reach, every channel included (default: today's planned total)",
+          "title": "Monthly Budget"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Anything else: seasonal targets, who sets them, deadlines",
+          "title": "Notes"
+        },
+        "target_cost_per_kpi": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "For a KPI that isn't revenue (orders, sign-ups): the most one unit should cost, in the reporting currency",
+          "title": "Target Cost Per Kpi"
+        },
+        "target_roi": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The return per unit spent a channel should reach, in the report's ROI units: revenue (or value) per unit spent, or KPI units per unit spent for a count KPI with no value per unit. 1 is break-even for revenue",
+          "title": "Target Roi"
+        }
+      },
+      "title": "Goals",
+      "type": "object"
+    },
+    "KPI": {
+      "properties": {
+        "is_revenue": {
+          "title": "Is Revenue",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "e.g. revenue, orders, signups",
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "description": "Where it comes from: shopify, ga4, stripe, warehouse table...",
+          "title": "Source",
+          "type": "string"
+        },
+        "value_basis": {
+          "default": "revenue",
+          "enum": [
+            "revenue",
+            "margin",
+            "ltv"
+          ],
+          "title": "Value Basis",
+          "type": "string"
+        },
+        "value_per_unit": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Revenue or margin per unit if not revenue",
+          "title": "Value Per Unit"
+        }
+      },
+      "required": [
+        "name",
+        "is_revenue",
+        "source"
+      ],
+      "title": "KPI",
+      "type": "object"
+    },
+    "PastExperiment": {
+      "properties": {
+        "channel": {
+          "title": "Channel",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "geo_holdout",
+            "geo_scale",
+            "platform_lift",
+            "go_dark",
+            "other"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "period": {
+          "title": "Period",
+          "type": "string"
+        },
+        "result": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Result"
+        }
+      },
+      "required": [
+        "channel",
+        "kind",
+        "period"
+      ],
+      "title": "PastExperiment",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "approvers": {
+      "description": "Emails of people who approve changes",
+      "items": {
+        "type": "string"
+      },
+      "title": "Approvers",
+      "type": "array"
+    },
+    "brand": {
+      "title": "Brand",
+      "type": "string"
+    },
+    "business_model": {
+      "description": "e.g. DTC ecommerce, subscription app, retail + online",
+      "title": "Business Model",
+      "type": "string"
+    },
+    "channels": {
+      "items": {
+        "$ref": "#/$defs/ChannelInfo"
+      },
+      "minItems": 1,
+      "title": "Channels",
+      "type": "array"
+    },
+    "data_sources": {
+      "items": {
+        "$ref": "#/$defs/DataSource"
+      },
+      "title": "Data Sources",
+      "type": "array"
+    },
+    "decision_cadence": {
+      "default": "monthly",
+      "enum": [
+        "weekly",
+        "monthly",
+        "quarterly"
+      ],
+      "title": "Decision Cadence",
+      "type": "string"
+    },
+    "experience": {
+      "anyOf": [
+        {
+          "enum": [
+            "beginner",
+            "intermediate",
+            "advanced"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "How much measurement the person running Caliper knows; agents adapt their explanations to it",
+      "title": "Experience"
+    },
+    "goals": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Goals"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "intake_version": {
+      "const": "1",
+      "default": "1",
+      "title": "Intake Version",
+      "type": "string"
+    },
+    "kpis": {
+      "items": {
+        "$ref": "#/$defs/KPI"
+      },
+      "minItems": 1,
+      "title": "Kpis",
+      "type": "array"
+    },
+    "open_questions": {
+      "description": "Business questions to answer, in priority order",
+      "items": {
+        "type": "string"
+      },
+      "title": "Open Questions",
+      "type": "array"
+    },
+    "past_experiments": {
+      "items": {
+        "$ref": "#/$defs/PastExperiment"
+      },
+      "title": "Past Experiments",
+      "type": "array"
+    },
+    "promotions": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Promotions"
+    },
+    "protected_regions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Protected Regions",
+      "type": "array"
+    },
+    "regions": {
+      "description": "Where the brand sells and what geo unit makes sense",
+      "title": "Regions",
+      "type": "string"
+    },
+    "seasonality": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Seasonality"
+    }
+  },
+  "required": [
+    "brand",
+    "business_model",
+    "kpis",
+    "channels",
+    "regions"
+  ],
+  "title": "Intake",
+  "type": "object"
+}

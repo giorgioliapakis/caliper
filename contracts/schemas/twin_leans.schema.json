@@ -1,0 +1,220 @@
+{
+  "$defs": {
+    "TwinChannelLean": {
+      "properties": {
+        "channel": {
+          "title": "Channel",
+          "type": "string"
+        },
+        "lean": {
+          "description": "over / under when the median is beyond the threshold and enough twins scored the channel; otherwise none",
+          "enum": [
+            "over",
+            "under",
+            "none"
+          ],
+          "title": "Lean",
+          "type": "string"
+        },
+        "median_signed_log_err": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Median over twins of log(estimated ROI / true ROI); positive = over-rated",
+          "title": "Median Signed Log Err"
+        },
+        "twins_scored": {
+          "description": "Twins whose fit scored this channel",
+          "title": "Twins Scored",
+          "type": "integer"
+        },
+        "type": {
+          "description": "The channel type the twins drew its truth from",
+          "title": "Type",
+          "type": "string"
+        },
+        "type_source": {
+          "description": "name, platform, user or default (a guess)",
+          "title": "Type Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "channel",
+        "type",
+        "type_source",
+        "twins_scored",
+        "lean"
+      ],
+      "title": "TwinChannelLean",
+      "type": "object"
+    },
+    "TwinDataset": {
+      "description": "The dataset the twins copied, as the report checks it against its own load.",
+      "properties": {
+        "channels": {
+          "description": "Channel ids, in the shape's order",
+          "items": {
+            "type": "string"
+          },
+          "title": "Channels",
+          "type": "array"
+        },
+        "kpi_is_revenue": {
+          "title": "Kpi Is Revenue",
+          "type": "boolean"
+        },
+        "kpi_name": {
+          "title": "Kpi Name",
+          "type": "string"
+        },
+        "n_days": {
+          "title": "N Days",
+          "type": "integer"
+        },
+        "n_geos": {
+          "title": "N Geos",
+          "type": "integer"
+        },
+        "start": {
+          "description": "First complete day (YYYY-MM-DD)",
+          "title": "Start",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "n_days",
+        "n_geos",
+        "channels",
+        "kpi_name",
+        "kpi_is_revenue"
+      ],
+      "title": "TwinDataset",
+      "type": "object"
+    },
+    "TwinFits": {
+      "properties": {
+        "converged": {
+          "title": "Converged",
+          "type": "integer"
+        },
+        "errors": {
+          "title": "Errors",
+          "type": "integer"
+        },
+        "fitted": {
+          "title": "Fitted",
+          "type": "integer"
+        },
+        "twins": {
+          "title": "Twins",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "twins",
+        "fitted",
+        "converged",
+        "errors"
+      ],
+      "title": "TwinFits",
+      "type": "object"
+    }
+  },
+  "description": "`twin_leans.json`, written beside the twins' records by `caliper-sim twin --fit report`.",
+  "properties": {
+    "channels": {
+      "items": {
+        "$ref": "#/$defs/TwinChannelLean"
+      },
+      "title": "Channels",
+      "type": "array"
+    },
+    "dataset": {
+      "$ref": "#/$defs/TwinDataset"
+    },
+    "described": {
+      "description": "What the twins copied, in plain words",
+      "items": {
+        "type": "string"
+      },
+      "title": "Described",
+      "type": "array"
+    },
+    "evidence": {
+      "default": "D684",
+      "description": "The decision whose holdout backs the leans",
+      "title": "Evidence",
+      "type": "string"
+    },
+    "fits": {
+      "$ref": "#/$defs/TwinFits"
+    },
+    "lean_threshold": {
+      "default": 0.2,
+      "title": "Lean Threshold",
+      "type": "number"
+    },
+    "min_twins_scored": {
+      "default": 3,
+      "title": "Min Twins Scored",
+      "type": "integer"
+    },
+    "not_validated_because": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Not Validated Because",
+      "type": "array"
+    },
+    "salt": {
+      "description": "The twin set's own salt",
+      "title": "Salt",
+      "type": "string"
+    },
+    "sampler": {
+      "description": "calibrated: the report's 4 chains x 1000 + 1000; override: a quick check",
+      "enum": [
+        "calibrated",
+        "override"
+      ],
+      "title": "Sampler",
+      "type": "string"
+    },
+    "setup": {
+      "description": "The model setup fitted on the twins (the report's: report)",
+      "title": "Setup",
+      "type": "string"
+    },
+    "twin_leans_version": {
+      "const": "1",
+      "default": "1",
+      "title": "Twin Leans Version",
+      "type": "string"
+    },
+    "validated": {
+      "description": "Built as D684 tested it: the report setup, the calibrated sampler, at least 4 twins built and fitted. When false the report shows no leans; the file is refused if this doesn't follow from setup, sampler and fits.",
+      "title": "Validated",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "salt",
+    "setup",
+    "sampler",
+    "dataset",
+    "described",
+    "fits",
+    "channels",
+    "validated"
+  ],
+  "title": "TwinLeans",
+  "type": "object"
+}

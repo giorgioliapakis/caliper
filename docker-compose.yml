@@ -1,0 +1,27 @@
+# Local stack: Postgres (app state: runs, proposals, audit).
+# Posterior draws go to the local object store (./data/objects) or any S3 bucket.
+# Port 5433 avoids clashing with a local Postgres.
+# A second, isolated stack: CALIPER_COMPOSE_PROJECT=caliper2 CALIPER_PG_PORT=5434 docker compose up -d --wait
+# (its own container and volume; see app/README.md "A second stack").
+name: ${CALIPER_COMPOSE_PROJECT:-caliper}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: caliper
+      POSTGRES_PASSWORD: caliper
+      POSTGRES_DB: caliper
+    ports: ["127.0.0.1:${CALIPER_PG_PORT:-5433}:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U caliper"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    deploy:
+      resources:
+        limits: { memory: 1g }
+
+volumes:
+  pgdata:

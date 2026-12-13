@@ -1,0 +1,333 @@
+# Oracle tolerances. Never loosen one without a DECISIONS.md entry naming it.
+# atol/rtol follow numpy.isclose semantics.
+
+[harness_selftest]
+atol = 0.0
+rtol = 1e-12
+
+# Diagnostics port (engine/diag) vs arviz-stats 1.3.3 and R posterior 1.7.0.
+# Observed worst relative errors are 2e-16 (R-hat) to 4e-14 (ESS, MCSE); the
+# brief's 1e-10 target leaves room for FFT and libm rounding across platforms.
+[diag_rhat]
+atol = 0.0
+rtol = 1e-10
+
+[diag_ess]
+atol = 0.0
+rtol = 1e-10
+
+[diag_mcse]
+atol = 0.0
+rtol = 1e-10
+
+[diag_bfmi]
+atol = 0.0
+rtol = 1e-10
+
+[diag_summary]
+atol = 0.0
+rtol = 1e-10
+
+[diag_posterior]
+atol = 0.0
+rtol = 1e-10
+# siMMMulator 1.1.0 deterministic transforms (step 5b adstock, step 5c curve):
+# exact up to float rounding.
+[simmmulator_transforms]
+atol = 0.0
+rtol = 1e-10
+
+# siMMMulator demo pipeline vs the `simmmulator` preset: seed-averaged summary
+# statistics (40 seeds each). Also required: two-sample z <= 4 (see the test).
+[simmmulator_distribution]
+atol = 0.0
+rtol = 0.05
+
+# Core MMM (engine/core). Errors are relative: |a - b| / (1 + |b|).
+# (a) hand-written gradient vs num-dual on an independent implementation (Rust test).
+[core_dual]
+atol = 0.0
+rtol = 1e-12
+
+# (a) gradient vs central finite differences, step 1e-6 (Rust test).
+[core_fd]
+atol = 0.0
+rtol = 1e-6
+
+# (b) log density and gradient vs the Stan twin through BridgeStan, 10k points per case.
+[core_bridgestan_logp]
+atol = 0.0
+rtol = 1e-10
+
+[core_bridgestan_grad]
+atol = 0.0
+rtol = 1e-10
+
+# (c) Meridian 2.1 reference fits on Modal (float64, JAX x64).
+# Preprocessed tensors (scaled KPI, media, controls, knot weights, KPI stats).
+[core_meridian_preprocessing]
+atol = 0.0
+rtol = 1e-12
+
+# Joint log density at Meridian's posterior draws vs Meridian's log_prob.
+[core_meridian_logp]
+atol = 0.0
+rtol = 1e-10
+
+# ROI, mROI, incremental outcome and beta_gm at Meridian's draws vs its Analyzer.
+[core_meridian_quantities]
+atol = 0.0
+rtol = 1e-10
+
+# Posterior parity: |mean_a - mean_b| and |sd_a - sd_b| at most atol combined
+# Monte Carlo standard errors (z-score; atol is the z threshold).
+[core_parity_mcse_z]
+atol = 4.0
+rtol = 0.0
+
+# Posterior parity: two-sample KS with ESS-based sample sizes must not reject
+# at this significance level (atol is alpha).
+[core_parity_ks]
+atol = 1e-4
+rtol = 0.0
+
+# Calibration truth check (D203): a calibrated fit's posterior mean of roi_m and
+# of the channel's ROI against the base fit reweighted by new prior / old prior
+# (PSIS), as a z-score over the combined Monte Carlo error; the same z = 4 as
+# posterior parity. rtol is the largest Pareto k-hat for the reweighting to count.
+[core_calibration_z]
+atol = 4.0
+rtol = 0.7
+
+# Geo port (engine/geo) vs meridian-geox 1.0.1 run in float64 (DECISIONS D90).
+# Observed worst relative errors: 1e-13 (units), 5e-12 (pieces), 9e-12
+# (readout), 4e-11 (placebo R2) on quantities away from zero. The design's
+# worst, 6.3e-10, is an R2 of -1.3e-4 (cancellation in 1 - SSE/SST; absolute
+# error 8e-14, inside atol). rtol 1e-9 leaves about 100x on everything else for
+# summation order and libm differences. Rust doesn't contract to FMA except the
+# explicit mul_add in norm_ppf, so its results are the same on every platform.
+# atol 1e-12 covers quantities that are zero in exact arithmetic (R2 near 0,
+# a counterfactual of 0 that JAX computes as 2.5e-16): their relative error
+# is meaningless, and 1e-12 is far below any reported digit.
+[geo_units]
+atol = 1e-12
+rtol = 1e-9
+
+[geo_design]
+atol = 1e-12
+rtol = 1e-9
+
+[geo_readout]
+atol = 1e-12
+rtol = 1e-9
+
+[geo_placebos]
+atol = 1e-12
+rtol = 1e-9
+
+[geo_pieces]
+atol = 1e-12
+rtol = 1e-9
+
+# Classic TBR vs google/matched_markets 5e3cd95 (statsmodels OLS, scipy t).
+# Observed worst relative error 5e-14 on the example data and the spend
+# variant, 4.6e-12 on the constant-control cases (statsmodels' pseudo-inverse
+# vs Caliper's closed form, D94).
+[geo_classic_tbr]
+atol = 0.0
+rtol = 1e-10
+
+# Caliper's own candidate generation vs the reference's, seed means over 8
+# seeds each (RNGs differ, D91). Also required: two-sample |z| <= 4, and
+# exact equality for a statistic with no spread on either side.
+# Best design's MDE: observed worst 4.2% (random assignment), |z| 1.52.
+[geo_candidates_distribution]
+atol = 0.0
+rtol = 0.05
+
+# The rest of that comparison (treated-geo counts and shares per cell, R²
+# q90/q99): observed worst 1.5% (R² q90, holdback), |z| 1.85.
+[geo_candidates_shape]
+atol = 0.0
+rtol = 0.02
+
+# Trimmed match (engine/geo/src/trimmed_match.rs) vs google/trimmed_match
+# 0be8552, its C++ core compiled unmodified with -ffp-contract=off (DECISIONS
+# D96). Observed worst relative error 5e-16 (estimates, trim rates, intervals).
+[geo_trimmed_match]
+atol = 1e-12
+rtol = 1e-9
+
+# Screening port (engine/screen) vs Robyn 3.12.1 with glmnet 5.1 (D151, D154).
+# lambda: observed 9e-16 (summation order in the column sums).
+[screen_lambda]
+atol = 0.0
+rtol = 1e-12
+
+# Adstock, saturation and the window design. Observed worst relative error
+# 1e-13 on values away from zero. atol 1e-12 covers the saturated immediate
+# part (total minus carryover, both in [0, 1]) where it cancels to ~1e-17 and
+# its relative error is meaningless.
+[screen_transforms]
+atol = 1e-12
+rtol = 1e-10
+
+# Ridge coefficients against glmnet's default convergence (thresh 1e-7),
+# which Caliper's "glmnet" solver follows pass for pass. Observed worst 1.4e-11
+# (Weibull CDF at lambda_hp ~ 0: the most ill-conditioned set).
+[screen_ridge]
+atol = 0.0
+rtol = 1e-9
+
+# Everything computed from the stock fit (decomposition, R2, NRMSE,
+# DECOMP.RSSD, shares, ROI, lift, MAPE.LIFT). Observed worst 1.4e-11 (it
+# inherits the coefficients' error). atol 1e-12 covers decomposition terms
+# that are zero in exact arithmetic.
+[screen_fit]
+atol = 1e-12
+rtol = 1e-9
+
+# Caliper's exact solver vs glmnet with control thresh 1e-22. Observed worst
+# 1.3e-7 (glmnet black-box cases with condition numbers ~1e10; 1.65e-8 on
+# Robyn's ill-conditioned edge sets, 5e-13 away from them). These gaps are
+# flat directions of the objective, not errors of either solver: the exact
+# solver's glmnet objective is never worse than glmnet's converged one by
+# more than 1e-13 relative (test_exact_solver_reaches_lower_objective,
+# test_glmnet_black_box), and on Robyn's edge sets it is lower by up to 8e-11.
+[screen_ridge_exact]
+atol = 0.0
+rtol = 1e-6
+
+[screen_fit_exact]
+atol = 1e-12
+rtol = 1e-6
+
+# Equivalence margins for Caliper's search (TwoPointsDE port, ChaCha8 draws,
+# D155) vs Robyn 3.12.1 with nevergrad 1.0.12 on Robyn's demo, 2000
+# iterations x 5 trials x 8 workers (`oracles/test_screen_search.py`). One
+# search per seed, seeds with disjoint trial streams (independent
+# replicates); per statistic of the kept Pareto models, the 90% Welch
+# interval of the difference of means (two one-sided tests at 5%) must lie
+# inside +-rtol x |Robyn's mean|. Margins are set by what a screen is used
+# for, not by the observed differences; statistics outside them are known
+# deviations (xfail strict, D155), never a reason to widen.
+# Objective quantiles (NRMSE, DECOMP.RSSD, MAPE.LIFT q10/q50/q90, the first
+# front's medians): 5%, a fraction of the spread of objectives across one
+# search's Pareto set.
+[screen_search_objectives]
+atol = 0.0
+rtol = 0.05
+
+# Kept-model and first-front counts: 15% (about three times the
+# seed-to-seed coefficient of variation of Robyn's kept-model count).
+[screen_search_counts]
+atol = 0.0
+rtol = 0.15
+
+# Each paid channel's median ROI over the kept models: 10%, well inside the
+# truth check's 25% "close" (bench/screen), so a gap this size can't change
+# what a screen tells you about a channel.
+[screen_search_roi]
+atol = 0.0
+rtol = 0.10
+# PSIS-LOO, comparison and weights (engine/loo) vs arviz-stats 1.3.3 and R loo
+# 2.10.1 (D143). Pointwise and total elpd, p_loo, looic and lppd; the small
+# atol covers p_loo_i, a difference of two nearly equal log densities.
+[loo_khat]
+atol = 1e-12
+rtol = 1e-10
+
+[loo_elpd]
+atol = 1e-12
+rtol = 1e-10
+
+[loo_se]
+atol = 0.0
+rtol = 1e-10
+
+# PSIS effective sample size per observation (R loo only).
+[loo_n_eff]
+atol = 0.0
+rtol = 1e-10
+
+# elpd differences and their standard errors.
+[loo_compare]
+atol = 1e-12
+rtol = 1e-10
+
+# Closed-form weights: pseudo-BMA, and pseudo-BMA+ given the reference's
+# bootstrap draws.
+[loo_weights]
+atol = 1e-14
+rtol = 1e-10
+
+# Stacking: Caliper's KKT residual must be below this (certifies the optimum).
+[loo_stacking_kkt]
+atol = 1e-12
+rtol = 0.0
+
+# Stacking vs the references' optimisers, which stop early (scipy SLSQP with
+# ftol 1e-6 in arviz, constrOptim in R loo). Caliper's optimum is certified by
+# KKT above and its log score must be at least theirs. Weights are compared
+# where the reference's relative log-score gap is within loo_stacking_score
+# (SLSQP's own ftol); the weight tolerances are set from the measured
+# accuracy of each optimiser (D143).
+[loo_stacking_score]
+atol = 0.0
+rtol = 1e-6
+
+[loo_stacking_arviz]
+atol = 2e-4
+rtol = 0.0
+
+[loo_stacking_r]
+atol = 2e-3
+rtol = 0.0
+
+# Pseudo-BMA+ vs R loo: R's bootstrap uses R's RNG, so the comparison is in
+# distribution: |w - w_R| <= 4 combined MCSE (20,000 draws each) + atol. The
+# atol floor is there because small weights are heavy tailed across bootstrap
+# draws, which makes an sd-based MCSE too small.
+[loo_bb_r]
+atol = 2e-4
+rtol = 0.0
+
+# SBC rank tests (engine/sbc) vs scipy 1.18: chi-square and normal tail p-values,
+# binomial ECDF band edges and tails, Wilson intervals. Same formulas, different code.
+[sbc_stats]
+atol = 1e-12
+rtol = 1e-9
+
+# Synthetic control port (engine/geo/src/synth) vs GeoLift 2.7.5 / augsynth 0.2.0
+# (D433). "exact": R with quadprog's exact simplex QP; observed worst relative error
+# about 1e-12 (weights, lambda, CV errors, ATT, intervals, grid, jackknife+).
+[geolift_exact]
+atol = 1e-8
+rtol = 1e-9
+
+# Ridge's leave-one-period-out CV errors (and their SEs) on the exact fixtures: sums
+# of squared held-out errors, observed worst relative error 7e-9.
+[geolift_cv]
+atol = 0.0
+rtol = 1e-7
+
+# Block-permutation p-values are fractions of cyclic shifts: equal up to rounding.
+[geolift_pvalue]
+atol = 1e-12
+rtol = 0.0
+
+# Against augsynth as installed: OSQP stops at eps 1e-8 (weights off by up to 4e-7).
+[geolift_stock]
+atol = 1e-3
+rtol = 1e-5
+
+# Wide panel: weights not unique and R fell back to OSQP; same objective is required
+# in the test, then everything downstream to this order.
+[geolift_wide]
+atol = 1e-3
+rtol = 1e-4
+
+# Market selection and power tables on the exact block fixtures.
+[geolift_market]
+atol = 1e-12
+rtol = 1e-9

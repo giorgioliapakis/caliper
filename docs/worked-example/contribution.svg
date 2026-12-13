@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="230" viewBox="0 0 720 230" role="img" aria-label="Revenue caused by each channel">
+<title>Revenue caused by each channel</title>
+<style>
+  .bg { fill: #fcfcfb; }
+  .t1 { fill: #0b0b0b; } .t2 { fill: #52514e; } .t3 { fill: #6f6e69; }
+  .grid { stroke: #e4e3df; stroke-width: 1; }
+  .ref { stroke: #52514e; stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .range { stroke: #86b6ef; stroke-width: 6; stroke-linecap: round; }
+  .model { stroke-dasharray: 6 4; stroke-linecap: butt; }
+  .link { stroke: #b7d3f6; stroke-width: 2; }
+  .dot { fill: #2a78d6; stroke: #fcfcfb; stroke-width: 2; }
+  .dot0 { fill: #86b6ef; stroke: #fcfcfb; stroke-width: 2; }
+  .dot1 { fill: #1c5cab; stroke: #fcfcfb; stroke-width: 2; }
+  text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #1a1a19; }
+    .t1 { fill: #f0efec; } .t2 { fill: #c3c2b7; } .t3 { fill: #a3a29b; }
+    .grid { stroke: #383835; }
+    .ref { stroke: #c3c2b7; }
+    .range { stroke: #256abf; }
+    .link { stroke: #184f95; }
+    .dot { fill: #3987e5; stroke: #1a1a19; }
+    .dot0 { fill: #256abf; stroke: #1a1a19; }
+    .dot1 { fill: #86b6ef; stroke: #1a1a19; }
+  }
+</style>
+<rect class="bg" x="0" y="0" width="720" height="230" rx="6"/>
+<text class="t1" x="16" y="22" font-size="14" font-weight="600">Revenue caused by each channel</text>
+<text class="t2" x="16" y="40" font-size="12">In USD, over the data's dates; dot: estimate, bar: 90% range</text>
+<text class="t1" x="16" y="220" font-size="12">Dashed bars are the model's own range, likely too narrow (no calibration).</text>
+<line class="grid" x1="117.6" y1="52" x2="117.6" y2="178"/>
+<text class="t3" x="117.6" y="196" font-size="11" text-anchor="middle">0</text>
+<line class="grid" x1="210.0" y1="52" x2="210.0" y2="178"/>
+<text class="t3" x="210.0" y="196" font-size="11" text-anchor="middle">10m</text>
+<line class="grid" x1="302.4" y1="52" x2="302.4" y2="178"/>
+<text class="t3" x="302.4" y="196" font-size="11" text-anchor="middle">20m</text>
+<line class="grid" x1="394.8" y1="52" x2="394.8" y2="178"/>
+<text class="t3" x="394.8" y="196" font-size="11" text-anchor="middle">30m</text>
+<line class="grid" x1="487.2" y1="52" x2="487.2" y2="178"/>
+<text class="t3" x="487.2" y="196" font-size="11" text-anchor="middle">40m</text>
+<g>
+<title>google_search: 31.9m (27.4m to 37.2m, model)</title>
+<text class="t1" x="105.6" y="77.0" font-size="12" text-anchor="end">google_search</text>
+<line class="range model" x1="370.5" y1="73.0" x2="461.5" y2="73.0"/>
+<circle class="dot" cx="412.7" cy="73.0" r="5"/>
+<text class="t2" x="499.2" y="77.0" font-size="12">31.9m (27.4m to 37.2m, model)</text>
+<rect x="0" y="58.0" width="720" height="30" fill="transparent"/>
+</g>
+<g>
+<title>meta: 31.2m (27.2m to 35.8m, model)</title>
+<text class="t1" x="105.6" y="107.0" font-size="12" text-anchor="end">meta</text>
+<line class="range model" x1="368.8" y1="103.0" x2="448.0" y2="103.0"/>
+<circle class="dot" cx="405.8" cy="103.0" r="5"/>
+<text class="t2" x="499.2" y="107.0" font-size="12">31.2m (27.2m to 35.8m, model)</text>
+<rect x="0" y="88.0" width="720" height="30" fill="transparent"/>
+</g>
+<g>
+<title>pinterest: 2.12m (1.75m to 2.51m, model)</title>
+<text class="t1" x="105.6" y="137.0" font-size="12" text-anchor="end">pinterest</text>
+<line class="range model" x1="133.8" y1="133.0" x2="140.8" y2="133.0"/>
+<circle class="dot" cx="137.2" cy="133.0" r="5"/>
+<text class="t2" x="499.2" y="137.0" font-size="12">2.12m (1.75m to 2.51m, model)</text>
+<rect x="0" y="118.0" width="720" height="30" fill="transparent"/>
+</g>
+<g>
+<title>tiktok: 6.40m (5.83m to 7.00m, model)</title>
+<text class="t1" x="105.6" y="167.0" font-size="12" text-anchor="end">tiktok</text>
+<line class="range model" x1="171.5" y1="163.0" x2="182.3" y2="163.0"/>
+<circle class="dot" cx="176.8" cy="163.0" r="5"/>
+<text class="t2" x="499.2" y="167.0" font-size="12">6.40m (5.83m to 7.00m, model)</text>
+<rect x="0" y="148.0" width="720" height="30" fill="transparent"/>
+</g>
+</svg>

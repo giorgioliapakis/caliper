@@ -1,0 +1,792 @@
+{
+ "reference": {
+  "name": "meridian-geox",
+  "version": "1.0.1",
+  "jax": "0.11.2",
+  "x64": true
+ },
+ "inputs": {
+  "arrays": "units.npz",
+  "arrays_sha256": "0320334d63523dc4993f15ca0db901c7088d4b82ed73a0aa8caea4466b7716b4",
+  "cases": [
+   {
+    "kind": "fit",
+    "name": "fit_line",
+    "inputs": [
+     "x",
+     "y"
+    ],
+    "outputs": [
+     "intercept",
+     "slope"
+    ],
+    "params": {}
+   },
+   {
+    "kind": "fit",
+    "name": "fit_constant_x",
+    "inputs": [
+     "x",
+     "y"
+    ],
+    "outputs": [
+     "intercept",
+     "slope"
+    ],
+    "params": {}
+   },
+   {
+    "kind": "fit",
+    "name": "fit_negative_slope",
+    "inputs": [
+     "x",
+     "y"
+    ],
+    "outputs": [
+     "intercept",
+     "slope"
+    ],
+    "params": {}
+   },
+   {
+    "kind": "fit",
+    "name": "fit_noisy",
+    "inputs": [
+     "x",
+     "y"
+    ],
+    "outputs": [
+     "intercept",
+     "slope"
+    ],
+    "params": {}
+   },
+   {
+    "kind": "r2",
+    "name": "r2_perfect",
+    "inputs": [
+     "cells",
+     "masks",
+     "pre",
+     "val"
+    ],
+    "outputs": [
+     "r2"
+    ],
+    "params": {}
+   },
+   {
+    "kind": "r2",
+    "name": "r2_negative_clamped",
+    "inputs": [
+     "cells",
+     "masks",
+     "pre",
+     "val"
+    ],
+    "outputs": [
+     "r2"
+    ],
+    "params": {}
+   },
+   {
+    "kind": "r2",
+    "name": "r2_multicell",
+    "inputs": [
+     "cells",
+     "masks",
+     "pre",
+     "val"
+    ],
+    "outputs": [
+     "r2"
+    ],
+    "params": {}
+   },
+   {
+    "kind": "r2",
+    "name": "r2_invalid",
+    "inputs": [
+     "cells",
+     "masks",
+     "pre",
+     "val"
+    ],
+    "outputs": [
+     "r2"
+    ],
+    "params": {}
+   },
+   {
+    "kind": "r2",
+    "name": "r2_random_batch",
+    "inputs": [
+     "cells",
+     "masks",
+     "pre",
+     "val"
+    ],
+    "outputs": [
+     "r2"
+    ],
+    "params": {}
+   },
+   {
+    "kind": "mde",
+    "name": "mde_identical",
+    "inputs": [
+     "cells",
+     "masks",
+     "pre",
+     "val"
+    ],
+    "outputs": [
+     "counterfactual",
+     "mde_abs",
+     "mde_pct",
+     "observed",
+     "p_value"
+    ],
+    "params": {
+     "z_score_sum": 1.96,
+     "test_type": "two_sided"
+    }
+   },
+   {
+    "kind": "mde",
+    "name": "mde_random_two_sided",
+    "inputs": [
+     "cells",
+     "masks",
+     "pre",
+     "val"
+    ],
+    "outputs": [
+     "counterfactual",
+     "mde_abs",
+     "mde_pct",
+     "observed",
+     "p_value"
+    ],
+    "params": {
+     "z_score_sum": 1.96,
+     "test_type": "two_sided"
+    }
+   },
+   {
+    "kind": "mde",
+    "name": "mde_random_one_sided",
+    "inputs": [
+     "cells",
+     "masks",
+     "pre",
+     "val"
+    ],
+    "outputs": [
+     "counterfactual",
+     "mde_abs",
+     "mde_pct",
+     "observed",
+     "p_value"
+    ],
+    "params": {
+     "z_score_sum": 1.96,
+     "test_type": "one_sided"
+    }
+   },
+   {
+    "kind": "mde",
+    "name": "mde_single_design",
+    "inputs": [
+     "cells",
+     "masks",
+     "pre",
+     "val"
+    ],
+    "outputs": [
+     "counterfactual",
+     "mde_abs",
+     "mde_pct",
+     "observed",
+     "p_value"
+    ],
+    "params": {
+     "z_score_sum": 1.96,
+     "test_type": "two_sided"
+    }
+   },
+   {
+    "kind": "mde",
+    "name": "mde_multicell_two_sided",
+    "inputs": [
+     "cells",
+     "masks",
+     "pre",
+     "val"
+    ],
+    "outputs": [
+     "counterfactual",
+     "mde_abs",
+     "mde_pct",
+     "observed",
+     "p_value"
+    ],
+    "params": {
+     "z_score_sum": 1.96,
+     "test_type": "two_sided"
+    }
+   },
+   {
+    "kind": "mde",
+    "name": "mde_multicell_one_sided",
+    "inputs": [
+     "cells",
+     "masks",
+     "pre",
+     "val"
+    ],
+    "outputs": [
+     "counterfactual",
+     "mde_abs",
+     "mde_pct",
+     "observed",
+     "p_value"
+    ],
+    "params": {
+     "z_score_sum": 1.96,
+     "test_type": "one_sided"
+    }
+   },
+   {
+    "kind": "mde",
+    "name": "mde_batch_60",
+    "inputs": [
+     "cells",
+     "masks",
+     "pre",
+     "val"
+    ],
+    "outputs": [
+     "counterfactual",
+     "mde_abs",
+     "mde_pct",
+     "observed",
+     "p_value"
+    ],
+    "params": {
+     "z_score_sum": 2.4865,
+     "test_type": "two_sided"
+    }
+   },
+   {
+    "kind": "pvalue",
+    "name": "pval_two_sided",
+    "inputs": [
+     "t_placebo"
+    ],
+    "outputs": [
+     "p"
+    ],
+    "params": {
+     "estimate": 10.0,
+     "rmse": 1.0,
+     "test_type": "two_sided"
+    }
+   },
+   {
+    "kind": "pvalue",
+    "name": "pval_one_sided",
+    "inputs": [
+     "t_placebo"
+    ],
+    "outputs": [
+     "p"
+    ],
+    "params": {
+     "estimate": 2.0,
+     "rmse": 0.5,
+     "test_type": "one_sided"
+    }
+   },
+   {
+    "kind": "cis",
+    "name": "cis_two_sided_0.1",
+    "inputs": [
+     "t_placebo"
+    ],
+    "outputs": [
+     "lower",
+     "upper"
+    ],
+    "params": {
+     "estimate": 100.0,
+     "rmse": 10.0,
+     "alpha": 0.1,
+     "test_type": "two_sided"
+    }
+   },
+   {
+    "kind": "cis",
+    "name": "cis_two_sided_0.05",
+    "inputs": [
+     "t_placebo"
+    ],
+    "outputs": [
+     "lower",
+     "upper"
+    ],
+    "params": {
+     "estimate": 100.0,
+     "rmse": 10.0,
+     "alpha": 0.05,
+     "test_type": "two_sided"
+    }
+   },
+   {
+    "kind": "cis",
+    "name": "cis_one_sided_0.1",
+    "inputs": [
+     "t_placebo"
+    ],
+    "outputs": [
+     "lower",
+     "upper"
+    ],
+    "params": {
+     "estimate": 100.0,
+     "rmse": 10.0,
+     "alpha": 0.1,
+     "test_type": "one_sided"
+    }
+   },
+   {
+    "kind": "cis",
+    "name": "cis_one_sided_0.05",
+    "inputs": [
+     "t_placebo"
+    ],
+    "outputs": [
+     "lower",
+     "upper"
+    ],
+    "params": {
+     "estimate": 100.0,
+     "rmse": 10.0,
+     "alpha": 0.05,
+     "test_type": "one_sided"
+    }
+   },
+   {
+    "kind": "percent_lift",
+    "name": "pct_holdback_one_sided_1.1",
+    "inputs": [
+     "placebo_log_rmses",
+     "y_pred_placebos",
+     "y_test_placebos"
+    ],
+    "outputs": [
+     "lower_bound",
+     "p_value",
+     "point_estimate",
+     "standard_deviation",
+     "upper_bound"
+    ],
+    "params": {
+     "y_test": 1.1,
+     "y_pred": 1.0,
+     "log_rmse": 0.04,
+     "alpha": 0.1,
+     "experiment_type": "holdback",
+     "test_type": "one_sided"
+    }
+   },
+   {
+    "kind": "percent_lift",
+    "name": "pct_holdback_one_sided_0.9",
+    "inputs": [
+     "placebo_log_rmses",
+     "y_pred_placebos",
+     "y_test_placebos"
+    ],
+    "outputs": [
+     "lower_bound",
+     "p_value",
+     "point_estimate",
+     "standard_deviation",
+     "upper_bound"
+    ],
+    "params": {
+     "y_test": 0.9,
+     "y_pred": 1.0,
+     "log_rmse": 0.04,
+     "alpha": 0.1,
+     "experiment_type": "holdback",
+     "test_type": "one_sided"
+    }
+   },
+   {
+    "kind": "percent_lift",
+    "name": "pct_holdback_two_sided_1.1",
+    "inputs": [
+     "placebo_log_rmses",
+     "y_pred_placebos",
+     "y_test_placebos"
+    ],
+    "outputs": [
+     "lower_bound",
+     "p_value",
+     "point_estimate",
+     "standard_deviation",
+     "upper_bound"
+    ],
+    "params": {
+     "y_test": 1.1,
+     "y_pred": 1.0,
+     "log_rmse": 0.04,
+     "alpha": 0.1,
+     "experiment_type": "holdback",
+     "test_type": "two_sided"
+    }
+   },
+   {
+    "kind": "percent_lift",
+    "name": "pct_holdback_two_sided_0.9",
+    "inputs": [
+     "placebo_log_rmses",
+     "y_pred_placebos",
+     "y_test_placebos"
+    ],
+    "outputs": [
+     "lower_bound",
+     "p_value",
+     "point_estimate",
+     "standard_deviation",
+     "upper_bound"
+    ],
+    "params": {
+     "y_test": 0.9,
+     "y_pred": 1.0,
+     "log_rmse": 0.04,
+     "alpha": 0.1,
+     "experiment_type": "holdback",
+     "test_type": "two_sided"
+    }
+   },
+   {
+    "kind": "percent_lift",
+    "name": "pct_go_dark_one_sided_1.1",
+    "inputs": [
+     "placebo_log_rmses",
+     "y_pred_placebos",
+     "y_test_placebos"
+    ],
+    "outputs": [
+     "lower_bound",
+     "p_value",
+     "point_estimate",
+     "standard_deviation",
+     "upper_bound"
+    ],
+    "params": {
+     "y_test": 1.1,
+     "y_pred": 1.0,
+     "log_rmse": 0.04,
+     "alpha": 0.1,
+     "experiment_type": "go_dark",
+     "test_type": "one_sided"
+    }
+   },
+   {
+    "kind": "percent_lift",
+    "name": "pct_go_dark_one_sided_0.9",
+    "inputs": [
+     "placebo_log_rmses",
+     "y_pred_placebos",
+     "y_test_placebos"
+    ],
+    "outputs": [
+     "lower_bound",
+     "p_value",
+     "point_estimate",
+     "standard_deviation",
+     "upper_bound"
+    ],
+    "params": {
+     "y_test": 0.9,
+     "y_pred": 1.0,
+     "log_rmse": 0.04,
+     "alpha": 0.1,
+     "experiment_type": "go_dark",
+     "test_type": "one_sided"
+    }
+   },
+   {
+    "kind": "percent_lift",
+    "name": "pct_go_dark_two_sided_1.1",
+    "inputs": [
+     "placebo_log_rmses",
+     "y_pred_placebos",
+     "y_test_placebos"
+    ],
+    "outputs": [
+     "lower_bound",
+     "p_value",
+     "point_estimate",
+     "standard_deviation",
+     "upper_bound"
+    ],
+    "params": {
+     "y_test": 1.1,
+     "y_pred": 1.0,
+     "log_rmse": 0.04,
+     "alpha": 0.1,
+     "experiment_type": "go_dark",
+     "test_type": "two_sided"
+    }
+   },
+   {
+    "kind": "percent_lift",
+    "name": "pct_go_dark_two_sided_0.9",
+    "inputs": [
+     "placebo_log_rmses",
+     "y_pred_placebos",
+     "y_test_placebos"
+    ],
+    "outputs": [
+     "lower_bound",
+     "p_value",
+     "point_estimate",
+     "standard_deviation",
+     "upper_bound"
+    ],
+    "params": {
+     "y_test": 0.9,
+     "y_pred": 1.0,
+     "log_rmse": 0.04,
+     "alpha": 0.1,
+     "experiment_type": "go_dark",
+     "test_type": "two_sided"
+    }
+   },
+   {
+    "kind": "percent_lift",
+    "name": "pct_heavy_up_one_sided_1.1",
+    "inputs": [
+     "placebo_log_rmses",
+     "y_pred_placebos",
+     "y_test_placebos"
+    ],
+    "outputs": [
+     "lower_bound",
+     "p_value",
+     "point_estimate",
+     "standard_deviation",
+     "upper_bound"
+    ],
+    "params": {
+     "y_test": 1.1,
+     "y_pred": 1.0,
+     "log_rmse": 0.04,
+     "alpha": 0.1,
+     "experiment_type": "heavy_up",
+     "test_type": "one_sided"
+    }
+   },
+   {
+    "kind": "percent_lift",
+    "name": "pct_heavy_up_one_sided_0.9",
+    "inputs": [
+     "placebo_log_rmses",
+     "y_pred_placebos",
+     "y_test_placebos"
+    ],
+    "outputs": [
+     "lower_bound",
+     "p_value",
+     "point_estimate",
+     "standard_deviation",
+     "upper_bound"
+    ],
+    "params": {
+     "y_test": 0.9,
+     "y_pred": 1.0,
+     "log_rmse": 0.04,
+     "alpha": 0.1,
+     "experiment_type": "heavy_up",
+     "test_type": "one_sided"
+    }
+   },
+   {
+    "kind": "percent_lift",
+    "name": "pct_heavy_up_two_sided_1.1",
+    "inputs": [
+     "placebo_log_rmses",
+     "y_pred_placebos",
+     "y_test_placebos"
+    ],
+    "outputs": [
+     "lower_bound",
+     "p_value",
+     "point_estimate",
+     "standard_deviation",
+     "upper_bound"
+    ],
+    "params": {
+     "y_test": 1.1,
+     "y_pred": 1.0,
+     "log_rmse": 0.04,
+     "alpha": 0.1,
+     "experiment_type": "heavy_up",
+     "test_type": "two_sided"
+    }
+   },
+   {
+    "kind": "percent_lift",
+    "name": "pct_heavy_up_two_sided_0.9",
+    "inputs": [
+     "placebo_log_rmses",
+     "y_pred_placebos",
+     "y_test_placebos"
+    ],
+    "outputs": [
+     "lower_bound",
+     "p_value",
+     "point_estimate",
+     "standard_deviation",
+     "upper_bound"
+    ],
+    "params": {
+     "y_test": 0.9,
+     "y_pred": 1.0,
+     "log_rmse": 0.04,
+     "alpha": 0.1,
+     "experiment_type": "heavy_up",
+     "test_type": "two_sided"
+    }
+   },
+   {
+    "kind": "analyze",
+    "name": "analyze_toy_holdback",
+    "inputs": [
+     "conversions",
+     "mask",
+     "placebos",
+     "spend"
+    ],
+    "outputs": [
+     "counterfactual",
+     "counterfactual_spend",
+     "cumulative_icpd",
+     "cumulative_lift",
+     "icpd__lower_bound",
+     "icpd__p_value",
+     "icpd__point_estimate",
+     "icpd__standard_deviation",
+     "icpd__upper_bound",
+     "lift__lower_bound",
+     "lift__p_value",
+     "lift__point_estimate",
+     "lift__standard_deviation",
+     "lift__upper_bound",
+     "percent_lift__lower_bound",
+     "percent_lift__p_value",
+     "percent_lift__point_estimate",
+     "percent_lift__standard_deviation",
+     "percent_lift__upper_bound",
+     "pointwise"
+    ],
+    "params": {
+     "n_pre": 10,
+     "n_val": 3,
+     "experiment_type": "holdback",
+     "test_type": "two_sided",
+     "alpha": 0.1,
+     "cell": 1
+    }
+   },
+   {
+    "kind": "analyze",
+    "name": "analyze_toy_go_dark",
+    "inputs": [
+     "conversions",
+     "mask",
+     "placebos",
+     "spend"
+    ],
+    "outputs": [
+     "counterfactual",
+     "counterfactual_spend",
+     "cumulative_icpd",
+     "cumulative_lift",
+     "icpd__lower_bound",
+     "icpd__p_value",
+     "icpd__point_estimate",
+     "icpd__standard_deviation",
+     "icpd__upper_bound",
+     "lift__lower_bound",
+     "lift__p_value",
+     "lift__point_estimate",
+     "lift__standard_deviation",
+     "lift__upper_bound",
+     "percent_lift__lower_bound",
+     "percent_lift__p_value",
+     "percent_lift__point_estimate",
+     "percent_lift__standard_deviation",
+     "percent_lift__upper_bound",
+     "pointwise"
+    ],
+    "params": {
+     "n_pre": 10,
+     "n_val": 3,
+     "experiment_type": "go_dark",
+     "test_type": "two_sided",
+     "alpha": 0.1,
+     "cell": 1
+    }
+   },
+   {
+    "kind": "analyze",
+    "name": "analyze_toy_heavy_up",
+    "inputs": [
+     "conversions",
+     "mask",
+     "placebos",
+     "spend"
+    ],
+    "outputs": [
+     "counterfactual",
+     "counterfactual_spend",
+     "cumulative_icpd",
+     "cumulative_lift",
+     "icpd__lower_bound",
+     "icpd__p_value",
+     "icpd__point_estimate",
+     "icpd__standard_deviation",
+     "icpd__upper_bound",
+     "lift__lower_bound",
+     "lift__p_value",
+     "lift__point_estimate",
+     "lift__standard_deviation",
+     "lift__upper_bound",
+     "percent_lift__lower_bound",
+     "percent_lift__p_value",
+     "percent_lift__point_estimate",
+     "percent_lift__standard_deviation",
+     "percent_lift__upper_bound",
+     "pointwise"
+    ],
+    "params": {
+     "n_pre": 10,
+     "n_val": 3,
+     "experiment_type": "heavy_up",
+     "test_type": "two_sided",
+     "alpha": 0.1,
+     "cell": 1
+    }
+   }
+  ]
+ },
+ "outputs": {
+  "note": "outputs are the __out__ arrays"
+ }
+}

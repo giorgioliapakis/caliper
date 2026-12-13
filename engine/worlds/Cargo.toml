@@ -1,0 +1,21 @@
+[package]
+name = "caliper-worlds"
+description = "Synthetic marketing worlds with known ground truth"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+rand.workspace = true
+rand_distr.workspace = true
+rand_chacha.workspace = true
+sha2 = "0.10"
+
+[dev-dependencies]
+approx.workspace = true
+proptest = "1"

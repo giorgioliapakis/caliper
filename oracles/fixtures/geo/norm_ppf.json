@@ -1,0 +1,13 @@
+{
+ "reference": {
+  "name": "scipy.special.ndtri",
+  "version": "1.18.1",
+  "machine": "arm64"
+ },
+ "inputs": {
+  "note": "tails 1e-300..0.1, a uniform core grid, 1 - tails",
+  "arrays": "norm_ppf.npz",
+  "arrays_sha256": "7fe1ae8b825beac6999f57540114ea383d9c1c2007261d8d9024c3f3709e1feb"
+ },
+ "outputs": {}
+}

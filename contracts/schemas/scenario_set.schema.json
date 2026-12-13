@@ -1,0 +1,428 @@
+{
+  "$defs": {
+    "HoldoutMeasure": {
+      "additionalProperties": false,
+      "description": "How often such statements held the truth on D699's holdout (simulated brands).",
+      "properties": {
+        "kpi_raw_cover90": {
+          "description": "The KPI change's raw 90% range, share held",
+          "title": "Kpi Raw Cover90",
+          "type": "number"
+        },
+        "measured_on": {
+          "description": "kind: this kind and size's own rows; direction: all the holdout's rows in the scenario's direction (a size the holdout didn't test)",
+          "enum": [
+            "kind",
+            "direction"
+          ],
+          "title": "Measured On",
+          "type": "string"
+        },
+        "raw_cover": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Raw Cover",
+          "type": "object"
+        },
+        "recalibrated_cover": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "Share held, by level",
+          "title": "Recalibrated Cover",
+          "type": "object"
+        },
+        "rows": {
+          "title": "Rows",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "measured_on",
+        "rows",
+        "recalibrated_cover",
+        "raw_cover",
+        "kpi_raw_cover90"
+      ],
+      "title": "HoldoutMeasure",
+      "type": "object"
+    },
+    "KpiChange": {
+      "additionalProperties": false,
+      "properties": {
+        "median": {
+          "description": "KPI units over the plan's weeks and carryover",
+          "title": "Median",
+          "type": "number"
+        },
+        "ranges": {
+          "additionalProperties": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "description": "Raw posterior ranges by level ('0.8', '0.9'), not recalibrated",
+          "title": "Ranges",
+          "type": "object"
+        }
+      },
+      "required": [
+        "median",
+        "ranges"
+      ],
+      "title": "KpiChange",
+      "type": "object"
+    },
+    "ProfitChange": {
+      "additionalProperties": false,
+      "description": "KPI value gained less spend added, over the plan's weeks and their carryover.",
+      "properties": {
+        "mean": {
+          "title": "Mean",
+          "type": "number"
+        },
+        "median": {
+          "title": "Median",
+          "type": "number"
+        },
+        "raw": {
+          "$ref": "#/$defs/Statement",
+          "description": "The posterior's own numbers"
+        },
+        "recalibrated": {
+          "$ref": "#/$defs/Statement",
+          "description": "Through the direction's frozen map (D697-D699): the numbers to read"
+        }
+      },
+      "required": [
+        "mean",
+        "median",
+        "raw",
+        "recalibrated"
+      ],
+      "title": "ProfitChange",
+      "type": "object"
+    },
+    "Scenario": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "description": "The holdout's group: down (cuts, pauses), up (raises), flat (shifts)",
+          "enum": [
+            "down",
+            "up",
+            "flat"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "holdout": {
+          "$ref": "#/$defs/HoldoutMeasure"
+        },
+        "id": {
+          "description": "Stable id, e.g. total.x0.8, pause.meta, shift.meta.tiktok.0.2",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "total",
+            "pause",
+            "shift"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "kpi_change": {
+          "$ref": "#/$defs/KpiChange"
+        },
+        "multipliers": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "Channels the scenario changes, x their planned spend; others unchanged",
+          "title": "Multipliers",
+          "type": "object"
+        },
+        "name": {
+          "description": "In plain words",
+          "title": "Name",
+          "type": "string"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "profit_change": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProfitChange"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "None when the KPI has no value per unit"
+        },
+        "request": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "description": "As asked: factor; channel; from, to, share",
+          "title": "Request",
+          "type": "object"
+        },
+        "size": {
+          "description": "tested: a kind and size the holdout scored (totals x0.8, 0.9, 1.1, 1.25; pauses; 20% shifts); between_tested: a cut between x0.8 and x0.9 or a raise between x1.1 and x1.25; untested: other",
+          "enum": [
+            "tested",
+            "between_tested",
+            "untested"
+          ],
+          "title": "Size",
+          "type": "string"
+        },
+        "spend_change": {
+          "description": "Spend added over the plan's weeks (currency)",
+          "title": "Spend Change",
+          "type": "number"
+        },
+        "spend_change_pct": {
+          "description": "As % of planned spend",
+          "title": "Spend Change Pct",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "request",
+        "direction",
+        "size",
+        "multipliers",
+        "spend_change",
+        "spend_change_pct",
+        "kpi_change",
+        "profit_change",
+        "holdout",
+        "notes"
+      ],
+      "title": "Scenario",
+      "type": "object"
+    },
+    "Statement": {
+      "additionalProperties": false,
+      "properties": {
+        "chance_gain": {
+          "description": "Chance the scenario gains profit",
+          "title": "Chance Gain",
+          "type": "number"
+        },
+        "median": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "raw: the draws' median; recalibrated: the draws' quantile at the map's 0.5, the centre the recalibrated ranges sit around (not judged on its own; the ranges were)",
+          "title": "Median"
+        },
+        "ranges": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": "Central ranges by level ('0.5', '0.8', '0.9'): [low, high] in currency. None where the recalibrated range reaches past the posterior's draws",
+          "title": "Ranges",
+          "type": "object"
+        }
+      },
+      "required": [
+        "ranges",
+        "chance_gain"
+      ],
+      "title": "Statement",
+      "type": "object"
+    },
+    "Window": {
+      "additionalProperties": false,
+      "properties": {
+        "first_day": {
+          "description": "First day covered (YYYY-MM-DD)",
+          "title": "First Day",
+          "type": "string"
+        },
+        "last_day": {
+          "description": "Last day covered, inclusive (YYYY-MM-DD)",
+          "title": "Last Day",
+          "type": "string"
+        },
+        "weeks": {
+          "title": "Weeks",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "first_day",
+        "last_day",
+        "weeks"
+      ],
+      "title": "Window",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "advice_run_id": {
+      "title": "Advice Run Id",
+      "type": "string"
+    },
+    "carryover_weeks": {
+      "title": "Carryover Weeks",
+      "type": "integer"
+    },
+    "caveats": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Caveats",
+      "type": "array"
+    },
+    "currency": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Currency"
+    },
+    "data_end": {
+      "title": "Data End",
+      "type": "string"
+    },
+    "fit_converged": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Fit Converged"
+    },
+    "fit_run_id": {
+      "title": "Fit Run Id",
+      "type": "string"
+    },
+    "kpi": {
+      "title": "Kpi",
+      "type": "string"
+    },
+    "kpi_is_revenue": {
+      "title": "Kpi Is Revenue",
+      "type": "boolean"
+    },
+    "method": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Method",
+      "type": "object"
+    },
+    "plan_weeks": {
+      "title": "Plan Weeks",
+      "type": "integer"
+    },
+    "planned_spend": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "description": "Today's plan over the plan's weeks, by channel (currency)",
+      "title": "Planned Spend",
+      "type": "object"
+    },
+    "scenario_run_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The recorded `scenario` run",
+      "title": "Scenario Run Id"
+    },
+    "scenarios": {
+      "items": {
+        "$ref": "#/$defs/Scenario"
+      },
+      "title": "Scenarios",
+      "type": "array"
+    },
+    "scenarios_version": {
+      "default": "1",
+      "title": "Scenarios Version",
+      "type": "string"
+    },
+    "valued": {
+      "description": "Whether the KPI has a value, so profit can be stated",
+      "title": "Valued",
+      "type": "boolean"
+    },
+    "window": {
+      "$ref": "#/$defs/Window",
+      "description": "The plan's weeks plus the carryover weeks counted"
+    }
+  },
+  "required": [
+    "data_end",
+    "kpi",
+    "kpi_is_revenue",
+    "valued",
+    "fit_run_id",
+    "advice_run_id",
+    "fit_converged",
+    "window",
+    "plan_weeks",
+    "carryover_weeks",
+    "planned_spend",
+    "scenarios",
+    "method",
+    "caveats"
+  ],
+  "title": "ScenarioSet",
+  "type": "object"
+}

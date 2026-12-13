@@ -1,0 +1,267 @@
+{
+  "$defs": {
+    "CalibratedChannel": {
+      "properties": {
+        "calibration": {
+          "$ref": "#/$defs/RoiCalibration"
+        },
+        "channel": {
+          "title": "Channel",
+          "type": "string"
+        },
+        "prior": {
+          "$ref": "#/$defs/LogNormalPrior",
+          "description": "The channel's `roi_prior`: with `calibration.prior_rule` `product`, its prior before the tests (the model multiplies it by their likelihood); otherwise the prior the tests give (Meridian's recipe)"
+        },
+        "roi_mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Mean of the calibrated ROI prior (with the tests' likelihood)",
+          "title": "Roi Mean"
+        },
+        "roi_sd": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Standard deviation of the calibrated ROI prior",
+          "title": "Roi Sd"
+        }
+      },
+      "required": [
+        "channel",
+        "prior",
+        "calibration"
+      ],
+      "title": "CalibratedChannel",
+      "type": "object"
+    },
+    "CalibrationPeriod": {
+      "description": "Dates an experiment measured, both inclusive.",
+      "properties": {
+        "end": {
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        },
+        "start": {
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "CalibrationPeriod",
+      "type": "object"
+    },
+    "CalibrationSource": {
+      "description": "One experiment's part in a channel's ROI prior (D202).",
+      "properties": {
+        "experiment_id": {
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "period": {
+          "$ref": "#/$defs/CalibrationPeriod",
+          "description": "The test's dates inside the fitted window"
+        },
+        "roi": {
+          "description": "The ROI the experiment implies (revenue per unit of spend)",
+          "title": "Roi",
+          "type": "number"
+        },
+        "roi_se": {
+          "description": "Its standard error, from the reported interval",
+          "exclusiveMinimum": 0,
+          "title": "Roi Se",
+          "type": "number"
+        },
+        "weight": {
+          "description": "Its share of the spend the prior's ROI is measured over",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Weight",
+          "type": "number"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "period",
+        "roi",
+        "roi_se",
+        "weight"
+      ],
+      "title": "CalibrationSource",
+      "type": "object"
+    },
+    "LogNormalPrior": {
+      "description": "Prior on a positive quantity (e.g. ROI): log of it is Normal(mu, sigma).",
+      "properties": {
+        "family": {
+          "const": "lognormal",
+          "default": "lognormal",
+          "title": "Family",
+          "type": "string"
+        },
+        "mu": {
+          "title": "Mu",
+          "type": "number"
+        },
+        "sigma": {
+          "exclusiveMinimum": 0,
+          "title": "Sigma",
+          "type": "number"
+        }
+      },
+      "required": [
+        "mu",
+        "sigma"
+      ],
+      "title": "LogNormalPrior",
+      "type": "object"
+    },
+    "RoiCalibration": {
+      "description": "Which experiments shaped a channel's ROI prior, and over which dates (D202).\n\nWith a calibration, the channel's `roi_prior` is a prior on the ROI of the spend in\n`periods` only (Meridian's `roi_calibration_period`): the outcome lost by setting\nthat spend to zero, carryover included, over that spend. Reported ROI is still over\nthe whole fitted window.",
+      "properties": {
+        "experiments": {
+          "items": {
+            "$ref": "#/$defs/CalibrationSource"
+          },
+          "minItems": 1,
+          "title": "Experiments",
+          "type": "array"
+        },
+        "periods": {
+          "items": {
+            "$ref": "#/$defs/CalibrationPeriod"
+          },
+          "minItems": 1,
+          "title": "Periods",
+          "type": "array"
+        },
+        "prior_rule": {
+          "anyOf": [
+            {
+              "const": "product",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How the experiments enter the model (D258). `product`: `roi_prior` is the channel's prior before the tests and the engine multiplies it by their Gaussian likelihood on ROI, N(roi; ROI, roi_se), exactly. Unset: Meridian's recipe, `roi_prior` is the tests' distribution and replaces the prior (D202).",
+          "title": "Prior Rule"
+        },
+        "roi": {
+          "description": "Combined ROI over the periods (spend-weighted)",
+          "title": "Roi",
+          "type": "number"
+        },
+        "roi_se": {
+          "exclusiveMinimum": 0,
+          "title": "Roi Se",
+          "type": "number"
+        }
+      },
+      "required": [
+        "periods",
+        "roi",
+        "roi_se",
+        "experiments"
+      ],
+      "title": "RoiCalibration",
+      "type": "object"
+    },
+    "SkippedExperiment": {
+      "properties": {
+        "code": {
+          "default": "W_EXPERIMENT_NOT_USED",
+          "description": "The warning `caliper fit --calibrate` reports it with",
+          "title": "Code",
+          "type": "string"
+        },
+        "experiment_id": {
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "reason"
+      ],
+      "title": "SkippedExperiment",
+      "type": "object"
+    }
+  },
+  "description": "Which experiment shaped which prior, and which experiments weren't used and why.",
+  "properties": {
+    "channels": {
+      "items": {
+        "$ref": "#/$defs/CalibratedChannel"
+      },
+      "title": "Channels",
+      "type": "array"
+    },
+    "kpi": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The snapshot's KPI; only experiments on it are used",
+      "title": "Kpi"
+    },
+    "notes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+    },
+    "scope": {
+      "default": "test",
+      "description": "Which dates a test's ROI is about: `test`, its own (Meridian's calibration period); `window`, the whole fitted window (D250's reading, D640)",
+      "enum": [
+        "test",
+        "window"
+      ],
+      "title": "Scope",
+      "type": "string"
+    },
+    "skipped": {
+      "items": {
+        "$ref": "#/$defs/SkippedExperiment"
+      },
+      "title": "Skipped",
+      "type": "array"
+    }
+  },
+  "required": [
+    "kpi"
+  ],
+  "title": "CalibrationReport",
+  "type": "object"
+}

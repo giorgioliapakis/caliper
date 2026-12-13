@@ -1,0 +1,36 @@
+{
+ "reference": {
+  "name": "meridian-geox",
+  "version": "1.0.1",
+  "jax": "0.11.2",
+  "x64": true
+ },
+ "inputs": {
+  "note": "carafe_sim us_dtc(seed=11, n_days=150), meta go-dark in 10 geos, days 120-149; true effect of ads 513380.42",
+  "n_val": 30,
+  "cells": [
+   {
+    "cell": "cell_1",
+    "cell_id": 1,
+    "experiment_type": "go_dark",
+    "alpha": 0.1,
+    "test_type": "two_sided",
+    "has_spend": true
+   }
+  ],
+  "analysis_start_date": "2024-04-30",
+  "analysis_end_date": "2024-05-29",
+  "n_top_placebos": 500,
+  "min_placebo_r2": 0.6,
+  "n_placebo_candidates": 100000,
+  "n_placebo_valid": 75790,
+  "outlier_dates": [],
+  "arrays": "readout_world_go_dark.npz",
+  "arrays_sha256": "babe13137a8c1aade965fb795a9e975118c4c01fd205b48a9672e6d58e38ce5e"
+ },
+ "outputs": {
+  "cells": [
+   "cell_1"
+  ]
+ }
+}

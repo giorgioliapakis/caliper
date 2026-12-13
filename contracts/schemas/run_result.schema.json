@@ -1,0 +1,1078 @@
+{
+  "$defs": {
+    "Actor": {
+      "properties": {
+        "id": {
+          "description": "User email, schedule name, or agent name",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "user",
+            "schedule",
+            "agent",
+            "system"
+          ],
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "id"
+      ],
+      "title": "Actor",
+      "type": "object"
+    },
+    "Adstock": {
+      "properties": {
+        "family": {
+          "$ref": "#/$defs/AdstockFamily",
+          "default": "geometric"
+        },
+        "max_lag": {
+          "default": 8,
+          "description": "Longest carryover, in time steps",
+          "maximum": 365,
+          "minimum": 0,
+          "title": "Max Lag",
+          "type": "integer"
+        }
+      },
+      "title": "Adstock",
+      "type": "object"
+    },
+    "AdstockFamily": {
+      "enum": [
+        "geometric",
+        "binomial",
+        "weibull_cdf",
+        "weibull_pdf",
+        "delayed",
+        "none"
+      ],
+      "title": "AdstockFamily",
+      "type": "string"
+    },
+    "CalibrationPeriod": {
+      "description": "Dates an experiment measured, both inclusive.",
+      "properties": {
+        "end": {
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        },
+        "start": {
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "CalibrationPeriod",
+      "type": "object"
+    },
+    "CalibrationSource": {
+      "description": "One experiment's part in a channel's ROI prior (D202).",
+      "properties": {
+        "experiment_id": {
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "period": {
+          "$ref": "#/$defs/CalibrationPeriod",
+          "description": "The test's dates inside the fitted window"
+        },
+        "roi": {
+          "description": "The ROI the experiment implies (revenue per unit of spend)",
+          "title": "Roi",
+          "type": "number"
+        },
+        "roi_se": {
+          "description": "Its standard error, from the reported interval",
+          "exclusiveMinimum": 0,
+          "title": "Roi Se",
+          "type": "number"
+        },
+        "weight": {
+          "description": "Its share of the spend the prior's ROI is measured over",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Weight",
+          "type": "number"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "period",
+        "roi",
+        "roi_se",
+        "weight"
+      ],
+      "title": "CalibrationSource",
+      "type": "object"
+    },
+    "ChannelSpec": {
+      "properties": {
+        "adstock": {
+          "$ref": "#/$defs/Adstock"
+        },
+        "calibration": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RoiCalibration"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Set by `caliper fit --calibrate`: the experiments behind `roi_prior` and the dates it applies to (D202). Unset: the prior is on ROI over the whole window."
+        },
+        "exposure_column": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Impressions or similar; spend is used if absent",
+          "title": "Exposure Column"
+        },
+        "name": {
+          "pattern": "^[a-z0-9_]+$",
+          "title": "Name",
+          "type": "string"
+        },
+        "roi_prior": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LogNormalPrior"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Prior on ROI; set from experiments via calibration"
+        },
+        "saturation": {
+          "$ref": "#/$defs/Saturation"
+        },
+        "spend_column": {
+          "title": "Spend Column",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "spend_column"
+      ],
+      "title": "ChannelSpec",
+      "type": "object"
+    },
+    "ComputeCall": {
+      "description": "One paid remote call a run made (e.g. a Modal fit).",
+      "properties": {
+        "actual_usd": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "As reported by the provider's billing, when available",
+          "title": "Actual Usd"
+        },
+        "estimated_usd": {
+          "description": "Wall time x the provider's list rates",
+          "title": "Estimated Usd",
+          "type": "number"
+        },
+        "function": {
+          "description": "e.g. caliper-meridian.fit_cpu",
+          "title": "Function",
+          "type": "string"
+        },
+        "provider": {
+          "const": "modal",
+          "default": "modal",
+          "title": "Provider",
+          "type": "string"
+        },
+        "provider_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "e.g. the Modal app id",
+          "title": "Provider Ref"
+        },
+        "started_at": {
+          "format": "date-time",
+          "title": "Started At",
+          "type": "string"
+        },
+        "variant": {
+          "description": "cpu or gpu",
+          "title": "Variant",
+          "type": "string"
+        },
+        "wall_seconds": {
+          "title": "Wall Seconds",
+          "type": "number"
+        }
+      },
+      "required": [
+        "function",
+        "variant",
+        "started_at",
+        "wall_seconds",
+        "estimated_usd"
+      ],
+      "title": "ComputeCall",
+      "type": "object"
+    },
+    "Diagnostics": {
+      "description": "Sampler health. A run that fails these is never decision-ready.",
+      "properties": {
+        "converged": {
+          "title": "Converged",
+          "type": "boolean"
+        },
+        "divergences": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Divergences"
+        },
+        "ess_bulk_min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ess Bulk Min"
+        },
+        "ess_tail_min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ess Tail Min"
+        },
+        "problems": {
+          "description": "Why the fit isn't converged (or what couldn't be checked), in plain English",
+          "items": {
+            "type": "string"
+          },
+          "title": "Problems",
+          "type": "array"
+        },
+        "rhat_max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rhat Max"
+        }
+      },
+      "required": [
+        "converged"
+      ],
+      "title": "Diagnostics",
+      "type": "object"
+    },
+    "EngineInfo": {
+      "properties": {
+        "implementation": {
+          "default": "python",
+          "enum": [
+            "rust",
+            "python",
+            "r"
+          ],
+          "title": "Implementation",
+          "type": "string"
+        },
+        "name": {
+          "description": "e.g. caliper, meridian, pymc-marketing, toy",
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "title": "EngineInfo",
+      "type": "object"
+    },
+    "Estimate": {
+      "description": "One summarised quantity with its interval.",
+      "properties": {
+        "channel": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Channel"
+        },
+        "ci_high": {
+          "title": "Ci High",
+          "type": "number"
+        },
+        "ci_level": {
+          "default": 0.9,
+          "title": "Ci Level",
+          "type": "number"
+        },
+        "ci_low": {
+          "title": "Ci Low",
+          "type": "number"
+        },
+        "estimate": {
+          "title": "Estimate",
+          "type": "number"
+        },
+        "geo": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Geo"
+        },
+        "metric": {
+          "description": "roi | mroi | cpik | contribution | adstock_decay | ...",
+          "title": "Metric",
+          "type": "string"
+        }
+      },
+      "required": [
+        "metric",
+        "estimate",
+        "ci_low",
+        "ci_high"
+      ],
+      "title": "Estimate",
+      "type": "object"
+    },
+    "Holdout": {
+      "description": "Out-of-sample evaluation. The final evaluation set is never shown to search agents.",
+      "properties": {
+        "last_n_periods": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Last N Periods",
+          "type": "integer"
+        }
+      },
+      "title": "Holdout",
+      "type": "object"
+    },
+    "LogNormalPrior": {
+      "description": "Prior on a positive quantity (e.g. ROI): log of it is Normal(mu, sigma).",
+      "properties": {
+        "family": {
+          "const": "lognormal",
+          "default": "lognormal",
+          "title": "Family",
+          "type": "string"
+        },
+        "mu": {
+          "title": "Mu",
+          "type": "number"
+        },
+        "sigma": {
+          "exclusiveMinimum": 0,
+          "title": "Sigma",
+          "type": "number"
+        }
+      },
+      "required": [
+        "mu",
+        "sigma"
+      ],
+      "title": "LogNormalPrior",
+      "type": "object"
+    },
+    "MachineInfo": {
+      "properties": {
+        "cpu_count": {
+          "title": "Cpu Count",
+          "type": "integer"
+        },
+        "hostname_hash": {
+          "description": "Hashed hostname; identifies the machine without exposing it",
+          "title": "Hostname Hash",
+          "type": "string"
+        },
+        "platform": {
+          "title": "Platform",
+          "type": "string"
+        },
+        "python": {
+          "title": "Python",
+          "type": "string"
+        }
+      },
+      "required": [
+        "platform",
+        "python",
+        "cpu_count",
+        "hostname_hash"
+      ],
+      "title": "MachineInfo",
+      "type": "object"
+    },
+    "ModelSpec": {
+      "description": "A complete, reproducible description of one MMM.",
+      "properties": {
+        "channels": {
+          "items": {
+            "$ref": "#/$defs/ChannelSpec"
+          },
+          "minItems": 1,
+          "title": "Channels",
+          "type": "array"
+        },
+        "controls": {
+          "description": "Control names from the dataset's controls_daily table (`control_name`)",
+          "items": {
+            "type": "string"
+          },
+          "title": "Controls",
+          "type": "array"
+        },
+        "geo_level": {
+          "default": "region",
+          "description": "The dataset's geo unit (dataset.yaml `geo_unit`: country, region or market)",
+          "title": "Geo Level",
+          "type": "string"
+        },
+        "geo_scale": {
+          "anyOf": [
+            {
+              "enum": [
+                "population",
+                "kpi"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What each region's KPI and media are divided by before fitting. Default (unset) or 'population': its population, Meridian's. 'kpi': its mean KPI per person over the training periods, holdout excluded, times its population and rescaled to the total population, so a region's baseline is its own level times one national shape. Use it when regions differ in more than size: with population scaling, regions whose baseline swings more than their size explains push that swing onto media that follows demand (D380, D381, D390).",
+          "title": "Geo Scale"
+        },
+        "geo_trend": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Add a hierarchically shrunk per-region linear time trend (centred across geos, so national knots keep the shared trend). Absorbs differential regional growth rates that otherwise inflate media credit (D703, D712). Default (unset/False): off.",
+          "title": "Geo Trend"
+        },
+        "holdout": {
+          "$ref": "#/$defs/Holdout"
+        },
+        "knots": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "With seasonality='knots': how many knots the time baseline has, equally spaced. Default (unset): one per period, Meridian's default for geo models. Use fewer than the number of periods (e.g. one per 4 weeks) when a control or channel is the same in every geo, which one knot per period can't tell apart from time (D161).",
+          "title": "Knots"
+        },
+        "kpi": {
+          "description": "The KPI's name, as in the loaded dataset's dataset.yaml (`kpi.name`), e.g. revenue",
+          "title": "Kpi",
+          "type": "string"
+        },
+        "kpi_is_revenue": {
+          "default": true,
+          "title": "Kpi Is Revenue",
+          "type": "boolean"
+        },
+        "likelihood": {
+          "anyOf": [
+            {
+              "enum": [
+                "normal",
+                "poisson",
+                "negative_binomial"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The KPI's likelihood. Default (unset): normal, Meridian's. For a count KPI (orders, sign-ups) with small counts, poisson or negative_binomial (overdispersed counts) models the counts themselves, with the same mean structure (D204). Needs whole, non-negative KPI values; the Caliper engine only.",
+          "title": "Likelihood"
+        },
+        "sampler": {
+          "$ref": "#/$defs/SamplerSettings"
+        },
+        "seasonality": {
+          "default": "knots",
+          "enum": [
+            "none",
+            "fourier",
+            "knots"
+          ],
+          "title": "Seasonality",
+          "type": "string"
+        },
+        "spec_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Spec Version",
+          "type": "string"
+        },
+        "time_grain": {
+          "default": "week",
+          "enum": [
+            "day",
+            "week"
+          ],
+          "title": "Time Grain",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kpi",
+        "channels"
+      ],
+      "title": "ModelSpec",
+      "type": "object"
+    },
+    "RefitComparison": {
+      "description": "A fresh refit compared with the run it refits (same inputs, no cache).",
+      "properties": {
+        "identical": {
+          "description": "Same result hash as the parent",
+          "title": "Identical",
+          "type": "boolean"
+        },
+        "items": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "parent_run_id": {
+          "title": "Parent Run Id",
+          "type": "string"
+        },
+        "within_mc_error": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Every compared estimate agrees within Monte Carlo error; None if not computable",
+          "title": "Within Mc Error"
+        },
+        "z_max": {
+          "description": "Monte Carlo error multiple treated as agreement",
+          "title": "Z Max",
+          "type": "number"
+        }
+      },
+      "required": [
+        "parent_run_id",
+        "identical",
+        "within_mc_error",
+        "z_max"
+      ],
+      "title": "RefitComparison",
+      "type": "object"
+    },
+    "RoiCalibration": {
+      "description": "Which experiments shaped a channel's ROI prior, and over which dates (D202).\n\nWith a calibration, the channel's `roi_prior` is a prior on the ROI of the spend in\n`periods` only (Meridian's `roi_calibration_period`): the outcome lost by setting\nthat spend to zero, carryover included, over that spend. Reported ROI is still over\nthe whole fitted window.",
+      "properties": {
+        "experiments": {
+          "items": {
+            "$ref": "#/$defs/CalibrationSource"
+          },
+          "minItems": 1,
+          "title": "Experiments",
+          "type": "array"
+        },
+        "periods": {
+          "items": {
+            "$ref": "#/$defs/CalibrationPeriod"
+          },
+          "minItems": 1,
+          "title": "Periods",
+          "type": "array"
+        },
+        "prior_rule": {
+          "anyOf": [
+            {
+              "const": "product",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How the experiments enter the model (D258). `product`: `roi_prior` is the channel's prior before the tests and the engine multiplies it by their Gaussian likelihood on ROI, N(roi; ROI, roi_se), exactly. Unset: Meridian's recipe, `roi_prior` is the tests' distribution and replaces the prior (D202).",
+          "title": "Prior Rule"
+        },
+        "roi": {
+          "description": "Combined ROI over the periods (spend-weighted)",
+          "title": "Roi",
+          "type": "number"
+        },
+        "roi_se": {
+          "exclusiveMinimum": 0,
+          "title": "Roi Se",
+          "type": "number"
+        }
+      },
+      "required": [
+        "periods",
+        "roi",
+        "roi_se",
+        "experiments"
+      ],
+      "title": "RoiCalibration",
+      "type": "object"
+    },
+    "RunKind": {
+      "enum": [
+        "fit",
+        "analysis",
+        "design",
+        "readout",
+        "report",
+        "simulation"
+      ],
+      "title": "RunKind",
+      "type": "string"
+    },
+    "RunManifest": {
+      "description": "Everything needed to reproduce a run.",
+      "properties": {
+        "cache_hit": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "True when a fit's result was read from the fit cache (the same inputs were fitted before) rather than computed. Not an input.",
+          "title": "Cache Hit"
+        },
+        "comparison": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RefitComparison"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "For a refit (parent_run_id set): how it compares with the parent. Not an input."
+        },
+        "compute_calls": {
+          "description": "Paid remote calls the run made, with their cost. Filled in when it finishes; not an input, so replay ignores it.",
+          "items": {
+            "$ref": "#/$defs/ComputeCall"
+          },
+          "title": "Compute Calls",
+          "type": "array"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "data_snapshot_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Snapshot Id"
+        },
+        "engine": {
+          "$ref": "#/$defs/EngineInfo"
+        },
+        "failure": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "For a failed run: what went wrong, in one line. Not an input.",
+          "title": "Failure"
+        },
+        "finished_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Finished At"
+        },
+        "git_commit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Git Commit"
+        },
+        "git_dirty": {
+          "default": false,
+          "title": "Git Dirty",
+          "type": "boolean"
+        },
+        "kind": {
+          "$ref": "#/$defs/RunKind"
+        },
+        "lockfile_hashes": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Lockfile Hashes",
+          "type": "object"
+        },
+        "machine": {
+          "$ref": "#/$defs/MachineInfo"
+        },
+        "manifest_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Manifest Version",
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Non-model inputs, e.g. a design request",
+          "title": "Params",
+          "type": "object"
+        },
+        "parent_run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent Run Id"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Why this run was started, in plain English",
+          "title": "Reason"
+        },
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "same_result_as": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "An earlier fit in this workspace with the same engine, spec and data and an identical result. Such a run isn't a new model: it isn't the latest model and doesn't expire proposals. Not an input.",
+          "title": "Same Result As"
+        },
+        "seeds": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Seeds",
+          "type": "object"
+        },
+        "spec": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "spec_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Spec Hash"
+        },
+        "started_by": {
+          "$ref": "#/$defs/Actor"
+        },
+        "status": {
+          "$ref": "#/$defs/RunStatus",
+          "default": "pending"
+        }
+      },
+      "required": [
+        "run_id",
+        "kind",
+        "created_at",
+        "git_commit",
+        "engine",
+        "machine",
+        "started_by"
+      ],
+      "title": "RunManifest",
+      "type": "object"
+    },
+    "RunStatus": {
+      "enum": [
+        "pending",
+        "running",
+        "succeeded",
+        "failed"
+      ],
+      "title": "RunStatus",
+      "type": "string"
+    },
+    "SamplerSettings": {
+      "properties": {
+        "chains": {
+          "default": 4,
+          "maximum": 64,
+          "minimum": 1,
+          "title": "Chains",
+          "type": "integer"
+        },
+        "draws": {
+          "default": 1000,
+          "minimum": 1,
+          "title": "Draws",
+          "type": "integer"
+        },
+        "init_radius": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "maximum": 4.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Half-width r for Uniform(-r, r) unconstrained NUTS initialisation (default unset -> 2.0, Stan's). Smaller values (e.g. 0.5) keep chains out of extreme eta_m funnels during warmup (D715). The Caliper engine only.",
+          "title": "Init Radius"
+        },
+        "seed": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "target_accept": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 1.0,
+              "exclusiveMinimum": 0.5,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "NUTS step-size target acceptance. Default (unset): 0.85, Meridian's. Higher (0.95) takes smaller steps: slower, but fewer divergences in the funnels of few-region models (D205, D384). The Caliper engine only.",
+          "title": "Target Accept"
+        },
+        "warmup": {
+          "default": 1000,
+          "minimum": 0,
+          "title": "Warmup",
+          "type": "integer"
+        }
+      },
+      "title": "SamplerSettings",
+      "type": "object"
+    },
+    "Saturation": {
+      "properties": {
+        "family": {
+          "$ref": "#/$defs/SaturationFamily",
+          "default": "hill"
+        }
+      },
+      "title": "Saturation",
+      "type": "object"
+    },
+    "SaturationFamily": {
+      "enum": [
+        "hill",
+        "logistic",
+        "tanh",
+        "michaelis_menten"
+      ],
+      "title": "SaturationFamily",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "diagnostics": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Diagnostics"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "draws_uri": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Draws Uri"
+    },
+    "estimates": {
+      "items": {
+        "$ref": "#/$defs/Estimate"
+      },
+      "title": "Estimates",
+      "type": "array"
+    },
+    "manifest": {
+      "$ref": "#/$defs/RunManifest"
+    },
+    "result_hash": {
+      "description": "Hash of the estimates; replay compares this",
+      "title": "Result Hash",
+      "type": "string"
+    }
+  },
+  "required": [
+    "manifest",
+    "result_hash"
+  ],
+  "title": "RunResult",
+  "type": "object"
+}

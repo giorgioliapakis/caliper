@@ -1,0 +1,37 @@
+[package]
+name = "caliper-py"
+description = "Python bindings for the Caliper engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "_caliper_engine"
+crate-type = ["cdylib"]
+
+[features]
+# The simulator's bindings (`simulate_world` and friends). On by default; the final
+# exam's product image is built without them (`--no-default-features`, D606), so a
+# product being examined can't simulate a world.
+default = ["worlds"]
+worlds = ["dep:caliper-worlds"]
+
+[dependencies]
+pyo3 = { version = "0.30", features = ["extension-module", "abi3-py312"] }
+numpy = "0.30"
+serde_json.workspace = true
+caliper-core = { path = "../core" }
+caliper-diag = { path = "../diag" }
+caliper-loo = { path = "../loo" }
+rayon = "1.11"
+serde.workspace = true
+caliper-geo = { path = "../geo" }
+caliper-screen = { path = "../screen" }
+caliper-worlds = { path = "../worlds", optional = true }
+caliper-sbc = { path = "../sbc" }
+rand.workspace = true
+rand_chacha.workspace = true
+caliper-voi = { path = "../voi" }

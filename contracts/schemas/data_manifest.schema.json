@@ -1,0 +1,137 @@
+{
+  "$defs": {
+    "DateRange": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        },
+        "start": {
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "DateRange",
+      "type": "object"
+    },
+    "KpiDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How the company counts it",
+          "title": "Description"
+        },
+        "is_revenue": {
+          "description": "True if value is money in the reporting currency",
+          "title": "Is Revenue",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "The kpi_daily.kpi_name to model",
+          "title": "Name",
+          "type": "string"
+        },
+        "revenue_per_kpi": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Value of one unit, when the KPI isn't revenue",
+          "title": "Revenue Per Kpi"
+        }
+      },
+      "required": [
+        "name",
+        "is_revenue"
+      ],
+      "title": "KpiDefinition",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "`dataset.yaml`: what the tables describe and what the company vouches for.",
+  "properties": {
+    "brand": {
+      "title": "Brand",
+      "type": "string"
+    },
+    "complete": {
+      "$ref": "#/$defs/DateRange",
+      "description": "Days the company says are complete and settled in every table (no restatements still to come). Loading uses exactly these days."
+    },
+    "contract_version": {
+      "const": "1",
+      "default": "1",
+      "title": "Contract Version",
+      "type": "string"
+    },
+    "geo_unit": {
+      "enum": [
+        "country",
+        "region",
+        "market",
+        "postcode"
+      ],
+      "title": "Geo Unit",
+      "type": "string"
+    },
+    "kpi": {
+      "$ref": "#/$defs/KpiDefinition"
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Notes"
+    },
+    "reporting_currency": {
+      "description": "ISO 4217",
+      "pattern": "^[A-Z]{3}$",
+      "title": "Reporting Currency",
+      "type": "string"
+    },
+    "timezone": {
+      "description": "IANA zone the dates are in, e.g. America/New_York",
+      "title": "Timezone",
+      "type": "string"
+    }
+  },
+  "required": [
+    "brand",
+    "reporting_currency",
+    "timezone",
+    "kpi",
+    "geo_unit",
+    "complete"
+  ],
+  "title": "DataManifest",
+  "type": "object"
+}

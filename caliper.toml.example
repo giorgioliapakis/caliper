@@ -1,0 +1,32 @@
+# Copy to caliper.toml. Environment variables override: CALIPER_DATABASE_URL, CALIPER_STORAGE_URL.
+
+[database]
+# Leave unset for the docker compose stack: the default is
+# postgresql+psycopg://caliper:caliper@localhost:${CALIPER_PG_PORT:-5433}/caliper,
+# the port compose publishes Postgres on. A second stack must point at its own
+# database (CALIPER_PG_PORT or CALIPER_DATABASE_URL); a url written here would win
+# over CALIPER_PG_PORT and quietly send it to the first stack's data.
+# `uv run caliper doctor` prints the URL in use (password hidden) and where it came from.
+# url = "postgresql+psycopg://caliper:caliper@localhost:5433/caliper"
+
+[storage]
+# Posterior draws and large artefacts. A local path, or s3://bucket/prefix.
+url = "file://./data/objects"
+
+[brand]
+name = "Demo brand"
+geo_unit = "region"           # the brand's modelling geo: country | region | market
+reporting_currency = "USD"
+reporting_timezone = "UTC"
+
+# Hard limits on what any proposal may do. Agents can't edit these.
+[safety]
+max_daily_change_pct_per_channel = 10
+max_weekly_change_pct_total = 15
+max_holdout_revenue_pct = 5
+protected_channels = []
+auto_approve = false
+auto_approve_min_probability = 0.9
+
+[compute]
+modal_enabled = false

@@ -1,0 +1,338 @@
+{
+  "$defs": {
+    "ChannelTruth": {
+      "properties": {
+        "channel_id": {
+          "title": "Channel Id",
+          "type": "string"
+        },
+        "contribution": {
+          "description": "Total incremental KPI",
+          "title": "Contribution",
+          "type": "number"
+        },
+        "mroi": {
+          "description": "Marginal ROI: KPI added by +1% of the channel's spend over the history, per unit of that spend, with calibrated scales fixed (halo targets, marketplace and funnel effects included)",
+          "title": "Mroi",
+          "type": "number"
+        },
+        "roi": {
+          "description": "Incremental KPI / spend over the whole history",
+          "title": "Roi",
+          "type": "number"
+        },
+        "spend": {
+          "title": "Spend",
+          "type": "number"
+        }
+      },
+      "required": [
+        "channel_id",
+        "roi",
+        "mroi",
+        "contribution",
+        "spend"
+      ],
+      "title": "ChannelTruth",
+      "type": "object"
+    },
+    "HaloTruth": {
+      "description": "Spend on `target` and its first-stage contribution that `source` caused (e.g.\nbrand search created by TV). The target's own truth counts only its causal effect.",
+      "properties": {
+        "induced_contribution": {
+          "title": "Induced Contribution",
+          "type": "number"
+        },
+        "induced_spend": {
+          "title": "Induced Spend",
+          "type": "number"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "title": "Target",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "induced_spend",
+        "induced_contribution"
+      ],
+      "title": "HaloTruth",
+      "type": "object"
+    },
+    "LongRunTruth": {
+      "description": "What the history's spend eventually produces: at the revenue stage if the funnel\nhas one (revenue over each paying unit's first `horizon_days` days), else at the\nlast count stage, else the first stage. Conversions that lag past the last day are\nincluded; media carryover after the last day is not. Funnels with word of mouth\nalso split each channel's value into direct and loop-induced (`growth_loop`).",
+      "properties": {
+        "channels": {
+          "items": {
+            "$ref": "#/$defs/ChannelTruth"
+          },
+          "title": "Channels",
+          "type": "array"
+        },
+        "growth_loop": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LoopTruth"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "horizon_days": {
+          "title": "Horizon Days",
+          "type": "integer"
+        },
+        "stage": {
+          "title": "Stage",
+          "type": "string"
+        },
+        "unit": {
+          "enum": [
+            "count",
+            "currency"
+          ],
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stage",
+        "unit",
+        "horizon_days",
+        "channels"
+      ],
+      "title": "LongRunTruth",
+      "type": "object"
+    },
+    "LoopChannelTruth": {
+      "description": "One channel's long-run value split by the growth loop: `direct` is what its own\ncustomers bring (the funnel with the loop switched off for them), `looped` what the\nloop adds (customers they bring in, and theirs, ...). `multiplier` is\n`(direct + looped) / direct`. `kpi_direct` and `kpi_looped` split the KPI stage's\ncontribution over the history the same way.",
+      "properties": {
+        "channel_id": {
+          "title": "Channel Id",
+          "type": "string"
+        },
+        "direct": {
+          "title": "Direct",
+          "type": "number"
+        },
+        "direct_mroi": {
+          "title": "Direct Mroi",
+          "type": "number"
+        },
+        "direct_roi": {
+          "title": "Direct Roi",
+          "type": "number"
+        },
+        "kpi_direct": {
+          "title": "Kpi Direct",
+          "type": "number"
+        },
+        "kpi_looped": {
+          "title": "Kpi Looped",
+          "type": "number"
+        },
+        "looped": {
+          "title": "Looped",
+          "type": "number"
+        },
+        "multiplier": {
+          "title": "Multiplier",
+          "type": "number"
+        },
+        "spend": {
+          "title": "Spend",
+          "type": "number"
+        }
+      },
+      "required": [
+        "channel_id",
+        "spend",
+        "direct",
+        "looped",
+        "direct_roi",
+        "direct_mroi",
+        "multiplier",
+        "kpi_direct",
+        "kpi_looped"
+      ],
+      "title": "LoopChannelTruth",
+      "type": "object"
+    },
+    "LoopTruth": {
+      "description": "A growth loop (word of mouth, referrals, public profiles): `gain` is the viral\ncoefficient k (first-stage units each first-stage unit brings back in one round,\nafter `mean_lag_days`), `multiplier` the steady-state long-run multiplier 1/(1-k).\nA channel's realised multiplier is lower when its spend is recent, because the\nloop hasn't finished within the horizon (D230).",
+      "properties": {
+        "channels": {
+          "items": {
+            "$ref": "#/$defs/LoopChannelTruth"
+          },
+          "title": "Channels",
+          "type": "array"
+        },
+        "gain": {
+          "title": "Gain",
+          "type": "number"
+        },
+        "mean_lag_days": {
+          "title": "Mean Lag Days",
+          "type": "number"
+        },
+        "multiplier": {
+          "title": "Multiplier",
+          "type": "number"
+        },
+        "source_stage": {
+          "title": "Source Stage",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_stage",
+        "gain",
+        "mean_lag_days",
+        "multiplier",
+        "channels"
+      ],
+      "title": "LoopTruth",
+      "type": "object"
+    },
+    "StageTruth": {
+      "description": "Truth for one funnel stage over the history: contribution in the stage's unit\n(units for counts, money for revenue), ROI and mROI per unit of spend.",
+      "properties": {
+        "baseline_total": {
+          "title": "Baseline Total",
+          "type": "number"
+        },
+        "channels": {
+          "items": {
+            "$ref": "#/$defs/ChannelTruth"
+          },
+          "title": "Channels",
+          "type": "array"
+        },
+        "kpi_total": {
+          "title": "Kpi Total",
+          "type": "number"
+        },
+        "stage": {
+          "title": "Stage",
+          "type": "string"
+        },
+        "unit": {
+          "enum": [
+            "count",
+            "currency"
+          ],
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stage",
+        "unit",
+        "channels",
+        "baseline_total",
+        "kpi_total"
+      ],
+      "title": "StageTruth",
+      "type": "object"
+    }
+  },
+  "description": "What a perfect model would report. Engines are scored against this.\n`channels`, `baseline_total` and `kpi_total` are for the KPI (`kpi_name`); world\nversion 2 adds every stage, the long run and halos.",
+  "properties": {
+    "baseline_total": {
+      "title": "Baseline Total",
+      "type": "number"
+    },
+    "channels": {
+      "items": {
+        "$ref": "#/$defs/ChannelTruth"
+      },
+      "title": "Channels",
+      "type": "array"
+    },
+    "generator_version": {
+      "title": "Generator Version",
+      "type": "string"
+    },
+    "halos": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/HaloTruth"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Halos"
+    },
+    "kpi_total": {
+      "title": "Kpi Total",
+      "type": "number"
+    },
+    "long_run": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LongRunTruth"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "stages": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/StageTruth"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Stages"
+    },
+    "truth_version": {
+      "default": "1",
+      "enum": [
+        "1",
+        "2"
+      ],
+      "title": "Truth Version",
+      "type": "string"
+    },
+    "world_hash": {
+      "title": "World Hash",
+      "type": "string"
+    },
+    "world_id": {
+      "title": "World Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "world_id",
+    "world_hash",
+    "generator_version",
+    "channels",
+    "baseline_total",
+    "kpi_total"
+  ],
+  "title": "WorldTruth",
+  "type": "object"
+}

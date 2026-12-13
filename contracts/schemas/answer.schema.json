@@ -1,0 +1,287 @@
+{
+  "$defs": {
+    "CalibratedInterval": {
+      "description": "A second, wider interval shown next to the model's own (interval calibration,\nD300-D305): learned on simulated brands so that it holds the truth about 90% of the\ntime. It is not the posterior and doesn't change it; `version` and `regime` say which\ncalibration table and which part of it made it.",
+      "properties": {
+        "ci_high": {
+          "title": "Ci High",
+          "type": "number"
+        },
+        "ci_level": {
+          "default": 0.9,
+          "title": "Ci Level",
+          "type": "number"
+        },
+        "ci_low": {
+          "title": "Ci Low",
+          "type": "number"
+        },
+        "decision_ready": {
+          "description": "The D191 rule applied to this interval: the fit converged and the whole calibrated interval is on one side of break-even",
+          "title": "Decision Ready",
+          "type": "boolean"
+        },
+        "decision_ready_reason": {
+          "title": "Decision Ready Reason",
+          "type": "string"
+        },
+        "in_range": {
+          "description": "False when the fit is outside what the calibration covers: then the widest widening is used",
+          "title": "In Range",
+          "type": "boolean"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "note": {
+          "title": "Note",
+          "type": "string"
+        },
+        "regime": {
+          "description": "Which of the table's regimes it used",
+          "title": "Regime",
+          "type": "string"
+        },
+        "tau_high": {
+          "title": "Tau High",
+          "type": "number"
+        },
+        "tau_low": {
+          "title": "Tau Low",
+          "type": "number"
+        },
+        "version": {
+          "description": "The calibration table's version",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ci_low",
+        "ci_high",
+        "decision_ready",
+        "decision_ready_reason",
+        "label",
+        "version",
+        "regime",
+        "in_range",
+        "tau_low",
+        "tau_high",
+        "note"
+      ],
+      "title": "CalibratedInterval",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "answer_version": {
+      "const": "1",
+      "default": "1",
+      "title": "Answer Version",
+      "type": "string"
+    },
+    "answerable": {
+      "default": true,
+      "description": "False when the data can't identify this; see learning agenda",
+      "title": "Answerable",
+      "type": "boolean"
+    },
+    "calibrated_interval": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CalibratedInterval"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The calibrated 90% interval next to the model's own (D303); None when the metric isn't calibrated"
+    },
+    "caveats": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Caveats",
+      "type": "array"
+    },
+    "channel": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The channel the answer is about; None when it isn't about one",
+      "title": "Channel"
+    },
+    "ci_high": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ci High"
+    },
+    "ci_level": {
+      "default": 0.9,
+      "title": "Ci Level",
+      "type": "number"
+    },
+    "ci_low": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ci Low"
+    },
+    "data_through": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Last complete day of data",
+      "title": "Data Through"
+    },
+    "decision_interval": {
+      "default": "raw",
+      "description": "Which interval decision_ready was read from: the calibrated one for ROI and marginal ROI (D309), the model's own otherwise",
+      "enum": [
+        "raw",
+        "calibrated"
+      ],
+      "title": "Decision Interval",
+      "type": "string"
+    },
+    "decision_ready": {
+      "description": "The fit converged and the whole interval is on one side of the line the decision turns on (break-even 1.0 for ROI). For ROI that is the calibrated interval (decision_interval, D309). The one definition is caliper.claims (D191)",
+      "title": "Decision Ready",
+      "type": "boolean"
+    },
+    "decision_ready_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Why it is or isn't decision-ready, in one plain sentence",
+      "title": "Decision Ready Reason"
+    },
+    "estimate": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "None when the data can't answer the question",
+      "title": "Estimate"
+    },
+    "interval_label": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "What ci_low/ci_high are: the model's own posterior interval (D309)",
+      "title": "Interval Label"
+    },
+    "model_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Run ID of the model behind it",
+      "title": "Model Version"
+    },
+    "question": {
+      "title": "Question",
+      "type": "string"
+    },
+    "raw_decision_ready": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Whether the model's own interval alone would clear the line (D191 as first written); shown for comparison, not used",
+      "title": "Raw Decision Ready"
+    },
+    "run_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Run Ids",
+      "type": "array"
+    },
+    "trust_grade": {
+      "anyOf": [
+        {
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Grade from the trust report; None means not graded yet (no trust report has been run), which a caveat also says",
+      "title": "Trust Grade"
+    },
+    "unit": {
+      "title": "Unit",
+      "type": "string"
+    }
+  },
+  "required": [
+    "question",
+    "estimate",
+    "unit",
+    "decision_ready"
+  ],
+  "title": "Answer",
+  "type": "object"
+}

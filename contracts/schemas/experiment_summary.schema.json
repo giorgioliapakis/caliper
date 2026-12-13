@@ -1,0 +1,142 @@
+{
+  "$defs": {
+    "ExperimentStatus": {
+      "enum": [
+        "designed",
+        "launched",
+        "ended",
+        "read_out",
+        "calibrated",
+        "stopped"
+      ],
+      "title": "ExperimentStatus",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "approved_by": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Approved By"
+    },
+    "channel": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Channel"
+    },
+    "created_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Created At"
+    },
+    "design_run_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Design Run Id"
+    },
+    "end_date": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "End Date"
+    },
+    "experiment_id": {
+      "title": "Experiment Id",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "readout_due": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The day the post-period ends",
+      "title": "Readout Due"
+    },
+    "readout_run_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Readout Run Id"
+    },
+    "start_date": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Start Date"
+    },
+    "status": {
+      "$ref": "#/$defs/ExperimentStatus"
+    },
+    "type": {
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "experiment_id",
+    "name",
+    "type",
+    "channel",
+    "status",
+    "start_date",
+    "end_date",
+    "readout_due",
+    "design_run_id",
+    "readout_run_id",
+    "approved_by",
+    "created_at"
+  ],
+  "title": "ExperimentSummary",
+  "type": "object"
+}

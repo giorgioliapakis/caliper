@@ -1,0 +1,71 @@
+{
+  "$defs": {
+    "Action": {
+      "additionalProperties": false,
+      "properties": {
+        "by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Who did it: a person's role, or an agent",
+          "title": "By"
+        },
+        "date": {
+          "description": "When it was done (or started), YYYY-MM-DD",
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What was done, in a sentence: a test's dates, a data fix",
+          "title": "Note"
+        },
+        "suggestion": {
+          "description": "The suggestion's id from report.json (`suggestions[].id`), e.g. `geo_test:meta`",
+          "minLength": 1,
+          "title": "Suggestion",
+          "type": "string"
+        }
+      },
+      "required": [
+        "suggestion",
+        "date"
+      ],
+      "title": "Action",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "`context/actions.yaml`: every action taken on a suggestion, oldest first.",
+  "properties": {
+    "actions": {
+      "items": {
+        "$ref": "#/$defs/Action"
+      },
+      "title": "Actions",
+      "type": "array"
+    },
+    "actions_version": {
+      "default": "1",
+      "title": "Actions Version",
+      "type": "string"
+    }
+  },
+  "title": "ActionLog",
+  "type": "object"
+}

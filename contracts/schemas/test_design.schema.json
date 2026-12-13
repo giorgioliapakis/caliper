@@ -1,0 +1,876 @@
+{
+  "$defs": {
+    "Change": {
+      "description": "One change, in the platform's terms but not tied to one platform's API.",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/ChangeAction"
+        },
+        "campaigns": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Campaign ids it applies to. None: every campaign on the channel, including automated types (Advantage+, Performance Max, Smart+) and campaigns created later",
+          "title": "Campaigns"
+        },
+        "change_id": {
+          "description": "c1, c2, ... within its list",
+          "title": "Change Id",
+          "type": "string"
+        },
+        "channel": {
+          "title": "Channel",
+          "type": "string"
+        },
+        "detail": {
+          "description": "Plain English: what to do and why",
+          "title": "Detail",
+          "type": "string"
+        },
+        "effective_from": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "First day, account time",
+          "title": "Effective From"
+        },
+        "effective_to": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Last day it holds (inclusive); None until reversed",
+          "title": "Effective To"
+        },
+        "geos": {
+          "description": "Caliper geo ids (the data's)",
+          "items": {
+            "type": "string"
+          },
+          "title": "Geos",
+          "type": "array"
+        },
+        "multiplier": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "scale_geo_spend: spend in `geos` x this",
+          "title": "Multiplier"
+        },
+        "platform": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Only on this platform; None: wherever the channel runs",
+          "title": "Platform"
+        }
+      },
+      "required": [
+        "change_id",
+        "action",
+        "channel",
+        "detail"
+      ],
+      "title": "Change",
+      "type": "object"
+    },
+    "ChangeAction": {
+      "enum": [
+        "exclude_geos",
+        "remove_geo_exclusions",
+        "scale_geo_spend",
+        "restore_geo_spend",
+        "set_location_presence",
+        "separate_shared_budget",
+        "separate_portfolio_bidding",
+        "end_conflicting_test",
+        "revert_edit",
+        "stop_holdout_delivery"
+      ],
+      "title": "ChangeAction",
+      "type": "string"
+    },
+    "ChangeList": {
+      "properties": {
+        "change_list_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Change List Version",
+          "type": "string"
+        },
+        "changes": {
+          "items": {
+            "$ref": "#/$defs/Change"
+          },
+          "title": "Changes",
+          "type": "array"
+        },
+        "channel": {
+          "title": "Channel",
+          "type": "string"
+        },
+        "control_geos": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Control Geos",
+          "type": "array"
+        },
+        "end_date": {
+          "format": "date",
+          "title": "End Date",
+          "type": "string"
+        },
+        "experiment_id": {
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "purpose": {
+          "enum": [
+            "launch",
+            "fix",
+            "reversal"
+          ],
+          "title": "Purpose",
+          "type": "string"
+        },
+        "start_date": {
+          "format": "date",
+          "title": "Start Date",
+          "type": "string"
+        },
+        "treatment_geos": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Treatment Geos",
+          "type": "array"
+        },
+        "treatment_type": {
+          "enum": [
+            "geo_holdout",
+            "geo_scale_down",
+            "geo_scale_up"
+          ],
+          "title": "Treatment Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "purpose",
+        "channel",
+        "treatment_type",
+        "treatment_geos",
+        "start_date",
+        "end_date",
+        "changes"
+      ],
+      "title": "ChangeList",
+      "type": "object"
+    },
+    "DesignFlag": {
+      "properties": {
+        "code": {
+          "description": "underpowered, power_unknown, risk_assumed, ...",
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "DesignFlag",
+      "type": "object"
+    },
+    "DesignInputs": {
+      "description": "The inputs a test design is computed for. A design run records them and their hash\nin its params; a LaunchTest may cite the run only if its own inputs hash the same, so\na cheap design can't vouch for a bigger test (D101).",
+      "properties": {
+        "channel": {
+          "title": "Channel",
+          "type": "string"
+        },
+        "end_date": {
+          "format": "date",
+          "title": "End Date",
+          "type": "string"
+        },
+        "start_date": {
+          "format": "date",
+          "title": "Start Date",
+          "type": "string"
+        },
+        "treatment_geos": {
+          "description": "Sorted and de-duplicated",
+          "items": {
+            "type": "string"
+          },
+          "title": "Treatment Geos",
+          "type": "array"
+        },
+        "treatment_type": {
+          "enum": [
+            "geo_holdout",
+            "geo_scale_down",
+            "geo_scale_up"
+          ],
+          "title": "Treatment Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "channel",
+        "treatment_geos",
+        "start_date",
+        "end_date",
+        "treatment_type"
+      ],
+      "title": "DesignInputs",
+      "type": "object"
+    },
+    "GeoAssignment": {
+      "enum": [
+        "stratified_sampling",
+        "random"
+      ],
+      "title": "GeoAssignment",
+      "type": "string"
+    },
+    "GeoCell": {
+      "description": "One treatment group and what changes in it.",
+      "properties": {
+        "budget": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Holdback: budget available (a warning if exceeded)",
+          "title": "Budget"
+        },
+        "budget_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Go-dark/heavy-up: spend change as a fraction of the treated geos' usual spend (default -1 for go-dark, +1 for heavy-up). Go-dark: between -1 (all spend off) and 0.",
+          "title": "Budget Pct"
+        },
+        "channel_ids": {
+          "description": "Channels whose spend the test changes. Their spend columns are summed. Required for go-dark and heavy-up cells (spend sizes the budget and the slope check).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Channel Ids",
+          "type": "array"
+        },
+        "cost_per_incremental_conversion": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Holdback: expected cost of one incremental conversion, used to size the budget the test needs (budget = MDE x treated volume x cost).",
+          "title": "Cost Per Incremental Conversion"
+        },
+        "experiment_type": {
+          "$ref": "#/$defs/GeoExperimentType"
+        }
+      },
+      "required": [
+        "experiment_type"
+      ],
+      "title": "GeoCell",
+      "type": "object"
+    },
+    "GeoCellDesign": {
+      "properties": {
+        "budget": {
+          "description": "Holdback: budget needed to detect the MDE. Go-dark/heavy-up: spend change",
+          "title": "Budget",
+          "type": "number"
+        },
+        "cell": {
+          "description": "cell_1, cell_2, ...",
+          "title": "Cell",
+          "type": "string"
+        },
+        "channel_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Channel Ids",
+          "type": "array"
+        },
+        "design_implied_cpic": {
+          "description": "Cost per incremental conversion at which the budget just reaches the MDE",
+          "title": "Design Implied Cpic",
+          "type": "number"
+        },
+        "experiment_type": {
+          "$ref": "#/$defs/GeoExperimentType"
+        },
+        "mde": {
+          "description": "Minimum detectable effect as a fraction of the treated geos' volume (0.05 = 5%)",
+          "title": "Mde",
+          "type": "number"
+        },
+        "mde_abs": {
+          "description": "Minimum detectable effect in KPI units, over a test as long as the experiment, measured on the last experiment-length window of the design data",
+          "title": "Mde Abs",
+          "type": "number"
+        },
+        "p_value_aa": {
+          "description": "A/A test p-value (large is good)",
+          "title": "P Value Aa",
+          "type": "number"
+        },
+        "r2": {
+          "description": "Out-of-sample R\u00b2 of the pre-test fit",
+          "title": "R2",
+          "type": "number"
+        },
+        "treatment_conversions_pct": {
+          "description": "Treated share of total volume over the last experiment-length window of the design data, in percent (0-100), as meridian-geox reports it",
+          "title": "Treatment Conversions Pct",
+          "type": "number"
+        },
+        "treatment_geo_count": {
+          "title": "Treatment Geo Count",
+          "type": "integer"
+        },
+        "treatment_geos": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Treatment Geos",
+          "type": "array"
+        }
+      },
+      "required": [
+        "cell",
+        "experiment_type",
+        "treatment_geos",
+        "mde",
+        "mde_abs",
+        "p_value_aa",
+        "r2",
+        "budget",
+        "design_implied_cpic",
+        "treatment_conversions_pct",
+        "treatment_geo_count"
+      ],
+      "title": "GeoCellDesign",
+      "type": "object"
+    },
+    "GeoDesign": {
+      "description": "One ranked design.",
+      "properties": {
+        "cells": {
+          "items": {
+            "$ref": "#/$defs/GeoCellDesign"
+          },
+          "title": "Cells",
+          "type": "array"
+        },
+        "control_geos": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Control Geos",
+          "type": "array"
+        },
+        "data_end": {
+          "format": "date",
+          "title": "Data End",
+          "type": "string"
+        },
+        "data_hash": {
+          "default": "",
+          "description": "Hash of the design panel; the readout checks its placebo data against it",
+          "title": "Data Hash",
+          "type": "string"
+        },
+        "data_start": {
+          "description": "First design date; the readout reuses this window",
+          "format": "date",
+          "title": "Data Start",
+          "type": "string"
+        },
+        "design_id": {
+          "title": "Design Id",
+          "type": "string"
+        },
+        "design_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Design Version",
+          "type": "string"
+        },
+        "excluded_dates": {
+          "items": {
+            "format": "date",
+            "type": "string"
+          },
+          "title": "Excluded Dates",
+          "type": "array"
+        },
+        "excluded_geos": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Excluded Geos",
+          "type": "array"
+        },
+        "geo_strata": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Stratum (cluster) of each geo, stratified designs only",
+          "title": "Geo Strata"
+        },
+        "max_mde": {
+          "description": "Largest MDE across cells (designs are ranked by it)",
+          "title": "Max Mde",
+          "type": "number"
+        },
+        "rank": {
+          "minimum": 1,
+          "title": "Rank",
+          "type": "integer"
+        },
+        "request": {
+          "$ref": "#/$defs/GeoDesignRequest"
+        }
+      },
+      "required": [
+        "design_id",
+        "rank",
+        "max_mde",
+        "cells",
+        "control_geos",
+        "excluded_geos",
+        "data_start",
+        "data_end",
+        "request"
+      ],
+      "title": "GeoDesign",
+      "type": "object"
+    },
+    "GeoDesignRequest": {
+      "description": "What to design. Defaults are meridian-geox 1.0.1's.",
+      "properties": {
+        "alpha": {
+          "default": 0.1,
+          "description": "False-alarm rate",
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "title": "Alpha",
+          "type": "number"
+        },
+        "assignment": {
+          "$ref": "#/$defs/GeoAssignment",
+          "default": "stratified_sampling"
+        },
+        "cells": {
+          "items": {
+            "$ref": "#/$defs/GeoCell"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Cells",
+          "type": "array"
+        },
+        "design_output_count": {
+          "default": 10,
+          "maximum": 1000,
+          "minimum": 1,
+          "title": "Design Output Count",
+          "type": "integer"
+        },
+        "exclude_geos_no_response": {
+          "default": true,
+          "description": "Drop geos with spend but no response",
+          "title": "Exclude Geos No Response",
+          "type": "boolean"
+        },
+        "exclude_outlier_dates": {
+          "default": true,
+          "title": "Exclude Outlier Dates",
+          "type": "boolean"
+        },
+        "excluded_dates": {
+          "items": {
+            "format": "date",
+            "type": "string"
+          },
+          "title": "Excluded Dates",
+          "type": "array"
+        },
+        "excluded_geos": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Excluded Geos",
+          "type": "array"
+        },
+        "experiment_duration_days": {
+          "maximum": 365,
+          "minimum": 7,
+          "title": "Experiment Duration Days",
+          "type": "integer"
+        },
+        "included_control_geos": {
+          "description": "Geos that must stay in control",
+          "items": {
+            "type": "string"
+          },
+          "title": "Included Control Geos",
+          "type": "array"
+        },
+        "k_means_iterations": {
+          "default": 10,
+          "minimum": 1,
+          "title": "K Means Iterations",
+          "type": "integer"
+        },
+        "kpi": {
+          "default": "conversions",
+          "description": "Response column (conversions, revenue)",
+          "title": "Kpi",
+          "type": "string"
+        },
+        "max_candidate_generation_retries": {
+          "default": 10,
+          "minimum": 1,
+          "title": "Max Candidate Generation Retries",
+          "type": "integer"
+        },
+        "max_conversions_percent": {
+          "default": 0.3,
+          "description": "Largest share of total volume all treatment cells together may hold (split evenly between cells)",
+          "exclusiveMaximum": 0.5,
+          "exclusiveMinimum": 0,
+          "title": "Max Conversions Percent",
+          "type": "number"
+        },
+        "min_r2": {
+          "default": 0.8,
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "title": "Min R2",
+          "type": "number"
+        },
+        "n_candidates": {
+          "default": 100000,
+          "maximum": 5000000,
+          "minimum": 1,
+          "title": "N Candidates",
+          "type": "integer"
+        },
+        "n_ranked_candidates": {
+          "default": 100,
+          "description": "Candidates with the best R\u00b2 that get a full MDE",
+          "minimum": 1,
+          "title": "N Ranked Candidates",
+          "type": "integer"
+        },
+        "num_strata": {
+          "default": 4,
+          "description": "Clusters of similar geos (stratified)",
+          "minimum": 1,
+          "title": "Num Strata",
+          "type": "integer"
+        },
+        "power": {
+          "default": 0.8,
+          "description": "Chance of detecting the MDE",
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "title": "Power",
+          "type": "number"
+        },
+        "request_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Request Version",
+          "type": "string"
+        },
+        "seed": {
+          "default": 42,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "slope_tolerance": {
+          "default": 0.2,
+          "description": "Go-dark/heavy-up: largest allowed difference in spend-response slope between treatment and control",
+          "minimum": 0,
+          "title": "Slope Tolerance",
+          "type": "number"
+        },
+        "test_type": {
+          "$ref": "#/$defs/GeoTestType",
+          "default": "two_sided"
+        }
+      },
+      "required": [
+        "cells",
+        "experiment_duration_days"
+      ],
+      "title": "GeoDesignRequest",
+      "type": "object"
+    },
+    "GeoExperimentType": {
+      "enum": [
+        "holdback",
+        "go_dark",
+        "heavy_up"
+      ],
+      "title": "GeoExperimentType",
+      "type": "string"
+    },
+    "GeoTestType": {
+      "enum": [
+        "two_sided",
+        "one_sided"
+      ],
+      "title": "GeoTestType",
+      "type": "string"
+    },
+    "RiskBasis": {
+      "description": "How revenue at risk was computed (D403), so a person can check it.",
+      "properties": {
+        "revenue_over_test": {
+          "description": "All regions' revenue over a test's length",
+          "title": "Revenue Over Test",
+          "type": "number"
+        },
+        "revenue_per_kpi": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revenue Per Kpi"
+        },
+        "roi_bound": {
+          "description": "Holdout and scale-down: an upper ROI (revenue lost per unit of spend removed). Scale-up: a lower ROI (revenue each extra unit brings back)",
+          "title": "Roi Bound",
+          "type": "number"
+        },
+        "roi_source": {
+          "description": "The fit run it came from, or 'assumed'",
+          "title": "Roi Source",
+          "type": "string"
+        },
+        "spend_changed": {
+          "description": "Spend removed (or added) over the test",
+          "title": "Spend Changed",
+          "type": "number"
+        }
+      },
+      "required": [
+        "spend_changed",
+        "roi_bound",
+        "roi_source",
+        "revenue_over_test"
+      ],
+      "title": "RiskBasis",
+      "type": "object"
+    }
+  },
+  "description": "What `caliper design` returns and records: the chosen design, its risk and power,\nand the launch change list.",
+  "properties": {
+    "change_list": {
+      "$ref": "#/$defs/ChangeList"
+    },
+    "design": {
+      "$ref": "#/$defs/GeoDesign"
+    },
+    "designs_found": {
+      "title": "Designs Found",
+      "type": "integer"
+    },
+    "expected_effect": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "KPI the test is expected to move, from the latest fit",
+      "title": "Expected Effect"
+    },
+    "experiment_id": {
+      "title": "Experiment Id",
+      "type": "string"
+    },
+    "flags": {
+      "items": {
+        "$ref": "#/$defs/DesignFlag"
+      },
+      "title": "Flags",
+      "type": "array"
+    },
+    "inputs": {
+      "$ref": "#/$defs/DesignInputs"
+    },
+    "kpi": {
+      "title": "Kpi",
+      "type": "string"
+    },
+    "mde_abs": {
+      "description": "In KPI units over the test",
+      "title": "Mde Abs",
+      "type": "number"
+    },
+    "mde_pct": {
+      "description": "As a share of the treated regions' KPI (0.05 = 5%)",
+      "title": "Mde Pct",
+      "type": "number"
+    },
+    "post_period_days": {
+      "minimum": 0,
+      "title": "Post Period Days",
+      "type": "integer"
+    },
+    "power": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Chance of detecting it",
+      "title": "Power"
+    },
+    "revenue_at_risk_pct": {
+      "title": "Revenue At Risk Pct",
+      "type": "number"
+    },
+    "risk": {
+      "$ref": "#/$defs/RiskBasis"
+    },
+    "snapshot_id": {
+      "title": "Snapshot Id",
+      "type": "string"
+    },
+    "spend_multiplier": {
+      "description": "Spend in the treatment regions during the test, x usual: 0 holdout",
+      "title": "Spend Multiplier",
+      "type": "number"
+    },
+    "test_design_version": {
+      "const": "1",
+      "default": "1",
+      "title": "Test Design Version",
+      "type": "string"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "experiment_id",
+    "inputs",
+    "spend_multiplier",
+    "post_period_days",
+    "kpi",
+    "design",
+    "designs_found",
+    "mde_pct",
+    "mde_abs",
+    "revenue_at_risk_pct",
+    "risk",
+    "change_list",
+    "snapshot_id"
+  ],
+  "title": "TestDesign",
+  "type": "object"
+}

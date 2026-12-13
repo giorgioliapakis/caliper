@@ -1,0 +1,22 @@
+[package]
+name = "caliper-diag"
+description = "MCMC diagnostics: R-hat, ESS, MCSE, E-BFMI, summaries (ports of arviz-stats / posterior)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+realfft = "3.5"
+rayon = "1.11"
+statrs = { version = "0.19", default-features = false, features = ["std"] }
+
+[dev-dependencies]
+approx.workspace = true
+rand.workspace = true
+rand_distr.workspace = true
+rand_chacha.workspace = true

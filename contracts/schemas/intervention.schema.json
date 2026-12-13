@@ -1,0 +1,61 @@
+{
+  "description": "A change to delivery: a geo holdout (multiplier 0), a scale test (multiplier > 1),\nor a platform geo exclusion. `leak_fraction` of the removed delivery still reaches\nthe geos (e.g. through broad targeting), which is what leak monitoring must catch.",
+  "properties": {
+    "channel_id": {
+      "title": "Channel Id",
+      "type": "string"
+    },
+    "end_day": {
+      "description": "Exclusive",
+      "minimum": 0,
+      "title": "End Day",
+      "type": "integer"
+    },
+    "geo_ids": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Geo Ids",
+      "type": "array"
+    },
+    "label": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Label"
+    },
+    "leak_fraction": {
+      "default": 0.0,
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Leak Fraction",
+      "type": "number"
+    },
+    "spend_multiplier": {
+      "minimum": 0,
+      "title": "Spend Multiplier",
+      "type": "number"
+    },
+    "start_day": {
+      "minimum": 0,
+      "title": "Start Day",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "channel_id",
+    "geo_ids",
+    "start_day",
+    "end_day",
+    "spend_multiplier"
+  ],
+  "title": "Intervention",
+  "type": "object"
+}

@@ -1,0 +1,36 @@
+{
+ "reference": {
+  "name": "meridian-geox",
+  "version": "1.0.1",
+  "jax": "0.11.2",
+  "x64": true
+ },
+ "inputs": {
+  "note": "single-cell holdback analysis, one-sided at alpha 0.05, spend columns dropped",
+  "n_val": 30,
+  "cells": [
+   {
+    "cell": "cell_1",
+    "cell_id": 1,
+    "experiment_type": "holdback",
+    "alpha": 0.05,
+    "test_type": "one_sided",
+    "has_spend": false
+   }
+  ],
+  "analysis_start_date": "2020-04-01",
+  "analysis_end_date": "2020-04-30",
+  "n_top_placebos": 500,
+  "min_placebo_r2": 0.6,
+  "n_placebo_candidates": 100000,
+  "n_placebo_valid": 7684,
+  "outlier_dates": [],
+  "arrays": "readout_single_holdback_one_sided.npz",
+  "arrays_sha256": "4d29cda38b193fc2c1edb9fc4452369987b12b562a71a18104825f85757d2dc4"
+ },
+ "outputs": {
+  "cells": [
+   "cell_1"
+  ]
+ }
+}

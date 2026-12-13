@@ -1,0 +1,248 @@
+"""Caliper v2 CLI commands: `caliper multiverse`, `caliper spikein`, `caliper diagnose` (D715).
+
+Registered on the main app by `register(app)`. Every command takes `--json` and
+returns the standard envelope.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Annotated
+
+import typer
+
+from caliper.cli.main import JsonOpt, WsOpt, _require_workspace, _txn
+from caliper.cli.output import emit
+from caliper.contracts import ChannelSpec, Envelope, ModelSpec
+from caliper.contracts.spec import SamplerSettings
+
+
+def _load_folder_dataset(folder: Path):
+    """Validate a data-contract folder and return `(weekly_dataset, default_spec, manifest)`."""
+    from caliper.data.load import to_dataset
+    from caliper.data.validate import validate
+    from caliper.engines.checks import conform
+
+    rep, src = validate(folder)
+    try:
+        if not rep.ok or src is None or rep.manifest is None:
+            raise ValueError(
+                "Dataset failed validation: "
+                + "; ".join(f"{e.code}: {e.message}" for e in rep.errors)
+            )
+        ds = to_dataset(src, rep.manifest)
+    finally:
+        if src is not None and hasattr(src, "con"):
+            src.con.close()
+    kpi_is_rev = bool(rep.manifest.kpi.is_revenue)
+    spec = ModelSpec(
+        kpi=rep.manifest.kpi.name,
+        kpi_is_revenue=kpi_is_rev,
+        time_grain="week",
+        geo_level=rep.manifest.geo_unit,
+        channels=[ChannelSpec(name=c, spend_column=c) for c in ds.channels],
+        controls=list(ds.control_names),
+        seasonality="knots",
+        geo_scale="kpi",
+    )
+    wk, _ = conform(spec, ds)
+    knots = max(2, len(wk.dates) // 4)
+    spec = spec.model_copy(update={"knots": knots})
+    return wk, spec, rep.manifest
+
+
+def multiverse_cmd(
+    folder: Annotated[Path, typer.Argument(help="Validated data-contract folder.")],
+    chains: Annotated[int, typer.Option(help="MCMC chains per spec.")] = 4,
+    warmup: Annotated[int, typer.Option(help="Warmup draws per chain.")] = 500,
+    draws: Annotated[int, typer.Option(help="Posterior draws per chain.")] = 500,
+    seed: Annotated[int, typer.Option(help="Random seed.")] = 0,
+    sceptical: Annotated[
+        bool, typer.Option("--sceptical/--no-sceptical", help="Include sceptical-prior spec.")
+    ] = True,
+    json_: JsonOpt = False,
+) -> None:
+    """Fit a causal specification multiverse (baseline, geo_trend, long_carryover,
+    smoother_baseline, optional sceptical_prior), stack via PSIS-LOO, decompose
+    within- vs between-model uncertainty, and rank geo-test priorities."""
+    from caliper.multiverse import (
+        default_multiverse_specs,
+        rank_experiments_by_disagreement,
+        run_multiverse,
+    )
+
+    try:
+        wk, base_spec, _ = _load_folder_dataset(folder)
+    except Exception as exc:
+        emit(Envelope.failure("E_BAD_DATA", str(exc)), json_)
+
+    base_spec = base_spec.model_copy(
+        update={
+            "sampler": SamplerSettings(
+                chains=chains,
+                warmup=warmup,
+                draws=draws,
+                seed=seed,
+                target_accept=0.9,
+                init_radius=0.5,
+            )
+        }
+    )
+    specs = default_multiverse_specs(base_spec, n_weeks=len(wk.dates), include_sceptical=sceptical)
+    mv = run_multiverse(base_spec, wk, specs=specs, seed=seed)
+    ranked = rank_experiments_by_disagreement(mv)
+    data = {
+        **mv.to_summary(),
+        "experiment_priority": [
+            {
+                "rank": idx + 1,
+                "channel": c.channel,
+                "priority_score": round(c.priority_score, 4),
+                "spend_share": round(c.spend_share, 4),
+                "between_log_sd": round(c.between_log_sd, 4),
+                "spec_spread_ratio": round(c.spec_spread_ratio, 2),
+                "driving_spec": c.driving_spec,
+            }
+            for idx, c in enumerate(ranked)
+        ],
+    }
+    emit(
+        Envelope.success(
+            data,
+            next_steps=[
+                f"Design a geo test for top-disagreement channel '{ranked[0].channel}'."
+                if ranked
+                else "Inspect stacked intervals."
+            ],
+        ),
+        json_,
+    )
+
+
+def spikein_cmd(
+    folder: Annotated[Path, typer.Argument(help="Validated data-contract folder.")],
+    true_roi: Annotated[
+        float, typer.Option(help="Planted ground-truth ROI of probe channel.")
+    ] = 2.0,
+    spend_share: Annotated[
+        float, typer.Option(help="Probe spend as fraction of total media spend.")
+    ] = 0.08,
+    geo_trend: Annotated[
+        bool, typer.Option("--geo-trend/--no-geo-trend", help="Enable shrunk per-region trend.")
+    ] = True,
+    chains: Annotated[int, typer.Option(help="MCMC chains.")] = 4,
+    warmup: Annotated[int, typer.Option(help="Warmup draws per chain.")] = 500,
+    draws: Annotated[int, typer.Option(help="Posterior draws per chain.")] = 500,
+    seed: Annotated[int, typer.Option(help="Random seed.")] = 42,
+    json_: JsonOpt = False,
+) -> None:
+    """Inject a synthetic probe channel with known ground-truth ROI directly onto this
+    dataset's real KPI panel, refit, and score recovery with proper scoring rules."""
+    from caliper.spikein import run_spikein
+
+    try:
+        wk, spec, _ = _load_folder_dataset(folder)
+    except Exception as exc:
+        emit(Envelope.failure("E_BAD_DATA", str(exc)), json_)
+
+    spec = spec.model_copy(
+        update={
+            "geo_trend": geo_trend,
+            "sampler": SamplerSettings(
+                chains=chains,
+                warmup=warmup,
+                draws=draws,
+                seed=seed,
+                target_accept=0.9,
+                init_radius=0.5,
+            ),
+        }
+    )
+    res = run_spikein(spec, wk, true_roi=true_roi, spend_share=spend_share, seed=seed)
+    emit(
+        Envelope.success(
+            res.to_dict(),
+            next_steps=[
+                "Check `covered_90` and `winkler_90` to verify recoverability on this brand's noise."
+            ],
+        ),
+        json_,
+    )
+
+
+def diagnose_cmd(
+    workspace: WsOpt = "default",
+    json_: JsonOpt = False,
+) -> None:
+    """Diagnose a workspace's measurement setup and list optimization actions split into
+    `agent_executable` vs `human_or_external_required`."""
+    from caliper import decisions, queries
+    from caliper.mcp.advisor import build_diagnosis
+    from caliper.trust.service import TrustError, get_report
+
+    def go(s):
+        _require_workspace(s, workspace)
+        dh = queries.data_health(s, workspace)
+        answers = [a.model_dump(mode="json") for a in queries.channel_roi(s, workspace)]
+        fit = queries.latest_fit(s, workspace)
+        pending = len(decisions.list_proposals(s, workspace, status="pending"))
+        fit_meta = None
+        if fit is not None:
+            spec = (fit.manifest or {}).get("spec") or {}
+            diag = (fit.result or {}).get("diagnostics") or {}
+            has_trust = False
+            try:
+                get_report(s, workspace, fit.id)
+                has_trust = True
+            except TrustError:
+                has_trust = False
+            fit_meta = {
+                "run_id": fit.id,
+                "engine": (fit.manifest or {}).get("engine"),
+                "converged": diag.get("converged"),
+                "geo_trend": bool(spec.get("geo_trend")),
+                "controls": list(spec.get("controls") or []),
+                "has_trust_report": has_trust,
+            }
+        return build_diagnosis(
+            data_health=dh,
+            answers=answers,
+            fit_meta=fit_meta,
+            pending_proposals=pending,
+        )
+
+    data = _txn(go, json_)
+    emit(Envelope.success(data), json_)
+
+
+def anomalies_cmd(
+    folder: Annotated[Path, typer.Argument(help="Validated data-contract folder.")],
+    z_threshold: Annotated[
+        float, typer.Option(help="Robust MAD |z-score| threshold to flag an anomaly.")
+    ] = 3.0,
+    top: Annotated[int, typer.Option(help="Maximum anomalies to return.")] = 25,
+    json_: JsonOpt = False,
+) -> None:
+    """Detect unexplained national and per-geo KPI residual anomalies (D718).
+
+    Fits a fast deterministic panel baseline (geo levels, per-geo linear trends,
+    smooth national seasonality, media spend, and controls) and returns pure
+    (scope, date, geo, observed, expected, residual, pct_surprise, z_score, direction)
+    records with zero assumptions about cause.
+    """
+    from caliper.anomalies import detect_anomalies
+
+    try:
+        wk, _, _ = _load_folder_dataset(folder)
+    except Exception as exc:
+        emit(Envelope.failure("E_BAD_DATA", str(exc)), json_)
+
+    res = detect_anomalies(wk, z_threshold=z_threshold, top_n=top)
+    emit(Envelope.success(res), json_)
+
+
+def register(app: typer.Typer) -> None:
+    app.command("multiverse")(multiverse_cmd)
+    app.command("spikein")(spikein_cmd)
+    app.command("diagnose")(diagnose_cmd)
+    app.command("anomalies")(anomalies_cmd)

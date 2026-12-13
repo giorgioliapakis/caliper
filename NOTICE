@@ -1,0 +1,174 @@
+Caliper
+Copyright 2026 Giorgio Liapakis and Caliper contributors
+Licensed under the Apache License, Version 2.0.
+
+This product includes algorithms ported from the following projects.
+
+engine/diag (MCMC diagnostics: R-hat, ESS, MCSE, E-BFMI, summary)
+  - arviz-stats 1.3.3 (https://github.com/arviz-devs/arviz-stats)
+    Copyright the ArviZ developers. Apache License 2.0.
+    Ported: arviz_stats/base/diagnostics.py and core.py (rank normalisation,
+    split R-hat, ESS with Geyer's initial monotone sequence, MCSE, E-BFMI,
+    FFT autocovariance, HDI "nearest").
+  - posterior 1.7.0 (https://github.com/stan-dev/posterior)
+    Copyright the Stan Development Team. BSD 3-Clause License.
+    Used as the second reference (R/convergence.R).
+  - Normal quantile function: Wichura, M. J. (1988), Algorithm AS 241,
+    Applied Statistics 37(3), 477-484 (published algorithm and coefficients).
+  - Methods: Vehtari, Gelman, Simpson, Carpenter and Buerkner (2021),
+    Bayesian Analysis 16(2), 667-718; Geyer (1992), Statistical Science 7(4);
+    Betancourt (2016), arXiv:1604.00695.
+
+engine/loo (PSIS-LOO, model comparison, stacking and pseudo-BMA weights)
+  - arviz-stats 1.3.3 (https://github.com/arviz-devs/arviz-stats)
+    Copyright the ArviZ developers. Apache License 2.0.
+    Ported: arviz_stats/base/diagnostics.py (_psislw, _ps_tail, _gpdfit,
+    _gpinv, _loo: Pareto smoothing and the Zhang-Stephens generalised
+    Pareto fit), loo/loo.py and loo/compare.py
+    (elpd, p_loo, k-hat thresholds, elpd differences, stacking,
+    pseudo-BMA and Bayesian-bootstrap pseudo-BMA+). The stacking optimiser
+    is Caliper's own (EM then active-set Newton), not arviz's SLSQP.
+  - R package loo 2.x (https://github.com/stan-dev/loo), GPL-3.
+    Used only as a black-box oracle: oracles/loo/loo_ref.R calls its exported
+    functions and compares outputs. No loo source code was read for, copied
+    into or translated into Caliper.
+  - Methods: Vehtari, Gelman and Gabry (2017), Statistics and Computing
+    27(5), 1413-1432; Vehtari, Simpson, Gelman, Yao and Gabry (2024),
+    Pareto smoothed importance sampling, JMLR 25(72); Zhang and Stephens
+    (2009), Technometrics 51(3), 316-325; Yao, Vehtari, Simpson and Gelman
+    (2018), Bayesian Analysis 13(3), 917-1007; Sivula, Magnusson, Matamoros
+    and Vehtari (2025), Uncertainty in Bayesian leave-one-out
+    cross-validation based model comparison; Buerkner, Gabry and Vehtari
+    (2020), Journal of Statistical Computation and Simulation 90(14).
+
+Meridian (https://github.com/google/meridian)
+  Copyright The Meridian Authors. Licensed under the Apache License, Version 2.0.
+  engine/core ports Meridian 2.1's model: the joint distribution
+  (meridian/model/posterior_sampler.py, equations.py), adstock and Hill
+  transformations (adstock_hill.py), data transformers (transformers.py),
+  knots (knots.py), media tensors and ROI prior denominators (media.py),
+  default priors (prior_distribution.py), model spec defaults (spec.py) and
+  the ROI, mROI and incremental outcome calculations (analysis/analyzer.py).
+  oracles/core/meridian_twin.stan restates the same model in Stan.
+
+nuts-rs (https://github.com/pymc-devs/nuts-rs)
+  Copyright Adrian Seyboldt and PyMC Developers. Licensed under the MIT License.
+  Used as a library (the NUTS sampler) by engine/core.
+
+Stan, CmdStan and BridgeStan (https://mc-stan.org)
+  Licensed under the BSD 3-Clause License. Used only by the oracle tests.
+
+engine/geo (geo experiments: TBR, MDE, design search, classic TBR, trimmed match)
+  - meridian-geox 1.0.1 (https://github.com/google/meridian-geox)
+    Copyright 2026 The Meridian GeoX Authors. Apache License 2.0.
+    Ported: methodology/tbr.py and util.py (TBR, placebo intervals, MDE,
+    R², slope check), generate_candidates.py (stratified Sobol sampling,
+    greedy per-cell assignment, random assignment, clustering features),
+    design.py (design search, A/A and R² filters, multi-cell designs,
+    holdback, go-dark and heavy-up budgets), analysis.py (readout, placebo
+    selection), data_quality/data_quality.py (outlier dates and geos).
+  - google/matched_markets, commit 5e3cd95
+    (https://github.com/google/matched_markets)
+    Copyright 2020 Google LLC. Apache License 2.0.
+    Ported: methodology/tbr.py (classic TBR, Student-t intervals).
+  - google/trimmed_match, commit 0be855234ee3a589eaddc8b945e2a0d924ad8791
+    (https://github.com/google/trimmed_match)
+    Copyright 2020 Google LLC. Apache License 2.0.
+    Ported: core/estimator.cc, core/geox_data_util.cc, core/math_util.cc
+    and estimator.py (point estimate, trim rate, confidence interval),
+    post_analysis/trimmed_match_post_analysis.py (incremental response),
+    design/trimmed_match_design.py (geo pairing) and
+    design/geo_assignment.py (sign, representativeness and A/A tests).
+  - jaxkd (https://github.com/dodgebc/jaxkd)
+    Copyright 2025 Benjamin Dodge. MIT License.
+    Ported: extras k-means++ start and Lloyd steps.
+    Licence text: LICENSES/MIT-jaxkd.txt.
+  - tslearn (https://github.com/tslearn-team/tslearn)
+    Copyright 2017 Romain Tavenard. BSD 2-Clause License.
+    Ported: metrics.dtw (dynamic time warping distance).
+    Licence text: LICENSES/BSD-2-Clause-tslearn.txt.
+  - SciPy (https://scipy.org)
+    Copyright 2001-2002 Enthought, Inc.; 2003 SciPy Developers.
+    BSD 3-Clause License.
+    Ported: stats.qmc.Sobol one-dimensional scrambled sequence (_qmc.py,
+    _sobol.pyx). Licence text: LICENSES/BSD-3-Clause-SciPy.txt.
+  - Cephes Math Library 2.8 (as bundled in SciPy, scipy/special/cephes)
+    Copyright 1984, 1995, 2000 Stephen L. Moshier. BSD 3-Clause License.
+    Ported: ndtri (normal quantile). Licence text:
+    LICENSES/BSD-3-Clause-Cephes.txt.
+  - service/src/caliper/geo/data.py ports meridian-geox's
+    data_quality/data_quality.py checks; service/src/caliper/geo/
+    trimmed_match.py wraps the trimmed_match port. Both are modified by
+    Caliper (see their headers).
+
+engine/screen (Robyn-style screening: adstock and Hill transforms, ridge,
+NRMSE / DECOMP.RSSD / MAPE.LIFT, TwoPointsDE search, Pareto fronts)
+  - Robyn 3.12.1 (https://github.com/facebookexperimental/Robyn)
+    Copyright 2020-present Meta Platforms, Inc. and its affiliates. MIT License.
+    Ported: R/transformation.R (geometric and Weibull adstock, Hill
+    saturation, run_transformations), R/model.R (lambda_seq, model_refit's
+    limits and intercept handling, model_decomp, robyn_mmm's search loop and
+    hyperparameter scaling), R/calibration.R (lift_calibration),
+    R/pareto.R (robyn_pareto, pareto_front) and R/clusters.R
+    (errors_scores, robyn_clusters' selection rules).
+    Licence text: LICENSES/MIT-Robyn.txt.
+  - nevergrad 1.0.12 (https://github.com/facebookresearch/nevergrad)
+    Copyright Facebook, Inc. and its affiliates (now Meta Platforms, Inc.).
+    MIT License.
+    Ported: optimization/differentialevolution.py (DE, TwoPointsDE and
+    their multi-objective adaptation), the multi-objective handling of
+    optimization/base.py and optimization/multiobjective/core.py
+    (HypervolumePareto, ParetoFront filtering), and the bounded Array
+    parametrisation (standardised data, bouncing bounds).
+    Licence text: LICENSES/MIT-nevergrad.txt.
+  - lares 5.4.1 (https://github.com/laresbernardo/lares)
+    Copyright 2025 lares authors. MIT License.
+    Followed (not copied): clusterKmeans' preparation and k selection as
+    Robyn uses them (min-max normalised features, one random k-means
+    start, the WSS rule); Caliper's k-means is Lloyd's algorithm, not R's
+    Hartigan-Wong. Licence text: LICENSES/MIT-lares.txt.
+  - glmnet (https://glmnet.stanford.edu), GPL-2: NOT ported and its code
+    was not read. engine/screen/src/ridge.rs implements ridge coordinate
+    descent from Friedman, Hastie and Tibshirani (2010), "Regularization
+    Paths for Generalized Linear Models via Coordinate Descent", Journal of
+    Statistical Software 33(1), and glmnet's documentation. glmnet 5.1 was
+    used only as a black-box oracle (its outputs on given inputs, run on
+    Modal), see DECISIONS D151.
+  - CMA-ES: Hansen (2016), "The CMA Evolution Strategy: A Tutorial",
+    arXiv:1604.00772 (published algorithm and default constants). pycma,
+    which nevergrad wraps, was not ported.
+  - Box-constrained QP: primal active-set method, Nocedal and Wright,
+    "Numerical Optimization" (2nd ed., 2006), section 16.5; compensated dot
+    product: Ogita, Rump and Oishi (2005), SIAM J. Sci. Comput. 26(6).
+  - Prophet (Meta, MIT) is not ported: service/src/caliper/screen/data.py
+    has its own least-squares trend and yearly Fourier season.
+
+Apache License 2.0 text: LICENSE.
+
+engine/geo/src/synth (augmented synthetic control, GeoLift's readout, power
+analysis and market selection)
+  - GeoLift 2.7.5 (https://github.com/facebookincubator/GeoLift, commit db34ea4)
+    Copyright (c) Meta Platforms, Inc. and its affiliates. MIT License (the
+    repository's LICENSE; its DESCRIPTION file says "GPL (>= 2)", see DECISIONS
+    D432).
+    Ported: R/post_test_analysis.R (GeoLift, ConfIntervals), R/pre_test_power.R
+    (run_simulations, GeoLiftPower, GeoLiftMarketSelection) and R/auxiliary.R
+    (type_of_test, pvalueCalc, MarketCorrelations, stochastic_market_selector).
+    Licence text: LICENSES/MIT-GeoLift.txt.
+  - augsynth 0.2.0 (https://github.com/ebenmichael/augsynth, commit 65c5a6f)
+    Copyright (c) 2018 Elijahu Ben-Michael. MIT License.
+    Ported: R/augsynth.R (single_augsynth, fit_augsynth_internal, predict),
+    R/fit_synth.R, R/ridge.R, R/ridge_lambda.R, R/format.R and R/inference.R
+    (conformal inference, permutation tests, time jackknife+).
+    Licence text: LICENSES/MIT-augsynth.txt.
+  Both run only as black-box oracles on Modal (oracles/test_geolift.py).
+
+bench/pymc-head-to-head/demo (a reference dataset; data only, nothing executed)
+  - PyMC-Marketing 1.3.0 (https://github.com/pymc-labs/pymc-marketing, tag 1.3.0)
+    Copyright the PyMC-Marketing developers (PyMC Labs). Apache License 2.0.
+    Included unchanged: data/mmm_example.csv. bench/pymc-head-to-head/demo_fit.py
+    follows docs/source/notebooks/mmm/mmm_quickstart.ipynb's model configuration.
+    Licence text: bench/pymc-head-to-head/demo/LICENSE-pymc-marketing (and LICENSE).
+    Also included unchanged, in demo/geo: data/mmm_multidimensional_example.csv and
+    data/mmm_multidimensional_example_true_parameters.nc. bench/pymc-head-to-head/geo_fit.py
+    follows docs/source/notebooks/mmm/mmm_multidimensional_example.ipynb's model configuration.

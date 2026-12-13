@@ -1,0 +1,219 @@
+{
+ "engine": "caliper",
+ "estimand": "finite_window_counterfactual",
+ "format": 1,
+ "method": "Split-conformal widening on the log scale: interval = centre -/+ sqrt(half_width^2 + (1.645 tau)^2), tau per regime (one per side when asymmetric, 95% per side when equal-tailed), the weighted split-conformal quantile of the tau each calibration channel needed, each world weighted equally. Outside the calibration range or configuration, in a regime with too few worlds, or for another engine: the widest tau on both sides.",
+ "metrics": {
+  "mroi": {
+   "asymmetric": true,
+   "calibration_set": {
+    "cells": "every business model x small, typical, hard x sampled, off_model; plg small, typical",
+    "channels": 1808,
+    "engine": "caliper-rust, converge configuration: geo_scale kpi, the brand's promotion calendar as a control, 4 x 1000/1000",
+    "eval": "measured once on the converge fresh frozen eval set (D388)",
+    "max_fit_size": 40000,
+    "name": "caliper lab dev worlds, indices 200-205 and 210-211, refitted (D386)",
+    "truth": "business (long-run revenue per unit of spend)",
+    "worlds_fitted": 291
+   },
+   "equal_tailed": true,
+   "estimand": "business (cover-3.1's, not refitted: the exam's truth has no marginal ROI to refit it on)",
+   "level": 0.9,
+   "metric": "mroi",
+   "range": {
+    "fit_size": [
+     174,
+     36864
+    ],
+    "n_channels": [
+     3,
+     14
+    ],
+    "n_geos": [
+     2,
+     58
+    ],
+    "n_weeks": [
+     26,
+     153
+    ]
+   },
+   "regimes": {
+    "h<0.25|size<5k": {
+     "channels": 12,
+     "raw_coverage": 0.1588235294117647,
+     "status": "too few calibration worlds (11 < 12): widest tau",
+     "world_mass": 2.8333333333333335,
+     "worlds": 11
+    },
+    "h<0.25|size>=5k": {
+     "channels": 119,
+     "raw_coverage": 0.19053269218759755,
+     "status": "ok",
+     "tau_high": 0.2810316560625143,
+     "tau_low": 1.997067618362681,
+     "world_mass": 19.06309523809524,
+     "worlds": 43
+    },
+    "h<0.5|size<5k": {
+     "channels": 39,
+     "raw_coverage": 0.48653097345132745,
+     "status": "too few calibration worlds (28, mass 8.2) for the conformal quantile: widest tau",
+     "world_mass": 8.152958152958153,
+     "worlds": 28
+    },
+    "h<0.5|size>=5k": {
+     "channels": 73,
+     "raw_coverage": 0.2876466236922751,
+     "status": "too few calibration worlds (45, mass 11.3) for the conformal quantile: widest tau",
+     "world_mass": 11.26547619047619,
+     "worlds": 45
+    },
+    "h<1|size<5k": {
+     "channels": 35,
+     "raw_coverage": 0.8500906679455092,
+     "status": "too few calibration worlds (30, mass 7.2) for the conformal quantile: widest tau",
+     "world_mass": 7.221536796536797,
+     "worlds": 30
+    },
+    "h<1|size>=5k": {
+     "channels": 43,
+     "raw_coverage": 0.782391195597799,
+     "status": "too few calibration worlds (31, mass 7.1) for the conformal quantile: widest tau",
+     "world_mass": 7.139285714285714,
+     "worlds": 31
+    },
+    "h>=1|size<5k": {
+     "channels": 982,
+     "raw_coverage": 0.7700182762514092,
+     "status": "ok",
+     "tau_high": 0.9713562657105926,
+     "tau_low": 0.0,
+     "world_mass": 158.79217171717173,
+     "worlds": 173
+    },
+    "h>=1|size>=5k": {
+     "channels": 505,
+     "raw_coverage": 0.7717890086642712,
+     "status": "ok",
+     "tau_high": 1.077028956619139,
+     "tau_low": 0.0,
+     "world_mass": 76.53214285714284,
+     "worlds": 110
+    }
+   },
+   "scheme": "width_size",
+   "widest_tau": 3.689,
+   "widest_tau_floor": 3.689
+  },
+  "roi": {
+   "asymmetric": true,
+   "calibration_set": {
+    "cells": "core: every business model x small, typical, hard, sampled and off-model; stress: the nine cases x every business model; off-simulator: pmx and sgw",
+    "channels": 1687,
+    "engine": "caliper-rust +r6, the exam's shipped fit: geo_scale kpi, the promotion calendar as a control, max lag 8, a knot per 4 weeks, 4 x 1000/1000",
+    "max_fit_size": 40000,
+    "name": "caliper exam-rehearsal dev worlds, runs calib-tune (salt caliper-calib-tune/v1), calib-hold-frozen (salt caliper-calib-hold/v1), D632",
+    "truth": "finite-window counterfactual ROI over the weeks fitted (the final exam's truth, D607); channels with a real effect (truth >= 5% of the world's typical ROI)",
+    "worlds_fitted": 326
+   },
+   "equal_tailed": true,
+   "level": 0.9,
+   "metric": "roi",
+   "range": {
+    "fit_size": [
+     216,
+     37752
+    ],
+    "n_channels": [
+     3,
+     15
+    ],
+    "n_geos": [
+     2,
+     58
+    ],
+    "n_weeks": [
+     25,
+     154
+    ]
+   },
+   "regimes": {
+    "h<0.25|size<5k": {
+     "channels": 29,
+     "raw_coverage": 0.5882102876576448,
+     "status": "too few calibration worlds (21, mass 8.4) for the conformal quantile: widest tau",
+     "world_mass": 8.401190476190475,
+     "worlds": 21
+    },
+    "h<0.25|size>=5k": {
+     "channels": 170,
+     "raw_coverage": 0.3046938558947331,
+     "status": "ok",
+     "tau_high": 0.3012225898785663,
+     "tau_low": 2.360184959531446,
+     "world_mass": 33.655952380952385,
+     "worlds": 75
+    },
+    "h<0.5|size<5k": {
+     "channels": 80,
+     "raw_coverage": 0.6637466721036083,
+     "status": "ok",
+     "tau_high": 0.2545895031498197,
+     "tau_low": 1.3366575737590725,
+     "world_mass": 19.388308913308915,
+     "worlds": 53
+    },
+    "h<0.5|size>=5k": {
+     "channels": 152,
+     "raw_coverage": 0.5783132530120481,
+     "status": "ok",
+     "tau_high": 0.3056794505538126,
+     "tau_low": 2.2232162697236375,
+     "world_mass": 32.804761904761904,
+     "worlds": 87
+    },
+    "h<1|size<5k": {
+     "channels": 106,
+     "raw_coverage": 0.8113780804723686,
+     "status": "ok",
+     "tau_high": 0.7069897771237792,
+     "tau_low": 1.1861526635214457,
+     "world_mass": 25.115329115329114,
+     "worlds": 74
+    },
+    "h<1|size>=5k": {
+     "channels": 128,
+     "raw_coverage": 0.7718382944913391,
+     "status": "ok",
+     "tau_high": 0.9179128846322401,
+     "tau_low": 0.5029283085307722,
+     "world_mass": 26.047893772893772,
+     "worlds": 81
+    },
+    "h>=1|size<5k": {
+     "channels": 615,
+     "raw_coverage": 0.8582494862744159,
+     "status": "ok",
+     "tau_high": 0.6549662648346919,
+     "tau_low": 0.0,
+     "world_mass": 114.0951714951715,
+     "worlds": 143
+    },
+    "h>=1|size>=5k": {
+     "channels": 407,
+     "raw_coverage": 0.8715042019815834,
+     "status": "ok",
+     "tau_high": 0.6556946087533467,
+     "tau_low": 0.0,
+     "world_mass": 66.49139194139194,
+     "worlds": 105
+    }
+   },
+   "scheme": "width_size",
+   "widest_tau": 3.481,
+   "widest_tau_floor": 3.481
+  }
+ },
+ "version": "cover-5"
+}

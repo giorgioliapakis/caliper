@@ -1,0 +1,483 @@
+{
+  "$defs": {
+    "CalibratedInterval": {
+      "description": "A second, wider interval shown next to the model's own (interval calibration,\nD300-D305): learned on simulated brands so that it holds the truth about 90% of the\ntime. It is not the posterior and doesn't change it; `version` and `regime` say which\ncalibration table and which part of it made it.",
+      "properties": {
+        "ci_high": {
+          "title": "Ci High",
+          "type": "number"
+        },
+        "ci_level": {
+          "default": 0.9,
+          "title": "Ci Level",
+          "type": "number"
+        },
+        "ci_low": {
+          "title": "Ci Low",
+          "type": "number"
+        },
+        "decision_ready": {
+          "description": "The D191 rule applied to this interval: the fit converged and the whole calibrated interval is on one side of break-even",
+          "title": "Decision Ready",
+          "type": "boolean"
+        },
+        "decision_ready_reason": {
+          "title": "Decision Ready Reason",
+          "type": "string"
+        },
+        "in_range": {
+          "description": "False when the fit is outside what the calibration covers: then the widest widening is used",
+          "title": "In Range",
+          "type": "boolean"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "note": {
+          "title": "Note",
+          "type": "string"
+        },
+        "regime": {
+          "description": "Which of the table's regimes it used",
+          "title": "Regime",
+          "type": "string"
+        },
+        "tau_high": {
+          "title": "Tau High",
+          "type": "number"
+        },
+        "tau_low": {
+          "title": "Tau Low",
+          "type": "number"
+        },
+        "version": {
+          "description": "The calibration table's version",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ci_low",
+        "ci_high",
+        "decision_ready",
+        "decision_ready_reason",
+        "label",
+        "version",
+        "regime",
+        "in_range",
+        "tau_low",
+        "tau_high",
+        "note"
+      ],
+      "title": "CalibratedInterval",
+      "type": "object"
+    },
+    "TrustCheck": {
+      "description": "One check on one claim.",
+      "properties": {
+        "component": {
+          "description": "Which part of the trust report it belongs to (brief 6.3)",
+          "enum": [
+            "robustness",
+            "recoverability",
+            "backtest",
+            "influence",
+            "agreement"
+          ],
+          "title": "Component",
+          "type": "string"
+        },
+        "graded": {
+          "description": "Whether the grading uses this metric (chosen on dev worlds, D503); others are shown for information",
+          "title": "Graded",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "Metric name, e.g. ensemble_spread",
+          "title": "Name",
+          "type": "string"
+        },
+        "points": {
+          "description": "What it adds to the claim's grade points (0, 1 or 2)",
+          "title": "Points",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "caution",
+            "fail",
+            "unavailable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "text": {
+          "description": "What it found, in one plain sentence",
+          "title": "Text",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The measured value, in the metric's own units",
+          "title": "Value"
+        }
+      },
+      "required": [
+        "name",
+        "component",
+        "value",
+        "status",
+        "points",
+        "graded",
+        "text"
+      ],
+      "title": "TrustCheck",
+      "type": "object"
+    },
+    "TrustClaim": {
+      "properties": {
+        "calibrated_interval": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CalibratedInterval"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "channel": {
+          "title": "Channel",
+          "type": "string"
+        },
+        "checks": {
+          "items": {
+            "$ref": "#/$defs/TrustCheck"
+          },
+          "title": "Checks",
+          "type": "array"
+        },
+        "ci_high": {
+          "title": "Ci High",
+          "type": "number"
+        },
+        "ci_level": {
+          "default": 0.9,
+          "title": "Ci Level",
+          "type": "number"
+        },
+        "ci_low": {
+          "title": "Ci Low",
+          "type": "number"
+        },
+        "decision_ready": {
+          "description": "caliper.claims.ruling (D191, D309)",
+          "title": "Decision Ready",
+          "type": "boolean"
+        },
+        "decision_ready_reason": {
+          "title": "Decision Ready Reason",
+          "type": "string"
+        },
+        "estimate": {
+          "description": "Posterior mean ROI, as `caliper runs show` gives it",
+          "title": "Estimate",
+          "type": "number"
+        },
+        "grade": {
+          "anyOf": [
+            {
+              "enum": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A (held up best) to D; None when the claim couldn't be graded",
+          "title": "Grade"
+        },
+        "grade_reason": {
+          "description": "Why, in one plain sentence",
+          "title": "Grade Reason",
+          "type": "string"
+        },
+        "interval_label": {
+          "title": "Interval Label",
+          "type": "string"
+        },
+        "median": {
+          "description": "Posterior median ROI (what the checks compare)",
+          "title": "Median",
+          "type": "number"
+        },
+        "metric": {
+          "const": "roi",
+          "default": "roi",
+          "title": "Metric",
+          "type": "string"
+        },
+        "points": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Grade points: higher is worse",
+          "title": "Points"
+        }
+      },
+      "required": [
+        "channel",
+        "estimate",
+        "median",
+        "ci_low",
+        "ci_high",
+        "interval_label",
+        "decision_ready",
+        "decision_ready_reason",
+        "grade",
+        "grade_reason"
+      ],
+      "title": "TrustClaim",
+      "type": "object"
+    }
+  },
+  "description": "`caliper trust run` / `caliper trust show` / MCP `trust_report` / the Trust page.",
+  "properties": {
+    "backtest": {
+      "additionalProperties": true,
+      "title": "Backtest",
+      "type": "object"
+    },
+    "business_model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Business Model"
+    },
+    "business_model_source": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Business Model Source"
+    },
+    "claims": {
+      "items": {
+        "$ref": "#/$defs/TrustClaim"
+      },
+      "title": "Claims",
+      "type": "array"
+    },
+    "converged": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Whether the fit converged (D191)",
+      "title": "Converged"
+    },
+    "ensemble": {
+      "additionalProperties": true,
+      "description": "Members, weights, fits",
+      "title": "Ensemble",
+      "type": "object"
+    },
+    "fit_checks": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Version 2 (D665): in-sample and held-out-weeks fit of the national weekly KPI (MAPE, NRMSE, R-squared; held out against the seasonal baseline) and its warnings; version 5 (D687) adds `in_sample.regional` (the regions' shared misses), `held_out.comparison` (a block bootstrap of the error ratio) and `adopted`",
+      "title": "Fit Checks"
+    },
+    "fit_run_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Fit Run Id"
+    },
+    "grading_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The frozen grading table used (D504)",
+      "title": "Grading Version"
+    },
+    "influence": {
+      "additionalProperties": true,
+      "title": "Influence",
+      "type": "object"
+    },
+    "prior_sensitivity": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Version 4 (D667): the model refitted with every channel's ROI prior moved down one of its own log SDs; per channel the median ROI before and after, the move as a share of the prior's (`pull`), whether it is flagged, and its warnings (version 5, D687: none; `notes`, one `N_PRIOR_MOSTLY_ASSUMPTION` per flagged channel instead)",
+      "title": "Prior Sensitivity"
+    },
+    "recoverability": {
+      "additionalProperties": true,
+      "title": "Recoverability",
+      "type": "object"
+    },
+    "refit_stability": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Version 3 (D666): the model refitted without its last 8 weeks; per channel the median ROI before and after, the move in the full fit's posterior SDs of log ROI, whether it is flagged, and its warnings; version 5 (D687) adds `recent_spend` (each channel's share of spend in the dropped weeks)",
+      "title": "Refit Stability"
+    },
+    "refusal": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Why no claim could be graded, in plain words",
+      "title": "Refusal"
+    },
+    "report_run_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The trust_report run",
+      "title": "Report Run Id"
+    },
+    "seconds": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Wall time to build the report",
+      "title": "Seconds"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "refused"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "summary": {
+      "description": "One paragraph in plain English",
+      "title": "Summary",
+      "type": "string"
+    },
+    "timing": {
+      "additionalProperties": true,
+      "description": "Seconds per part",
+      "title": "Timing",
+      "type": "object"
+    },
+    "trust_report_version": {
+      "default": "5",
+      "enum": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "title": "Trust Report Version",
+      "type": "string"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "grading_version",
+    "status",
+    "summary"
+  ],
+  "title": "TrustReport",
+  "type": "object"
+}

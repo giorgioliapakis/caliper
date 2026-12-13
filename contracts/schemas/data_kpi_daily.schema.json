@@ -1,0 +1,47 @@
+{
+  "additionalProperties": false,
+  "description": "One KPI in one geo on one day (`kpi_daily`).\n\nA missing row means unobserved, never zero. `observed: false` marks a day\nthe company knows is wrong (broken tracking, a dropout); `value` may then\nkeep what the source sent, and is ignored.",
+  "properties": {
+    "date": {
+      "format": "date",
+      "title": "Date",
+      "type": "string"
+    },
+    "geo_id": {
+      "description": "A geos.geo_id or UNKNOWN",
+      "title": "Geo Id",
+      "type": "string"
+    },
+    "kpi_name": {
+      "title": "Kpi Name",
+      "type": "string"
+    },
+    "observed": {
+      "description": "False: the day wasn't really measured; value is ignored",
+      "title": "Observed",
+      "type": "boolean"
+    },
+    "value": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Required when observed; reporting currency if monetary",
+      "title": "Value"
+    }
+  },
+  "required": [
+    "date",
+    "geo_id",
+    "kpi_name",
+    "observed"
+  ],
+  "title": "KpiDailyRow",
+  "type": "object"
+}

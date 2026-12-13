@@ -1,0 +1,523 @@
+{
+ "adversarial_2": {
+  "contributions": "d2e4fed7934331c4c10bbc07b422ee45663e9804309d92ab9aadb757051c1961",
+  "controls": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "kpi": "2d560c378816feec1bbfa4efc89a395ad993cbfd054c045ab1110db325ff582b",
+  "media": "d37d18d8b496bfe2b854669e9d920d15ef5c47e0c75d2cadd453f4b181663557",
+  "truth": {
+   "baseline_total": 122651043.68941864,
+   "channels": [
+    {
+     "channel_id": "meta",
+     "contribution": 30000000.000000082,
+     "mroi": 1.2387283931010329,
+     "roi": 2.499999999999992,
+     "spend": 12000000.00000007
+    },
+    {
+     "channel_id": "tiktok",
+     "contribution": 4000000.000000023,
+     "mroi": 0.24774669414961253,
+     "roi": 0.500000000000003,
+     "spend": 7999999.999999997
+    },
+    {
+     "channel_id": "google_search",
+     "contribution": 10800000.000000011,
+     "mroi": 0.8958795796798203,
+     "roi": 1.7999999999999963,
+     "spend": 6000000.000000019
+    }
+   ],
+   "generator_version": "carafe-worlds/1",
+   "kpi_total": 167451043.6894204,
+   "world_hash": "c60638fc7fc728030699541439819d3f110abbd5b9cc4d7ae468c6a212aad9b5",
+   "world_id": "adversarial-2"
+  },
+  "world_hash": "c60638fc7fc728030699541439819d3f110abbd5b9cc4d7ae468c6a212aad9b5"
+ },
+ "au_brand_1": {
+  "contributions": "00f9c08de2fc95b608169418c587bcceba51346276974341d285e403e8b7a6da",
+  "controls": "8fc2782bb3b4515ef78d9bd89ca4887421d3c7e6101ff8da275cb1d83a9e60d4",
+  "kpi": "560c9be6aa26548b236b44ddf3416d247b9e06b54857c49382559c36fbf163d8",
+  "media": "c4479c4e875a3a2b5783aaf2ea50bbd87fb9d5abe7436b5ebf5f848376b54275",
+  "truth": {
+   "baseline_total": 80196091.71717058,
+   "channels": [
+    {
+     "channel_id": "meta",
+     "contribution": 10511999.999999994,
+     "mroi": 0.796261211398997,
+     "roi": 1.6000000000000036,
+     "spend": 6569999.999999981
+    },
+    {
+     "channel_id": "google_search",
+     "contribution": 12263999.999999955,
+     "mroi": 1.1938583614528082,
+     "roi": 2.3999999999999866,
+     "spend": 5110000.00000001
+    },
+    {
+     "channel_id": "youtube",
+     "contribution": 2627999.9999999963,
+     "mroi": 0.350870935740414,
+     "roi": 0.9000000000000044,
+     "spend": 2919999.999999982
+    },
+    {
+     "channel_id": "tv",
+     "contribution": 8760000.000000112,
+     "mroi": 0.9297328526805179,
+     "roi": 0.7999999999999979,
+     "spend": 10950000.000000168
+    }
+   ],
+   "generator_version": "carafe-worlds/1",
+   "kpi_total": 114360091.71717137,
+   "world_hash": "1ddd565d04191d49cd2aaec9992e192ce7f4845053841fec987d0804938e9e4f",
+   "world_id": "au-brand-1"
+  },
+  "world_hash": "1ddd565d04191d49cd2aaec9992e192ce7f4845053841fec987d0804938e9e4f"
+ },
+ "enterprise_0": {
+  "contributions": "b524525374ca5613ce3dd71cf032c8bece6b147b46e48561a91804a5eb225ae9",
+  "controls": "892fc944339ce7bd0cf2f45e0220fb41f5c80646fc5c6f82cb410e824795d461",
+  "kpi": "5a85ea07e1fe640a18c587ffc79ad96e4b49282fb42cbe9bbff23e50236a7982",
+  "media": "127456165c5a0fa4f9ad7bc1988ff7a7dc3515889adfdeddb4dfacc756307fd0",
+  "truth": {
+   "baseline_total": 370278178.13134795,
+   "channels": [
+    {
+     "channel_id": "tv",
+     "contribution": 63000000.000000015,
+     "mroi": 0.23466997131564757,
+     "roi": 0.899999999999999,
+     "spend": 70000000.00000009
+    },
+    {
+     "channel_id": "ooh",
+     "contribution": 13499999.999999927,
+     "mroi": 0.3777534766517412,
+     "roi": 0.5999999999999964,
+     "spend": 22500000.00000001
+    },
+    {
+     "channel_id": "meta",
+     "contribution": 26250000.000000104,
+     "mroi": 0.7464530919860461,
+     "roi": 1.4999999999999951,
+     "spend": 17500000.000000127
+    },
+    {
+     "channel_id": "google_search",
+     "contribution": 55000000.00000036,
+     "mroi": 1.038164586388973,
+     "roi": 2.2000000000000095,
+     "spend": 25000000.000000056
+    },
+    {
+     "channel_id": "retail_media",
+     "contribution": 5129999.9999999935,
+     "mroi": 0.9434822353046652,
+     "roi": 1.8999999999999952,
+     "spend": 2700000.0000000033
+    }
+   ],
+   "generator_version": "carafe-worlds/1",
+   "kpi_total": 533158178.1313492,
+   "world_hash": "a611fb918b8a3170126295a6ac3013f07d1ca0628732a03807eafd4f8f2c227a",
+   "world_id": "enterprise-0"
+  },
+  "world_hash": "a611fb918b8a3170126295a6ac3013f07d1ca0628732a03807eafd4f8f2c227a"
+ },
+ "meridian_like_0": {
+  "contributions": "d3fb1dfeb9afc58eccd0658666a70c6f3787fd9042de82c3163f3b395be2cbf6",
+  "controls": "99b607b444c9d465701d53a37f63528132362fbd541b608d3cc4c90d92f4c305",
+  "kpi": "ac912174ee3a879c697e3065c6bea13f3f97d22b09e20f19991a16f9feb56956",
+  "media": "0f3ac4992d305aa96accd9c9ca3cdccd23a8edc750719dc667fb58cdeead5308",
+  "truth": {
+   "baseline_total": 62862316.67650123,
+   "channels": [
+    {
+     "channel_id": "channel0",
+     "contribution": 6043482.521999989,
+     "mroi": 1.2468737365508347,
+     "roi": 1.399999999999995,
+     "spend": 4316773.230000007
+    },
+    {
+     "channel_id": "channel1",
+     "contribution": 7050729.608999999,
+     "mroi": 1.0446829565498243,
+     "roi": 2.100000000000003,
+     "spend": 3357490.2899999944
+    },
+    {
+     "channel_id": "channel2",
+     "contribution": 5180127.876000018,
+     "mroi": 0.7443099457381749,
+     "roi": 0.9000000000000026,
+     "spend": 5755697.640000003
+    },
+    {
+     "channel_id": "channel3",
+     "contribution": 3069705.4079999933,
+     "mroi": 0.5398081774925192,
+     "roi": 1.5999999999999976,
+     "spend": 1918565.8799999987
+    },
+    {
+     "channel_id": "channel4",
+     "contribution": 1319014.0425000032,
+     "mroi": 0.47032702649793184,
+     "roi": 1.0999999999999985,
+     "spend": 1199103.6750000045
+    }
+   ],
+   "generator_version": "carafe-worlds/1",
+   "kpi_total": 85525376.13400115,
+   "world_hash": "be28d01e817fb05a42550798c207678eab6f3449766de4f89965ac33d4cc7ec8",
+   "world_id": "meridian-like-0"
+  },
+  "world_hash": "be28d01e817fb05a42550798c207678eab6f3449766de4f89965ac33d4cc7ec8"
+ },
+ "simmmulator_0": {
+  "contributions": "940dffb966b09fa644ac623a85fbd6277dbb2804ee1e58c85a6c5ed7c23a4e3a",
+  "controls": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "kpi": "d4537235298289b9840980ea30ed94a5332edd0d475fe1861f9fd00e507007a2",
+  "media": "6e869a12e3f1b85a4d995b765298406867c94a0ac1b0368e29a8bbfd546761dd",
+  "truth": {
+   "baseline_total": 9127569.174910374,
+   "channels": [
+    {
+     "channel_id": "facebook",
+     "contribution": 52598300.63303302,
+     "mroi": 0.5072263053199487,
+     "roi": 0.4380089156267062,
+     "spend": 120085000.00000003
+    },
+    {
+     "channel_id": "tv",
+     "contribution": 3863670.1191756898,
+     "mroi": 0.18111045394013536,
+     "roi": 0.12869784300039772,
+     "spend": 30021250.0
+    },
+    {
+     "channel_id": "search",
+     "contribution": 1292576.9018473432,
+     "mroi": 0.023756161219782797,
+     "roi": 0.014351799717948033,
+     "spend": 90063750.00000007
+    }
+   ],
+   "generator_version": "carafe-worlds/1",
+   "kpi_total": 66882116.8289664,
+   "world_hash": "4645d791227e374aae7560788516c180007ba790f587c955ff3f06f3a21cb3a3",
+   "world_id": "simmmulator-0"
+  },
+  "world_hash": "4645d791227e374aae7560788516c180007ba790f587c955ff3f06f3a21cb3a3"
+ },
+ "simmmulator_3": {
+  "contributions": "c1ec8d964e45bdcaf888398ed7c667d11098a7a69580c6806a6571f50e3bc04a",
+  "controls": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "kpi": "9d3334cf4003b3b53193419f40c5c384dc7ed73d4840328d7c287c5059ebf1ac",
+  "media": "c3c9fa659bbd173aeb31db6ab856a06c6899f6ffdd9e7b648595dddf83f55530",
+  "truth": {
+   "baseline_total": 4567582.211411471,
+   "channels": [
+    {
+     "channel_id": "facebook",
+     "contribution": 23492068.028882615,
+     "mroi": 0.5243252463340721,
+     "roi": 0.3912573265417431,
+     "spend": 60042500.00000001
+    },
+    {
+     "channel_id": "tv",
+     "contribution": 1724314.846075941,
+     "mroi": 0.1806688672514871,
+     "roi": 0.11487295472879648,
+     "spend": 15010625.000000004
+    },
+    {
+     "channel_id": "search",
+     "contribution": 592742.0626582698,
+     "mroi": 0.02334470462231126,
+     "roi": 0.01316272224192908,
+     "spend": 45031874.99999998
+    }
+   ],
+   "generator_version": "carafe-worlds/1",
+   "kpi_total": 30376707.14902827,
+   "world_hash": "4ababf02c90d0a4c2b99c85e56b715d68716bab82c28eeb07afee6501c1f9f68",
+   "world_id": "simmmulator-3"
+  },
+  "world_hash": "4ababf02c90d0a4c2b99c85e56b715d68716bab82c28eeb07afee6501c1f9f68"
+ },
+ "us_dtc_0": {
+  "contributions": "58542cbfa621dae40e249506ad7ab8f43d3d045902504703b8ee29a139cf93e6",
+  "controls": "2adb019c32794db887fb467655b583a38c3e03d0569032b4489a7d15cefeb613",
+  "kpi": "5bb18acc94dd37da032c653c9e770b835460ef1f5ca5369652d9366196ffe880",
+  "media": "b8d1ace939425f64351a22f86f59cd3cc4919495bbe67f5cf6e7aac81ea8f1af",
+  "truth": {
+   "baseline_total": 326892344.8538048,
+   "channels": [
+    {
+     "channel_id": "meta",
+     "contribution": 55188000.00000023,
+     "mroi": 1.081076696503363,
+     "roi": 1.799999999999995,
+     "spend": 30660000.000000216
+    },
+    {
+     "channel_id": "google_search",
+     "contribution": 53144000.00000009,
+     "mroi": 1.1556693750851317,
+     "roi": 2.5999999999999965,
+     "spend": 20440000.000000063
+    },
+    {
+     "channel_id": "tiktok",
+     "contribution": 10395000.000000034,
+     "mroi": 0.5487284499390255,
+     "roi": 1.1000000000000032,
+     "spend": 9450000.000000004
+    },
+    {
+     "channel_id": "pinterest",
+     "contribution": 2555000.0000000075,
+     "mroi": 0.27760651796803376,
+     "roi": 0.6999999999999967,
+     "spend": 3650000.000000028
+    }
+   ],
+   "generator_version": "carafe-worlds/1",
+   "kpi_total": 448174344.8538073,
+   "world_hash": "8ee36545024851c68e32873d4d13da0bb0547dcacba40f051f543941419b3a17",
+   "world_id": "us-dtc-0"
+  },
+  "world_hash": "8ee36545024851c68e32873d4d13da0bb0547dcacba40f051f543941419b3a17"
+ },
+ "us_dtc_0_holdout": {
+  "contributions": "e10dbb77a43eda9fbc8af47d225f3fb0bdc83f1bf1978a2cc8f442815f2381e9",
+  "controls": "2adb019c32794db887fb467655b583a38c3e03d0569032b4489a7d15cefeb613",
+  "kpi": "9e99b9b4ce7faab457412332897f9266bc3722a9e8b1094dc94677835dcea301",
+  "media": "82334be44d19a6241847aa674436e63d65e041647bd41196ef57367c1cfb0237",
+  "truth": {
+   "baseline_total": 326892344.8538048,
+   "channels": [
+    {
+     "channel_id": "meta",
+     "contribution": 54815569.29732882,
+     "mroi": 1.0826959261694287,
+     "roi": 1.8007897917580404,
+     "spend": 30439737.912893504
+    },
+    {
+     "channel_id": "google_search",
+     "contribution": 53144000.00000009,
+     "mroi": 1.1556693750851317,
+     "roi": 2.5999999999999965,
+     "spend": 20440000.000000063
+    },
+    {
+     "channel_id": "tiktok",
+     "contribution": 10395000.000000034,
+     "mroi": 0.5487284499390255,
+     "roi": 1.1000000000000032,
+     "spend": 9450000.000000004
+    },
+    {
+     "channel_id": "pinterest",
+     "contribution": 2555000.0000000075,
+     "mroi": 0.27760651796803376,
+     "roi": 0.6999999999999967,
+     "spend": 3650000.000000028
+    }
+   ],
+   "generator_version": "carafe-worlds/1",
+   "kpi_total": 447801914.15113586,
+   "world_hash": "8ee36545024851c68e32873d4d13da0bb0547dcacba40f051f543941419b3a17",
+   "world_id": "us-dtc-0"
+  },
+  "world_hash": "8ee36545024851c68e32873d4d13da0bb0547dcacba40f051f543941419b3a17"
+ },
+ "us_dtc_5_demand_following": {
+  "contributions": "b689696faf633a4f80dfbfb8c5c49af0f99577118236a8bc334e51643598c538",
+  "controls": "3a0464a921b09a1a0e6694f3fbcc17246ac7f0a73985c97151c1df3a4197a42f",
+  "kpi": "bfe8dc109dea402706b8a325968d3d1808a31d2558ec124de92a789d883d03d0",
+  "media": "1f1a3e923fd2e3113170ec846ea9bcc74bfc6e87bb05f06125c57f754948d8c2",
+  "truth": {
+   "baseline_total": 78951317.1603057,
+   "channels": [
+    {
+     "channel_id": "meta",
+     "contribution": 15119999.999999944,
+     "mroi": 1.0817353152546711,
+     "roi": 1.799999999999999,
+     "spend": 8399999.999999974
+    },
+    {
+     "channel_id": "google_search",
+     "contribution": 14559999.999999903,
+     "mroi": 1.1527978218463633,
+     "roi": 2.5999999999999943,
+     "spend": 5599999.999999975
+    },
+    {
+     "channel_id": "tiktok",
+     "contribution": 1649999.999999996,
+     "mroi": 0.7447007269373178,
+     "roi": 1.0999999999999996,
+     "spend": 1499999.999999997
+    },
+    {
+     "channel_id": "pinterest",
+     "contribution": 700000.0000000008,
+     "mroi": 0.34829576075664903,
+     "roi": 0.6999999999999997,
+     "spend": 1000000.0000000015
+    }
+   ],
+   "generator_version": "carafe-worlds/1",
+   "kpi_total": 110981317.16030589,
+   "world_hash": "ab8f5ab2d11f1bbd83391531ec7b56bc4689fdebbebdc75af094588229997640",
+   "world_id": "us-dtc-5--demand_following"
+  },
+  "world_hash": "ab8f5ab2d11f1bbd83391531ec7b56bc4689fdebbebdc75af094588229997640"
+ },
+ "us_dtc_5_tanh": {
+  "contributions": "747e0996dc08d428f4cdf2a7aabfa104ac0a2cc353e2f47c3426d961331ca1d9",
+  "controls": "3a0464a921b09a1a0e6694f3fbcc17246ac7f0a73985c97151c1df3a4197a42f",
+  "kpi": "e7a1ed6c998743fff296846de942df93f7a43a61e76e1d4ad1daeb298351328a",
+  "media": "059355ddd9cc6e5ffeabe40c8a7932d619e394a869a5b518477a5a09a840b2d7",
+  "truth": {
+   "baseline_total": 78951317.1603057,
+   "channels": [
+    {
+     "channel_id": "meta",
+     "contribution": 15119999.99999999,
+     "mroi": 0.9769963584647391,
+     "roi": 1.800000000000001,
+     "spend": 8399999.99999999
+    },
+    {
+     "channel_id": "google_search",
+     "contribution": 14559999.999999871,
+     "mroi": 1.4056222620169434,
+     "roi": 2.5999999999999894,
+     "spend": 5599999.999999973
+    },
+    {
+     "channel_id": "tiktok",
+     "contribution": 1650000.000000002,
+     "mroi": 0.5019589629792602,
+     "roi": 1.1000000000000003,
+     "spend": 1500000.0000000016
+    },
+    {
+     "channel_id": "pinterest",
+     "contribution": 699999.9999999984,
+     "mroi": 0.056763379736593914,
+     "roi": 0.6999999999999982,
+     "spend": 1000000.0000000002
+    }
+   ],
+   "generator_version": "carafe-worlds/1",
+   "kpi_total": 110981317.16030544,
+   "world_hash": "fe80edc56a28273b67f48d8e6b9e9be7c2992fa42a30818293bccf890a2552f9",
+   "world_id": "us-dtc-5--tanh"
+  },
+  "world_hash": "fe80edc56a28273b67f48d8e6b9e9be7c2992fa42a30818293bccf890a2552f9"
+ },
+ "us_dtc_5_tanh_demand": {
+  "contributions": "92ce9964d511da94a416e267c9b955088b754fe3b0596d1f559bfb26a9255695",
+  "controls": "3a0464a921b09a1a0e6694f3fbcc17246ac7f0a73985c97151c1df3a4197a42f",
+  "kpi": "e2b24a0ade5e19fae1bebe1d0886c757e82528fcd9389ea1c2f6310802d2854a",
+  "media": "1f1a3e923fd2e3113170ec846ea9bcc74bfc6e87bb05f06125c57f754948d8c2",
+  "truth": {
+   "baseline_total": 78951317.1603057,
+   "channels": [
+    {
+     "channel_id": "meta",
+     "contribution": 15119999.999999957,
+     "mroi": 0.9758561669648433,
+     "roi": 1.8000000000000005,
+     "spend": 8399999.999999974
+    },
+    {
+     "channel_id": "google_search",
+     "contribution": 14559999.999999924,
+     "mroi": 1.406712724687305,
+     "roi": 2.599999999999998,
+     "spend": 5599999.999999975
+    },
+    {
+     "channel_id": "tiktok",
+     "contribution": 1649999.999999995,
+     "mroi": 0.5883461800489896,
+     "roi": 1.099999999999999,
+     "spend": 1499999.999999997
+    },
+    {
+     "channel_id": "pinterest",
+     "contribution": 700000.0000000071,
+     "mroi": 0.37854322591858164,
+     "roi": 0.7000000000000061,
+     "spend": 1000000.0000000015
+    }
+   ],
+   "generator_version": "carafe-worlds/1",
+   "kpi_total": 110981317.16030517,
+   "world_hash": "7cd093959874fda969929674f62268c602cc0f4744092d6576087f0ccc739b7a",
+   "world_id": "us-dtc-5--tanh_demand"
+  },
+  "world_hash": "7cd093959874fda969929674f62268c602cc0f4744092d6576087f0ccc739b7a"
+ },
+ "us_dtc_5_weibull": {
+  "contributions": "9932d89efaaebc8c7f31446ce48caea42fef4fda4d88642f04f4b9ad14de4254",
+  "controls": "3a0464a921b09a1a0e6694f3fbcc17246ac7f0a73985c97151c1df3a4197a42f",
+  "kpi": "11a615cf9d61d64fbc9753d02cf35e07c61014dbb0b6aabe4b8a146871782954",
+  "media": "059355ddd9cc6e5ffeabe40c8a7932d619e394a869a5b518477a5a09a840b2d7",
+  "truth": {
+   "baseline_total": 78951317.1603057,
+   "channels": [
+    {
+     "channel_id": "meta",
+     "contribution": 15119999.999999933,
+     "mroi": 1.078414520430158,
+     "roi": 1.799999999999994,
+     "spend": 8399999.99999999
+    },
+    {
+     "channel_id": "google_search",
+     "contribution": 14559999.99999993,
+     "mroi": 1.1487480133314274,
+     "roi": 2.6,
+     "spend": 5599999.999999973
+    },
+    {
+     "channel_id": "tiktok",
+     "contribution": 1650000.0000000035,
+     "mroi": 0.6738926792201734,
+     "roi": 1.1000000000000012,
+     "spend": 1500000.0000000016
+    },
+    {
+     "channel_id": "pinterest",
+     "contribution": 700000.0000000007,
+     "mroi": 0.2095844242541352,
+     "roi": 0.7000000000000005,
+     "spend": 1000000.0000000002
+    }
+   ],
+   "generator_version": "carafe-worlds/1",
+   "kpi_total": 110981317.16030574,
+   "world_hash": "3adc64092bbaf491a3314c3ebd69e73f0e9f12ccba9b260cafe9361171b9a3a1",
+   "world_id": "us-dtc-5--weibull"
+  },
+  "world_hash": "3adc64092bbaf491a3314c3ebd69e73f0e9f12ccba9b260cafe9361171b9a3a1"
+ }
+}

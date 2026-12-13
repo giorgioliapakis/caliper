@@ -1,0 +1,213 @@
+{
+  "$defs": {
+    "Change": {
+      "description": "One change, in the platform's terms but not tied to one platform's API.",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/ChangeAction"
+        },
+        "campaigns": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Campaign ids it applies to. None: every campaign on the channel, including automated types (Advantage+, Performance Max, Smart+) and campaigns created later",
+          "title": "Campaigns"
+        },
+        "change_id": {
+          "description": "c1, c2, ... within its list",
+          "title": "Change Id",
+          "type": "string"
+        },
+        "channel": {
+          "title": "Channel",
+          "type": "string"
+        },
+        "detail": {
+          "description": "Plain English: what to do and why",
+          "title": "Detail",
+          "type": "string"
+        },
+        "effective_from": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "First day, account time",
+          "title": "Effective From"
+        },
+        "effective_to": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Last day it holds (inclusive); None until reversed",
+          "title": "Effective To"
+        },
+        "geos": {
+          "description": "Caliper geo ids (the data's)",
+          "items": {
+            "type": "string"
+          },
+          "title": "Geos",
+          "type": "array"
+        },
+        "multiplier": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "scale_geo_spend: spend in `geos` x this",
+          "title": "Multiplier"
+        },
+        "platform": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Only on this platform; None: wherever the channel runs",
+          "title": "Platform"
+        }
+      },
+      "required": [
+        "change_id",
+        "action",
+        "channel",
+        "detail"
+      ],
+      "title": "Change",
+      "type": "object"
+    },
+    "ChangeAction": {
+      "enum": [
+        "exclude_geos",
+        "remove_geo_exclusions",
+        "scale_geo_spend",
+        "restore_geo_spend",
+        "set_location_presence",
+        "separate_shared_budget",
+        "separate_portfolio_bidding",
+        "end_conflicting_test",
+        "revert_edit",
+        "stop_holdout_delivery"
+      ],
+      "title": "ChangeAction",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "change_list_version": {
+      "const": "1",
+      "default": "1",
+      "title": "Change List Version",
+      "type": "string"
+    },
+    "changes": {
+      "items": {
+        "$ref": "#/$defs/Change"
+      },
+      "title": "Changes",
+      "type": "array"
+    },
+    "channel": {
+      "title": "Channel",
+      "type": "string"
+    },
+    "control_geos": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Control Geos",
+      "type": "array"
+    },
+    "end_date": {
+      "format": "date",
+      "title": "End Date",
+      "type": "string"
+    },
+    "experiment_id": {
+      "title": "Experiment Id",
+      "type": "string"
+    },
+    "notes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+    },
+    "purpose": {
+      "enum": [
+        "launch",
+        "fix",
+        "reversal"
+      ],
+      "title": "Purpose",
+      "type": "string"
+    },
+    "start_date": {
+      "format": "date",
+      "title": "Start Date",
+      "type": "string"
+    },
+    "treatment_geos": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Treatment Geos",
+      "type": "array"
+    },
+    "treatment_type": {
+      "enum": [
+        "geo_holdout",
+        "geo_scale_down",
+        "geo_scale_up"
+      ],
+      "title": "Treatment Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "experiment_id",
+    "purpose",
+    "channel",
+    "treatment_type",
+    "treatment_geos",
+    "start_date",
+    "end_date",
+    "changes"
+  ],
+  "title": "ChangeList",
+  "type": "object"
+}

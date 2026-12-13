@@ -1,0 +1,160 @@
+{
+ "reference": {
+  "name": "matched_markets",
+  "version": "git 5e3cd95",
+  "module": "matched_markets"
+ },
+ "inputs": {
+  "cases": [
+   {
+    "name": "snc_sales_t1_l0.8_c1",
+    "level": 0.8,
+    "tails": 1,
+    "threshold": 0.0
+   },
+   {
+    "name": "snc_sales_t1_l0.8_c0",
+    "level": 0.8,
+    "tails": 1,
+    "threshold": 0.0
+   },
+   {
+    "name": "snc_sales_t1_l0.9_c1",
+    "level": 0.9,
+    "tails": 1,
+    "threshold": 0.0
+   },
+   {
+    "name": "snc_sales_t1_l0.9_c0",
+    "level": 0.9,
+    "tails": 1,
+    "threshold": 0.0
+   },
+   {
+    "name": "snc_sales_t2_l0.8_c1",
+    "level": 0.8,
+    "tails": 2,
+    "threshold": 0.0
+   },
+   {
+    "name": "snc_sales_t2_l0.8_c0",
+    "level": 0.8,
+    "tails": 2,
+    "threshold": 0.0
+   },
+   {
+    "name": "snc_sales_t2_l0.9_c1",
+    "level": 0.9,
+    "tails": 2,
+    "threshold": 0.0
+   },
+   {
+    "name": "snc_sales_t2_l0.9_c0",
+    "level": 0.9,
+    "tails": 2,
+    "threshold": 0.0
+   },
+   {
+    "name": "snc_cost_t1_l0.8_c1",
+    "level": 0.8,
+    "tails": 1,
+    "threshold": 0.0
+   },
+   {
+    "name": "snc_cost_t1_l0.8_c0",
+    "level": 0.8,
+    "tails": 1,
+    "threshold": 0.0
+   },
+   {
+    "name": "snc_cost_t1_l0.9_c1",
+    "level": 0.9,
+    "tails": 1,
+    "threshold": 0.0
+   },
+   {
+    "name": "snc_cost_t1_l0.9_c0",
+    "level": 0.9,
+    "tails": 1,
+    "threshold": 0.0
+   },
+   {
+    "name": "snc_cost_t2_l0.8_c1",
+    "level": 0.8,
+    "tails": 2,
+    "threshold": 0.0
+   },
+   {
+    "name": "snc_cost_t2_l0.8_c0",
+    "level": 0.8,
+    "tails": 2,
+    "threshold": 0.0
+   },
+   {
+    "name": "snc_cost_t2_l0.9_c1",
+    "level": 0.9,
+    "tails": 2,
+    "threshold": 0.0
+   },
+   {
+    "name": "snc_cost_t2_l0.9_c0",
+    "level": 0.9,
+    "tails": 2,
+    "threshold": 0.0
+   },
+   {
+    "name": "snc_constctrl_t1_l0.8_c1",
+    "level": 0.8,
+    "tails": 1,
+    "threshold": 0.0
+   },
+   {
+    "name": "snc_constctrl_t1_l0.8_c0",
+    "level": 0.8,
+    "tails": 1,
+    "threshold": 0.0
+   },
+   {
+    "name": "snc_constctrl_t1_l0.9_c1",
+    "level": 0.9,
+    "tails": 1,
+    "threshold": 0.0
+   },
+   {
+    "name": "snc_constctrl_t1_l0.9_c0",
+    "level": 0.9,
+    "tails": 1,
+    "threshold": 0.0
+   },
+   {
+    "name": "snc_constctrl_t2_l0.8_c1",
+    "level": 0.8,
+    "tails": 2,
+    "threshold": 0.0
+   },
+   {
+    "name": "snc_constctrl_t2_l0.8_c0",
+    "level": 0.8,
+    "tails": 2,
+    "threshold": 0.0
+   },
+   {
+    "name": "snc_constctrl_t2_l0.9_c1",
+    "level": 0.9,
+    "tails": 2,
+    "threshold": 0.0
+   },
+   {
+    "name": "snc_constctrl_t2_l0.9_c0",
+    "level": 0.9,
+    "tails": 2,
+    "threshold": 0.0
+   }
+  ],
+  "salesandcost_sha256": "1af4a0a86e4c0c1faa9d209ff5f2ed3e75509b08bbdc6fe828b4da79c5b73b5f",
+  "geoassignment_sha256": "b3e9d3f431942f473888b04db992b24c0a553f2e72b17f7978edf166b17f251c",
+  "arrays": "classic_tbr_salesandcost.npz",
+  "arrays_sha256": "e8639458401a4636ba08a76cdf00373fc54aba5d166c96729154eeaa2635491e"
+ },
+ "outputs": {}
+}

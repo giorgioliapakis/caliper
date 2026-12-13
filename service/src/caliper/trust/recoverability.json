@@ -1,0 +1,447 @@
+{
+ "version": "recover-1",
+ "source": "bench/converge/channels_eval.parquet",
+ "source_sha256": "cc17dc1a9a31db04",
+ "truth": "business (long-run) ROI; error is |log posterior median - log truth|",
+ "arms": {
+  "kpi": {
+   "all/all": {
+    "n_worlds": 184,
+    "n_channels": 1163,
+    "median_abs_log_error": 0.59,
+    "raw_coverage": 0.8306
+   },
+   "all/hard": {
+    "n_worlds": 54,
+    "n_channels": 499,
+    "median_abs_log_error": 0.6453,
+    "raw_coverage": 0.8838
+   },
+   "all/small": {
+    "n_worlds": 61,
+    "n_channels": 254,
+    "median_abs_log_error": 0.5695,
+    "raw_coverage": 0.874
+   },
+   "all/typical": {
+    "n_worlds": 69,
+    "n_channels": 410,
+    "median_abs_log_error": 0.5424,
+    "raw_coverage": 0.739
+   },
+   "b2b/all": {
+    "n_worlds": 26,
+    "n_channels": 161,
+    "median_abs_log_error": 0.5704,
+    "raw_coverage": 0.9689
+   },
+   "b2b/hard": {
+    "n_worlds": 9,
+    "n_channels": 68,
+    "median_abs_log_error": 0.4463,
+    "raw_coverage": 0.9706
+   },
+   "b2b/small": {
+    "n_worlds": 8,
+    "n_channels": 35,
+    "median_abs_log_error": 0.7841,
+    "raw_coverage": 0.9714
+   },
+   "b2b/typical": {
+    "n_worlds": 9,
+    "n_channels": 58,
+    "median_abs_log_error": 0.5459,
+    "raw_coverage": 0.9655
+   },
+   "dtc/all": {
+    "n_worlds": 23,
+    "n_channels": 133,
+    "median_abs_log_error": 0.7279,
+    "raw_coverage": 0.6241
+   },
+   "dtc/hard": {
+    "n_worlds": 6,
+    "n_channels": 46,
+    "median_abs_log_error": 1.0494,
+    "raw_coverage": 0.6957
+   },
+   "dtc/small": {
+    "n_worlds": 7,
+    "n_channels": 29,
+    "median_abs_log_error": 0.481,
+    "raw_coverage": 0.8966
+   },
+   "dtc/typical": {
+    "n_worlds": 10,
+    "n_channels": 58,
+    "median_abs_log_error": 0.6089,
+    "raw_coverage": 0.431
+   },
+   "marketplace/all": {
+    "n_worlds": 26,
+    "n_channels": 129,
+    "median_abs_log_error": 0.7745,
+    "raw_coverage": 0.6744
+   },
+   "marketplace/hard": {
+    "n_worlds": 6,
+    "n_channels": 39,
+    "median_abs_log_error": 0.9659,
+    "raw_coverage": 0.7436
+   },
+   "marketplace/small": {
+    "n_worlds": 10,
+    "n_channels": 36,
+    "median_abs_log_error": 1.0941,
+    "raw_coverage": 0.6111
+   },
+   "marketplace/typical": {
+    "n_worlds": 10,
+    "n_channels": 54,
+    "median_abs_log_error": 0.5451,
+    "raw_coverage": 0.6667
+   },
+   "mobile_app/all": {
+    "n_worlds": 26,
+    "n_channels": 179,
+    "median_abs_log_error": 0.3249,
+    "raw_coverage": 0.9441
+   },
+   "mobile_app/hard": {
+    "n_worlds": 8,
+    "n_channels": 92,
+    "median_abs_log_error": 0.3065,
+    "raw_coverage": 0.9891
+   },
+   "mobile_app/small": {
+    "n_worlds": 9,
+    "n_channels": 36,
+    "median_abs_log_error": 0.3634,
+    "raw_coverage": 0.9444
+   },
+   "mobile_app/typical": {
+    "n_worlds": 9,
+    "n_channels": 51,
+    "median_abs_log_error": 0.3253,
+    "raw_coverage": 0.8627
+   },
+   "omnichannel/all": {
+    "n_worlds": 25,
+    "n_channels": 168,
+    "median_abs_log_error": 0.9991,
+    "raw_coverage": 0.756
+   },
+   "omnichannel/hard": {
+    "n_worlds": 9,
+    "n_channels": 86,
+    "median_abs_log_error": 1.0488,
+    "raw_coverage": 0.8488
+   },
+   "omnichannel/small": {
+    "n_worlds": 7,
+    "n_channels": 30,
+    "median_abs_log_error": 1.0709,
+    "raw_coverage": 0.7667
+   },
+   "omnichannel/typical": {
+    "n_worlds": 9,
+    "n_channels": 52,
+    "median_abs_log_error": 0.9029,
+    "raw_coverage": 0.5962
+   },
+   "plg/all": {
+    "n_worlds": 8,
+    "n_channels": 48,
+    "median_abs_log_error": 0.4921,
+    "raw_coverage": 0.9583
+   },
+   "plg/small": {
+    "n_worlds": 5,
+    "n_channels": 30,
+    "median_abs_log_error": 0.5067,
+    "raw_coverage": 1.0
+   },
+   "plg/typical": {
+    "n_worlds": 3,
+    "n_channels": 18,
+    "median_abs_log_error": 0.4557,
+    "raw_coverage": 0.8889
+   },
+   "qsr/all": {
+    "n_worlds": 25,
+    "n_channels": 190,
+    "median_abs_log_error": 0.6903,
+    "raw_coverage": 0.7684
+   },
+   "qsr/hard": {
+    "n_worlds": 8,
+    "n_channels": 100,
+    "median_abs_log_error": 0.7949,
+    "raw_coverage": 0.83
+   },
+   "qsr/small": {
+    "n_worlds": 7,
+    "n_channels": 27,
+    "median_abs_log_error": 0.2273,
+    "raw_coverage": 0.8148
+   },
+   "qsr/typical": {
+    "n_worlds": 10,
+    "n_channels": 63,
+    "median_abs_log_error": 0.5878,
+    "raw_coverage": 0.6508
+   },
+   "saas/all": {
+    "n_worlds": 25,
+    "n_channels": 155,
+    "median_abs_log_error": 0.4448,
+    "raw_coverage": 0.9806
+   },
+   "saas/hard": {
+    "n_worlds": 8,
+    "n_channels": 68,
+    "median_abs_log_error": 0.3698,
+    "raw_coverage": 0.9853
+   },
+   "saas/small": {
+    "n_worlds": 8,
+    "n_channels": 31,
+    "median_abs_log_error": 0.5742,
+    "raw_coverage": 1.0
+   },
+   "saas/typical": {
+    "n_worlds": 9,
+    "n_channels": 56,
+    "median_abs_log_error": 0.463,
+    "raw_coverage": 0.9643
+   }
+  },
+  "population": {
+   "all/all": {
+    "n_worlds": 184,
+    "n_channels": 1163,
+    "median_abs_log_error": 0.6654,
+    "raw_coverage": 0.7558
+   },
+   "all/hard": {
+    "n_worlds": 54,
+    "n_channels": 499,
+    "median_abs_log_error": 0.6679,
+    "raw_coverage": 0.8778
+   },
+   "all/small": {
+    "n_worlds": 61,
+    "n_channels": 254,
+    "median_abs_log_error": 0.5706,
+    "raw_coverage": 0.8504
+   },
+   "all/typical": {
+    "n_worlds": 69,
+    "n_channels": 410,
+    "median_abs_log_error": 0.7029,
+    "raw_coverage": 0.5488
+   },
+   "b2b/all": {
+    "n_worlds": 26,
+    "n_channels": 161,
+    "median_abs_log_error": 0.5359,
+    "raw_coverage": 0.9814
+   },
+   "b2b/hard": {
+    "n_worlds": 9,
+    "n_channels": 68,
+    "median_abs_log_error": 0.4227,
+    "raw_coverage": 0.9706
+   },
+   "b2b/small": {
+    "n_worlds": 8,
+    "n_channels": 35,
+    "median_abs_log_error": 0.6908,
+    "raw_coverage": 1.0
+   },
+   "b2b/typical": {
+    "n_worlds": 9,
+    "n_channels": 58,
+    "median_abs_log_error": 0.5385,
+    "raw_coverage": 0.9828
+   },
+   "dtc/all": {
+    "n_worlds": 23,
+    "n_channels": 133,
+    "median_abs_log_error": 0.8772,
+    "raw_coverage": 0.5414
+   },
+   "dtc/hard": {
+    "n_worlds": 6,
+    "n_channels": 46,
+    "median_abs_log_error": 0.8182,
+    "raw_coverage": 0.8043
+   },
+   "dtc/small": {
+    "n_worlds": 7,
+    "n_channels": 29,
+    "median_abs_log_error": 0.5674,
+    "raw_coverage": 0.7586
+   },
+   "dtc/typical": {
+    "n_worlds": 10,
+    "n_channels": 58,
+    "median_abs_log_error": 1.1495,
+    "raw_coverage": 0.2241
+   },
+   "marketplace/all": {
+    "n_worlds": 26,
+    "n_channels": 129,
+    "median_abs_log_error": 0.8033,
+    "raw_coverage": 0.5349
+   },
+   "marketplace/hard": {
+    "n_worlds": 6,
+    "n_channels": 39,
+    "median_abs_log_error": 0.8081,
+    "raw_coverage": 0.6667
+   },
+   "marketplace/small": {
+    "n_worlds": 10,
+    "n_channels": 36,
+    "median_abs_log_error": 0.8433,
+    "raw_coverage": 0.6389
+   },
+   "marketplace/typical": {
+    "n_worlds": 10,
+    "n_channels": 54,
+    "median_abs_log_error": 0.7705,
+    "raw_coverage": 0.3704
+   },
+   "mobile_app/all": {
+    "n_worlds": 26,
+    "n_channels": 179,
+    "median_abs_log_error": 0.3328,
+    "raw_coverage": 0.9162
+   },
+   "mobile_app/hard": {
+    "n_worlds": 8,
+    "n_channels": 92,
+    "median_abs_log_error": 0.3237,
+    "raw_coverage": 0.9783
+   },
+   "mobile_app/small": {
+    "n_worlds": 9,
+    "n_channels": 36,
+    "median_abs_log_error": 0.2874,
+    "raw_coverage": 0.9444
+   },
+   "mobile_app/typical": {
+    "n_worlds": 9,
+    "n_channels": 51,
+    "median_abs_log_error": 0.388,
+    "raw_coverage": 0.7843
+   },
+   "omnichannel/all": {
+    "n_worlds": 25,
+    "n_channels": 168,
+    "median_abs_log_error": 1.2988,
+    "raw_coverage": 0.6071
+   },
+   "omnichannel/hard": {
+    "n_worlds": 9,
+    "n_channels": 86,
+    "median_abs_log_error": 1.1206,
+    "raw_coverage": 0.8256
+   },
+   "omnichannel/small": {
+    "n_worlds": 7,
+    "n_channels": 30,
+    "median_abs_log_error": 1.2514,
+    "raw_coverage": 0.8
+   },
+   "omnichannel/typical": {
+    "n_worlds": 9,
+    "n_channels": 52,
+    "median_abs_log_error": 1.7308,
+    "raw_coverage": 0.1346
+   },
+   "plg/all": {
+    "n_worlds": 8,
+    "n_channels": 48,
+    "median_abs_log_error": 0.4975,
+    "raw_coverage": 0.9375
+   },
+   "plg/small": {
+    "n_worlds": 5,
+    "n_channels": 30,
+    "median_abs_log_error": 0.4975,
+    "raw_coverage": 1.0
+   },
+   "plg/typical": {
+    "n_worlds": 3,
+    "n_channels": 18,
+    "median_abs_log_error": 0.4827,
+    "raw_coverage": 0.8333
+   },
+   "qsr/all": {
+    "n_worlds": 25,
+    "n_channels": 190,
+    "median_abs_log_error": 0.8575,
+    "raw_coverage": 0.6368
+   },
+   "qsr/hard": {
+    "n_worlds": 8,
+    "n_channels": 100,
+    "median_abs_log_error": 0.9058,
+    "raw_coverage": 0.81
+   },
+   "qsr/small": {
+    "n_worlds": 7,
+    "n_channels": 27,
+    "median_abs_log_error": 0.5056,
+    "raw_coverage": 0.6667
+   },
+   "qsr/typical": {
+    "n_worlds": 10,
+    "n_channels": 63,
+    "median_abs_log_error": 1.1659,
+    "raw_coverage": 0.3492
+   },
+   "saas/all": {
+    "n_worlds": 25,
+    "n_channels": 155,
+    "median_abs_log_error": 0.4556,
+    "raw_coverage": 0.9548
+   },
+   "saas/hard": {
+    "n_worlds": 8,
+    "n_channels": 68,
+    "median_abs_log_error": 0.3451,
+    "raw_coverage": 0.9853
+   },
+   "saas/small": {
+    "n_worlds": 8,
+    "n_channels": 31,
+    "median_abs_log_error": 0.5126,
+    "raw_coverage": 0.9677
+   },
+   "saas/typical": {
+    "n_worlds": 9,
+    "n_channels": 56,
+    "median_abs_log_error": 0.5488,
+    "raw_coverage": 0.9107
+   }
+  }
+ },
+ "min_worlds": 5,
+ "sbc": {
+  "exact": "Exact SBC passed on every run: when the model is right, its ROI intervals are calibrated (D338).",
+  "brand_coverage_90_all": 0.663,
+  "brand_coverage_90_by_business_model": {
+   "dtc": 0.373,
+   "omnichannel": 0.461,
+   "saas": 0.933,
+   "mobile_app": 0.828,
+   "b2b": 0.966,
+   "marketplace": 0.558,
+   "qsr": 0.436
+  },
+  "source": "bench/sbc/results/brand.json"
+ }
+}

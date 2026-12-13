@@ -1,0 +1,979 @@
+{
+  "$defs": {
+    "Baseline": {
+      "description": "KPI without media, per capita per day, then scaled by population.",
+      "properties": {
+        "geo_heterogeneity": {
+          "default": 0.2,
+          "description": "Spread of per-geo baseline multipliers",
+          "minimum": 0,
+          "title": "Geo Heterogeneity",
+          "type": "number"
+        },
+        "level_per_capita": {
+          "default": 0.002,
+          "exclusiveMinimum": 0,
+          "title": "Level Per Capita",
+          "type": "number"
+        },
+        "noise_sd": {
+          "default": 0.05,
+          "description": "Multiplicative log-normal noise",
+          "minimum": 0,
+          "title": "Noise Sd",
+          "type": "number"
+        },
+        "normalize_geo_multipliers": {
+          "default": false,
+          "description": "Rescale the per-geo multipliers to a population-weighted mean of 1, so level_per_capita is the national level even with few geos (world version 2)",
+          "title": "Normalize Geo Multipliers",
+          "type": "boolean"
+        },
+        "trend_per_year": {
+          "default": 0.05,
+          "description": "Fractional growth per year",
+          "title": "Trend Per Year",
+          "type": "number"
+        },
+        "weekly_amplitude": {
+          "default": 0.1,
+          "minimum": 0,
+          "title": "Weekly Amplitude",
+          "type": "number"
+        },
+        "yearly_amplitude": {
+          "default": 0.2,
+          "minimum": 0,
+          "title": "Yearly Amplitude",
+          "type": "number"
+        },
+        "yearly_amplitude_change_per_year": {
+          "default": 0.0,
+          "description": "Change per year of the yearly amplitude as a fraction of its starting size (linear), floored at zero (a season that grows or fades, D701); 0 fixed",
+          "title": "Yearly Amplitude Change Per Year",
+          "type": "number"
+        },
+        "yearly_peak_day": {
+          "default": 335.0,
+          "description": "Day of the year (1-366) when the yearly cycle peaks; 335 is about 1 Dec",
+          "maximum": 366,
+          "minimum": 1,
+          "title": "Yearly Peak Day",
+          "type": "number"
+        },
+        "yearly_peak_drift_per_year": {
+          "default": 0.0,
+          "description": "Days per year the yearly peak moves (a season that shifts, D701); 0 fixed",
+          "title": "Yearly Peak Drift Per Year",
+          "type": "number"
+        }
+      },
+      "title": "Baseline",
+      "type": "object"
+    },
+    "Break": {
+      "description": "Something that changes mid-history.\nlevel_shift: baseline multiplied by (1 + magnitude) from `day`.\neffect_decay: `channel_id` effect multiplied by (1 + magnitude) from `day`.\ntracking_change: reported KPI multiplied by (1 + magnitude) from `day` (truth unchanged).\n`geo_ids` limits a level_shift to those geos (a regional demand change, D703).",
+      "properties": {
+        "channel_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Channel Id"
+        },
+        "day": {
+          "minimum": 0,
+          "title": "Day",
+          "type": "integer"
+        },
+        "geo_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "level_shift only: the geos it applies in (D703); absent: every geo",
+          "title": "Geo Ids"
+        },
+        "kind": {
+          "enum": [
+            "level_shift",
+            "effect_decay",
+            "tracking_change"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "magnitude": {
+          "title": "Magnitude",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "day",
+        "magnitude"
+      ],
+      "title": "Break",
+      "type": "object"
+    },
+    "Control": {
+      "description": "An observed driver. price_index and competitor_spend affect the KPI by `effect`\nper unit; holiday is a 0/1 flag on fixed dates.",
+      "properties": {
+        "effect": {
+          "default": 0.0,
+          "title": "Effect",
+          "type": "number"
+        },
+        "name": {
+          "enum": [
+            "price_index",
+            "competitor_spend",
+            "holiday",
+            "weather",
+            "gqv"
+          ],
+          "title": "Name",
+          "type": "string"
+        },
+        "observed": {
+          "default": true,
+          "description": "False makes it an unobserved confounder",
+          "title": "Observed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Control",
+      "type": "object"
+    },
+    "Correlation": {
+      "description": "Channels whose spend moves together (collinearity).",
+      "properties": {
+        "channels": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "title": "Channels",
+          "type": "array"
+        },
+        "rho": {
+          "maximum": 1,
+          "minimum": -1,
+          "title": "Rho",
+          "type": "number"
+        }
+      },
+      "required": [
+        "channels",
+        "rho"
+      ],
+      "title": "Correlation",
+      "type": "object"
+    },
+    "Funnel": {
+      "description": "Stages from first touch to revenue. `long_run_days` is the long-run truth's\nhorizon: lagged conversions after the last day and each paying unit's revenue\nover its first `long_run_days` days.",
+      "properties": {
+        "long_run_days": {
+          "default": 1095,
+          "maximum": 3650,
+          "minimum": 0,
+          "title": "Long Run Days",
+          "type": "integer"
+        },
+        "organic": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Organic"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "stages": {
+          "items": {
+            "$ref": "#/$defs/FunnelStage"
+          },
+          "minItems": 1,
+          "title": "Stages",
+          "type": "array"
+        }
+      },
+      "required": [
+        "stages"
+      ],
+      "title": "Funnel",
+      "type": "object"
+    },
+    "FunnelStage": {
+      "description": "One stage. The first is driven by baseline, media and word of mouth.\n`conversion` stages after it: `rate` of the previous stage converts, after `lag`.\nA `revenue` stage (last only, in currency): `value` per previous-stage unit, once,\nor monthly per active unit when `retention` is set (cohort revenue).\n`observation`: `none` reports the latent mean (noise in the baseline, as in version\n1), `poisson` or `negative_binomial` (size `dispersion`) report an integer count.\nThe last `report_lag_days` days aren't settled: they're marked unobserved.",
+      "properties": {
+        "dispersion": {
+          "default": 10.0,
+          "exclusiveMinimum": 0,
+          "title": "Dispersion",
+          "type": "number"
+        },
+        "kind": {
+          "default": "conversion",
+          "enum": [
+            "conversion",
+            "revenue"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "lag": {
+          "$ref": "#/$defs/StageLag"
+        },
+        "name": {
+          "pattern": "^[a-z0-9_]+$",
+          "title": "Name",
+          "type": "string"
+        },
+        "observation": {
+          "default": "none",
+          "enum": [
+            "none",
+            "poisson",
+            "negative_binomial"
+          ],
+          "title": "Observation",
+          "type": "string"
+        },
+        "rate": {
+          "default": 1.0,
+          "minimum": 0,
+          "title": "Rate",
+          "type": "number"
+        },
+        "report_lag_days": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Report Lag Days",
+          "type": "integer"
+        },
+        "retention": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retention"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "unit": {
+          "default": "count",
+          "enum": [
+            "count",
+            "currency"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "default": 0.0,
+          "minimum": 0,
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "FunnelStage",
+      "type": "object"
+    },
+    "Halo": {
+      "description": "`target` spend (e.g. brand search) follows queries `source` (e.g. TV) creates:\nits delivery is `1 + strength * a_source / xi_source` times what it would be without\nthem. The target's truth is its own causal effect; `WorldTruth.halos` reports what\nthe source induced.",
+      "properties": {
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "strength": {
+          "minimum": 0,
+          "title": "Strength",
+          "type": "number"
+        },
+        "target": {
+          "title": "Target",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "strength"
+      ],
+      "title": "Halo",
+      "type": "object"
+    },
+    "KpiGap": {
+      "description": "A tracking gap: these stages (None: all) aren't observed on these days and geos.",
+      "properties": {
+        "days": {
+          "minimum": 1,
+          "title": "Days",
+          "type": "integer"
+        },
+        "geo_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Geo Ids"
+        },
+        "stages": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stages"
+        },
+        "start_day": {
+          "minimum": 0,
+          "title": "Start Day",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "start_day",
+        "days"
+      ],
+      "title": "KpiGap",
+      "type": "object"
+    },
+    "Marketplace": {
+      "description": "Two-sided market: first-stage units = demand * (supply / mean planned supply) **\nsupply_elasticity, where `side: supply` channels add to supply and make up\n`supply_media_share` of it in the plan. Truth splits the product by Aumann-Shapley\nattribution, so contributions still add up.",
+      "properties": {
+        "supply_elasticity": {
+          "maximum": 2,
+          "minimum": 0,
+          "title": "Supply Elasticity",
+          "type": "number"
+        },
+        "supply_media_share": {
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "title": "Supply Media Share",
+          "type": "number"
+        }
+      },
+      "required": [
+        "supply_elasticity",
+        "supply_media_share"
+      ],
+      "title": "Marketplace",
+      "type": "object"
+    },
+    "Organic": {
+      "description": "Word of mouth: each `source_stage` unit brings `strength` extra first-stage units,\nafter a geometric delay with mean `mean_lag_days` (on expected values, so truth stays\nadditive; the loop gain must be below 0.95).",
+      "properties": {
+        "mean_lag_days": {
+          "default": 30.0,
+          "minimum": 1,
+          "title": "Mean Lag Days",
+          "type": "number"
+        },
+        "source_stage": {
+          "title": "Source Stage",
+          "type": "string"
+        },
+        "strength": {
+          "minimum": 0,
+          "title": "Strength",
+          "type": "number"
+        }
+      },
+      "required": [
+        "source_stage",
+        "strength"
+      ],
+      "title": "Organic",
+      "type": "object"
+    },
+    "PlatformReporting": {
+      "description": "Platform-attributed first-stage conversions under privacy limits: the platform\nsees `coverage` of the channel's true incremental conversions (consent, modelled\ngaps) and claims `organic_credit` of the baseline conversions among people it\nreached (view-through, last touch). Counts are Poisson; a geo-day below `threshold`\nis reported as 0 (crowd anonymity).",
+      "properties": {
+        "coverage": {
+          "maximum": 5,
+          "minimum": 0,
+          "title": "Coverage",
+          "type": "number"
+        },
+        "organic_credit": {
+          "default": 0.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Organic Credit",
+          "type": "number"
+        },
+        "threshold": {
+          "default": 0.0,
+          "minimum": 0,
+          "title": "Threshold",
+          "type": "number"
+        }
+      },
+      "required": [
+        "coverage"
+      ],
+      "title": "PlatformReporting",
+      "type": "object"
+    },
+    "Promo": {
+      "properties": {
+        "days": {
+          "minimum": 1,
+          "title": "Days",
+          "type": "integer"
+        },
+        "geo_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "None means national",
+          "title": "Geo Ids"
+        },
+        "lift": {
+          "description": "Fractional baseline lift during the promo",
+          "title": "Lift",
+          "type": "number"
+        },
+        "start_day": {
+          "minimum": 0,
+          "title": "Start Day",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "start_day",
+        "days",
+        "lift"
+      ],
+      "title": "Promo",
+      "type": "object"
+    },
+    "Retention": {
+      "description": "Survival of a paying cohort: `early_churn` of it leaves fast (mean 30 days),\nthe rest churns at `monthly_churn` per month.",
+      "properties": {
+        "early_churn": {
+          "default": 0.0,
+          "exclusiveMaximum": 1,
+          "minimum": 0,
+          "title": "Early Churn",
+          "type": "number"
+        },
+        "monthly_churn": {
+          "exclusiveMaximum": 1,
+          "minimum": 0,
+          "title": "Monthly Churn",
+          "type": "number"
+        }
+      },
+      "required": [
+        "monthly_churn"
+      ],
+      "title": "Retention",
+      "type": "object"
+    },
+    "SpendPolicy": {
+      "description": "How the brand sets daily spend.\nrandom_flights {on_prob, mean_flight_days, flight_days?, level_sd, normal_levels?};\ncalendar {burst, noise_sd} (always-on with seasonal bursts); demand_following\n{elasticity, noise_sd} (spend tracks the baseline, the classic confounder);\nbudget_capped {cap_multiple, elasticity, noise_sd} (auto-bidding that hits a daily cap).\nEvery policy also takes `persistence` (AR(1) coefficient of its random driver),\n`geo_heterogeneity` and `geo_jitter` (how unevenly spend is split across geos).\nWorld version 2: `geo_on_prob` and `geo_flight_days` give each geo its own on/off\nflights (local media; national spend is kept and shifted to the geos that are on);\n`end_day` (exclusive) ends the flight, so `mean_daily_spend` is the mean from\n`launch_day` to it; `growth_per_year` grows the plan by that share a year,\ncompounded daily (a brand scaling its budget).",
+      "properties": {
+        "kind": {
+          "default": "calendar",
+          "enum": [
+            "random_flights",
+            "calendar",
+            "demand_following",
+            "budget_capped"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Params",
+          "type": "object"
+        }
+      },
+      "title": "SpendPolicy",
+      "type": "object"
+    },
+    "StageLag": {
+      "description": "Delay from entering the previous stage to converting. `geometric` (mean\n`mean_days`, mode 0) or `erlang` (a hump: `shape` geometric delays in a row, a\ndiscretised negative binomial with mean `mean_days`).",
+      "properties": {
+        "family": {
+          "default": "none",
+          "enum": [
+            "none",
+            "geometric",
+            "erlang"
+          ],
+          "title": "Family",
+          "type": "string"
+        },
+        "mean_days": {
+          "default": 0.0,
+          "maximum": 3650,
+          "minimum": 0,
+          "title": "Mean Days",
+          "type": "number"
+        },
+        "shape": {
+          "default": 2,
+          "maximum": 12,
+          "minimum": 1,
+          "title": "Shape",
+          "type": "integer"
+        }
+      },
+      "title": "StageLag",
+      "type": "object"
+    },
+    "WorldAdstock": {
+      "description": "True carryover. Params by family:\ngeometric {decay}; weibull_cdf/weibull_pdf {shape, scale}; delayed {decay, peak};\nnone {}. `max_lag` caps the carryover window in days.",
+      "properties": {
+        "family": {
+          "default": "geometric",
+          "enum": [
+            "geometric",
+            "weibull_cdf",
+            "weibull_pdf",
+            "delayed",
+            "none"
+          ],
+          "title": "Family",
+          "type": "string"
+        },
+        "max_lag": {
+          "default": 14,
+          "maximum": 365,
+          "minimum": 0,
+          "title": "Max Lag",
+          "type": "integer"
+        },
+        "params": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Params",
+          "type": "object"
+        }
+      },
+      "title": "WorldAdstock",
+      "type": "object"
+    },
+    "WorldChannel": {
+      "properties": {
+        "adstock": {
+          "$ref": "#/$defs/WorldAdstock"
+        },
+        "channel_id": {
+          "pattern": "^[a-z0-9_]+$",
+          "title": "Channel Id",
+          "type": "string"
+        },
+        "cpm": {
+          "default": 10.0,
+          "description": "Cost per 1,000 impressions",
+          "exclusiveMinimum": 0,
+          "title": "Cpm",
+          "type": "number"
+        },
+        "cpm_noise_sd": {
+          "default": 0.05,
+          "description": "Day-to-day noise in the realised CPM (sd of a mean-one log-normal multiplier per geo and day), e.g. siMMMulator's std_noisy_cpm_cpc",
+          "minimum": 0,
+          "title": "Cpm Noise Sd",
+          "type": "number"
+        },
+        "ctr": {
+          "default": 0.01,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Ctr",
+          "type": "number"
+        },
+        "ctr_noise_sd": {
+          "default": 0.1,
+          "description": "Day-to-day noise in the realised CTR (sd of a mean-one log-normal multiplier per geo and day)",
+          "minimum": 0,
+          "title": "Ctr Noise Sd",
+          "type": "number"
+        },
+        "effect_noise_sd": {
+          "default": 0.0,
+          "description": "Day-to-day noise in the channel's response (sd of a mean-one log-normal multiplier per geo and day), e.g. siMMMulator's noisy conversion rates",
+          "minimum": 0,
+          "title": "Effect Noise Sd",
+          "type": "number"
+        },
+        "geo_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "World version 2: a geo channel bought in these geos only (one city's billboards); None: every geo",
+          "title": "Geo Ids"
+        },
+        "has_geo": {
+          "default": true,
+          "description": "False for national-only media (e.g. TV)",
+          "title": "Has Geo",
+          "type": "boolean"
+        },
+        "launch_day": {
+          "default": 0,
+          "description": "Day the channel starts (channel launch)",
+          "minimum": 0,
+          "title": "Launch Day",
+          "type": "integer"
+        },
+        "mean_daily_spend": {
+          "description": "National mean daily spend, reporting currency",
+          "exclusiveMinimum": 0,
+          "title": "Mean Daily Spend",
+          "type": "number"
+        },
+        "platform": {
+          "enum": [
+            "meta",
+            "google",
+            "tiktok",
+            "microsoft",
+            "snap",
+            "pinterest",
+            "linkedin",
+            "amazon",
+            "reddit",
+            "offline"
+          ],
+          "title": "Platform",
+          "type": "string"
+        },
+        "reporting": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlatformReporting"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "World version 2: what the ad platform reports as its conversions"
+        },
+        "response_policy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SpendPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "World version 2: resolve the response (each geo's exposure normalisation, the curve and the effect scale) on the plan this spend policy gives, without halos, instead of the channel's own plan, so a study can change how spend is planned with the response curves fixed; true_roi then holds on that reference plan. None: the channel's own plan"
+        },
+        "saturation": {
+          "$ref": "#/$defs/WorldSaturation"
+        },
+        "side": {
+          "default": "demand",
+          "description": "World version 2: the side of a marketplace it moves",
+          "enum": [
+            "demand",
+            "supply"
+          ],
+          "title": "Side",
+          "type": "string"
+        },
+        "spend_policy": {
+          "$ref": "#/$defs/SpendPolicy"
+        },
+        "stage_roi": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "World version 2: direct effect on later funnel stages, as planned-world incremental units of that stage per unit of spend, on top of what flows through (e.g. retargeting that lifts signup-to-paid conversion)",
+          "title": "Stage Roi",
+          "type": "object"
+        },
+        "true_roi": {
+          "description": "Average ROI over the history with no interventions; sets the effect scale",
+          "minimum": 0,
+          "title": "True Roi",
+          "type": "number"
+        }
+      },
+      "required": [
+        "channel_id",
+        "platform",
+        "mean_daily_spend",
+        "true_roi"
+      ],
+      "title": "WorldChannel",
+      "type": "object"
+    },
+    "WorldGeo": {
+      "properties": {
+        "geo_id": {
+          "title": "Geo Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "population": {
+          "exclusiveMinimum": 0,
+          "title": "Population",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "geo_id",
+        "name",
+        "population"
+      ],
+      "title": "WorldGeo",
+      "type": "object"
+    },
+    "WorldSaturation": {
+      "description": "True diminishing returns, applied to adstocked exposure per geo.\nhill {half_sat, slope, range_gamma?, times_exposure?}; tanh {scale}; logistic {k, x0};\nmichaelis_menten {km}; piecewise_linear {knots: list as k0,k1,..., slopes: s0,s1,...};\nnone {}.\n`half_sat`, `scale`, `km`, `x0` are in units of the geo's mean daily exposure.\nHill extras (siMMMulator/Robyn style): `range_gamma` puts the half-saturation point\nthat fraction of the way through the geo's planned exposure range, and\n`times_exposure: 1` makes the response exposure * hill(exposure).",
+      "properties": {
+        "family": {
+          "default": "hill",
+          "enum": [
+            "hill",
+            "tanh",
+            "logistic",
+            "michaelis_menten",
+            "piecewise_linear",
+            "none"
+          ],
+          "title": "Family",
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Params",
+          "type": "object"
+        }
+      },
+      "title": "WorldSaturation",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "baseline": {
+      "$ref": "#/$defs/Baseline"
+    },
+    "breaks": {
+      "items": {
+        "$ref": "#/$defs/Break"
+      },
+      "title": "Breaks",
+      "type": "array"
+    },
+    "channels": {
+      "items": {
+        "$ref": "#/$defs/WorldChannel"
+      },
+      "minItems": 1,
+      "title": "Channels",
+      "type": "array"
+    },
+    "controls": {
+      "items": {
+        "$ref": "#/$defs/Control"
+      },
+      "title": "Controls",
+      "type": "array"
+    },
+    "correlations": {
+      "items": {
+        "$ref": "#/$defs/Correlation"
+      },
+      "title": "Correlations",
+      "type": "array"
+    },
+    "currency": {
+      "default": "USD",
+      "title": "Currency",
+      "type": "string"
+    },
+    "funnel": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Funnel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "geos": {
+      "items": {
+        "$ref": "#/$defs/WorldGeo"
+      },
+      "minItems": 1,
+      "title": "Geos",
+      "type": "array"
+    },
+    "halos": {
+      "items": {
+        "$ref": "#/$defs/Halo"
+      },
+      "title": "Halos",
+      "type": "array"
+    },
+    "kpi_gaps": {
+      "items": {
+        "$ref": "#/$defs/KpiGap"
+      },
+      "title": "Kpi Gaps",
+      "type": "array"
+    },
+    "kpi_is_revenue": {
+      "default": true,
+      "title": "Kpi Is Revenue",
+      "type": "boolean"
+    },
+    "kpi_name": {
+      "default": "revenue",
+      "title": "Kpi Name",
+      "type": "string"
+    },
+    "marketplace": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Marketplace"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "n_days": {
+      "maximum": 3650,
+      "minimum": 28,
+      "title": "N Days",
+      "type": "integer"
+    },
+    "preset": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "e.g. simmmulator, meridian_notebook",
+      "title": "Preset"
+    },
+    "promos": {
+      "items": {
+        "$ref": "#/$defs/Promo"
+      },
+      "title": "Promos",
+      "type": "array"
+    },
+    "seed": {
+      "minimum": 0,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "start_date": {
+      "format": "date",
+      "title": "Start Date",
+      "type": "string"
+    },
+    "world_id": {
+      "title": "World Id",
+      "type": "string"
+    },
+    "world_version": {
+      "default": "1",
+      "enum": [
+        "1",
+        "2"
+      ],
+      "title": "World Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "world_id",
+    "seed",
+    "start_date",
+    "n_days",
+    "geos",
+    "channels"
+  ],
+  "title": "WorldConfig",
+  "type": "object"
+}

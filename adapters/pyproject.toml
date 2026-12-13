@@ -1,0 +1,25 @@
+[project]
+name = "caliper-adapters"
+version = "0.1.0"
+description = "Adapters that run reference engines (Meridian, GeoX, PyMC-Marketing) behind Caliper's engine contract"
+requires-python = ">=3.12,<3.13"
+license = "Apache-2.0"
+dependencies = ["caliper", "modal>=1.5", "numpy>=2.0"]
+
+[project.optional-dependencies]
+# Heavy reference engines. Installed in Modal images, not on the dev machine.
+meridian = ["google-meridian>=2.1"]
+pymc = ["pymc-marketing>=1.2", "nutpie>=0.16"]
+
+[project.entry-points."caliper.plugins"]
+adapters = "caliper_adapters.runs"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/caliper_adapters"]
+
+[tool.uv.sources]
+caliper = { workspace = true }

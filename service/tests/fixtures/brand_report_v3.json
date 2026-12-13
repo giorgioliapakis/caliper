@@ -1,0 +1,350 @@
+{
+ "note": "A version-3 (D646) brand_report bundle, with goals, and the result hash the D646 renderer gave it (frozen before D647 added suggestions).",
+ "bundle": {
+  "generated_on": "2026-01-01",
+  "source": "data/demo/x",
+  "workspace": "w",
+  "dataset": {
+   "brand": "Test Goods",
+   "reporting_currency": "USD",
+   "kpi": "revenue",
+   "kpi_is_revenue": true,
+   "revenue_per_kpi": null,
+   "geo_unit": "region"
+  },
+  "steps": [
+   {
+    "step": "validate",
+    "command": "carafe data validate /tmp/tmpw4l8f06m",
+    "ok": true,
+    "data": {},
+    "warnings": [
+     {
+      "code": "W_DATA_X",
+      "message": "a note"
+     }
+    ],
+    "errors": []
+   },
+   {
+    "step": "load",
+    "command": "carafe data load /tmp/tmpw4l8f06m -w w --token <token>",
+    "ok": true,
+    "data": {
+     "snapshot_id": "snap_x",
+     "run_id": "analysis_load",
+     "first_day": "2025-01-01",
+     "last_day": "2025-12-31",
+     "days": 365,
+     "geos": 20,
+     "channels": [
+      {
+       "channel_id": "meta",
+       "spend_in_geos": 100.0
+      },
+      {
+       "channel_id": "search",
+       "spend_in_geos": 50.0
+      }
+     ],
+     "kpi_observed_share": 1.0,
+     "controls": [
+      "holiday"
+     ]
+    },
+    "warnings": [],
+    "errors": []
+   },
+   {
+    "step": "readiness",
+    "command": "carafe readiness -w w --snapshot snap_x",
+    "ok": true,
+    "data": {
+     "run_id": "analysis_r",
+     "status": "amber",
+     "summary": "caveats",
+     "channels": []
+    },
+    "warnings": [],
+    "errors": []
+   },
+   {
+    "step": "spec",
+    "command": null,
+    "ok": true,
+    "data": {
+     "origin": "default",
+     "file": "/tmp/carafe-report-v_f_0fst/spec.json",
+     "spec": {
+      "spec_version": "1",
+      "kpi": "revenue",
+      "kpi_is_revenue": true,
+      "time_grain": "week",
+      "geo_level": "region",
+      "channels": [
+       {
+        "name": "meta",
+        "spend_column": "meta",
+        "exposure_column": null,
+        "adstock": {
+         "family": "geometric",
+         "max_lag": 8
+        },
+        "saturation": {
+         "family": "hill"
+        },
+        "roi_prior": null,
+        "calibration": null
+       },
+       {
+        "name": "search",
+        "spend_column": "search",
+        "exposure_column": null,
+        "adstock": {
+         "family": "geometric",
+         "max_lag": 8
+        },
+        "saturation": {
+         "family": "hill"
+        },
+        "roi_prior": null,
+        "calibration": null
+       }
+      ],
+      "controls": [
+       "holiday"
+      ],
+      "seasonality": "knots",
+      "knots": 13,
+      "likelihood": null,
+      "geo_scale": "kpi",
+      "sampler": {
+       "chains": 4,
+       "warmup": 1000,
+       "draws": 1000,
+       "seed": 1,
+       "target_accept": null
+      },
+      "holdout": {
+       "last_n_periods": 0
+      }
+     },
+     "dropped_channels": [],
+     "retried": false
+    },
+    "warnings": [],
+    "errors": []
+   },
+   {
+    "step": "fit",
+    "command": "carafe fit --spec /tmp/carafe-report-v_f_0fst/spec.json --snapshot snap_x -w w --reason carafe report --token <token>",
+    "ok": true,
+    "data": {
+     "run_id": "fit_1",
+     "diagnostics": {
+      "converged": true
+     }
+    },
+    "warnings": [],
+    "errors": []
+   },
+   {
+    "step": "estimates",
+    "command": "carafe runs show fit_1 --estimates",
+    "ok": true,
+    "data": {
+     "run_id": "fit_1",
+     "converged": true,
+     "channels": {
+      "meta": {
+       "roi": {
+        "estimate": 1.9,
+        "ci_low": 1.6,
+        "ci_high": 2.2,
+        "ci_level": 0.9,
+        "calibrated_interval": {
+         "ci_low": 1.2,
+         "ci_high": 3.1
+        },
+        "decision_interval": "calibrated",
+        "decision_ready": true,
+        "decision_ready_reason": "reason"
+       },
+       "mroi": {
+        "estimate": 1.1,
+        "ci_low": 0.9,
+        "ci_high": 1.3,
+        "ci_level": 0.9,
+        "calibrated_interval": {
+         "ci_low": 0.6,
+         "ci_high": 2.0
+        },
+        "decision_interval": "calibrated",
+        "decision_ready": false,
+        "decision_ready_reason": "reason"
+       },
+       "contribution": {
+        "estimate": 28000000.0,
+        "ci_low": 24000000.0,
+        "ci_high": 32000000.0,
+        "ci_level": 0.9,
+        "decision_interval": "raw"
+       }
+      },
+      "search": {
+       "roi": {
+        "estimate": 3.7,
+        "ci_low": 2.3,
+        "ci_high": 5.7,
+        "ci_level": 0.9,
+        "calibrated_interval": {
+         "ci_low": 0.5,
+         "ci_high": 20.0
+        },
+        "decision_interval": "calibrated",
+        "decision_ready": false,
+        "decision_ready_reason": "reason"
+       },
+       "mroi": {
+        "estimate": 1.0,
+        "ci_low": 0.8,
+        "ci_high": 1.3,
+        "ci_level": 0.9,
+        "calibrated_interval": {
+         "ci_low": 0.3,
+         "ci_high": 4.0
+        },
+        "decision_interval": "calibrated",
+        "decision_ready": false,
+        "decision_ready_reason": "reason"
+       },
+       "contribution": {
+        "estimate": 40000000.0,
+        "ci_low": 30000000.0,
+        "ci_high": 50000000.0,
+        "ci_level": 0.9,
+        "decision_interval": "raw"
+       }
+      }
+     }
+    },
+    "warnings": [
+     {
+      "code": "W_INTERVAL_OPTIMISTIC",
+      "message": "too narrow"
+     }
+    ],
+    "errors": []
+   },
+   {
+    "step": "advice",
+    "command": "carafe recommend-test fit_1 --gate 0.8 --top 5 --max-multiplier 2 --min-multiplier 0.5 --adjustable meta --cap-monthly 50000 -w w --token <token>",
+    "ok": true,
+    "data": {
+     "run_id": "analysis_adv",
+     "decision": {
+      "horizon_weeks": 26
+     },
+     "today": {
+      "planned_spend": {
+       "meta": 100.0,
+       "search": 200.0
+      }
+     },
+     "candidates": [
+      {
+       "candidate": {
+        "key": "go_dark:meta"
+       },
+       "sentence": "Go dark.",
+       "worth_it": true
+      }
+     ],
+     "headline": "Highest estimated value (advice, not a proven pick): test meta.",
+     "advice_note": "Advice only: not better than random (D643).",
+     "gated": {
+      "threshold": 0.8,
+      "multipliers": {
+       "meta": 1.2,
+       "search": 0.9
+      },
+      "spend": {
+       "meta": 120.0,
+       "search": 180.0
+      },
+      "changed": [
+       "meta",
+       "search"
+      ],
+      "not_informed": [],
+      "gain_bad_case": 10.0,
+      "gain_mean": 30.0,
+      "chance_gain": 0.9,
+      "moves": true,
+      "sentence": "Confident re-plan at 80%: change meta (x1.20), search (x0.90)."
+     }
+    },
+    "warnings": [],
+    "errors": []
+   },
+   {
+    "step": "trust",
+    "command": "carafe trust run fit_1 -w w --token <token>",
+    "ok": true,
+    "data": {
+     "report_run_id": "report_t",
+     "status": "ok",
+     "summary": "2 claims graded.",
+     "claims": [
+      {
+       "channel": "meta",
+       "grade": "B",
+       "grade_reason": "Graded B: fine."
+      },
+      {
+       "channel": "search",
+       "grade": "C",
+       "grade_reason": "Graded C: demand."
+      }
+     ]
+    },
+    "warnings": [],
+    "errors": []
+   }
+  ],
+  "failed": null,
+  "goals": {
+   "intake": "context/intake.yaml",
+   "target_roi": 1.0,
+   "target_cost_per_kpi": null,
+   "monthly_budget": 50000.0,
+   "max_channel_growth": 2.0,
+   "min_channel_cut": 0.5,
+   "fixed_channels": [
+    "search",
+    "tv"
+   ],
+   "limits": {
+    "args": [
+     "--max-multiplier",
+     "2",
+     "--min-multiplier",
+     "0.5",
+     "--adjustable",
+     "meta",
+     "--cap-monthly",
+     "50000"
+    ],
+    "fixed": [
+     "search"
+    ],
+    "fixed_not_in_model": [
+     "tv"
+    ],
+    "all_fixed": false,
+    "monthly_budget_used": 50000.0
+   }
+  }
+ },
+ "result_hash": "580fd57001c1e3e6ee0ad6b64d7746e66826a790c791148fb11a92f1560af744"
+}

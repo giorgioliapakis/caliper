@@ -1,0 +1,31 @@
+{
+  "additionalProperties": false,
+  "description": "A non-media driver (price, promo flag, weather...) by day and geo\n(`controls_daily`). Every control needs every geo and day in the\ncomplete range.",
+  "properties": {
+    "control_name": {
+      "title": "Control Name",
+      "type": "string"
+    },
+    "date": {
+      "format": "date",
+      "title": "Date",
+      "type": "string"
+    },
+    "geo_id": {
+      "title": "Geo Id",
+      "type": "string"
+    },
+    "value": {
+      "title": "Value",
+      "type": "number"
+    }
+  },
+  "required": [
+    "date",
+    "geo_id",
+    "control_name",
+    "value"
+  ],
+  "title": "ControlDailyRow",
+  "type": "object"
+}

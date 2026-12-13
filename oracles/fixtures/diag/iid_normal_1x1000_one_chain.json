@@ -1,0 +1,175 @@
+{
+ "reference": {
+  "name": "arviz-stats",
+  "version": "1.3.3",
+  "arviz-base": "1.3.1",
+  "numpy": "2.4.6",
+  "scipy": "1.18.1",
+  "second": "posterior 1.7.0 (R 4.6.1)"
+ },
+ "inputs": {
+  "recipe": {
+   "name": "iid_normal_1x1000_one_chain",
+   "seed": 3,
+   "chains": 1,
+   "draws": 1000,
+   "params": [
+    {
+     "kind": "normal"
+    }
+   ]
+  },
+  "shape": [
+   1,
+   1000,
+   1
+  ],
+  "sha256": "3dbc2bafbdb5526cd411c22d2b9f41f3bd35d0d961c66db3be569f2a0ca6fdf4"
+ },
+ "outputs": {
+  "arviz": {
+   "rhat": [
+    NaN
+   ],
+   "rhat_bulk": [
+    NaN
+   ],
+   "rhat_tail": [
+    NaN
+   ],
+   "rhat_split": [
+    NaN
+   ],
+   "ess_bulk": [
+    917.788258483308
+   ],
+   "ess_tail": [
+    1010.7395309199047
+   ],
+   "ess_mean": [
+    921.1569097750531
+   ],
+   "ess_q05": [
+    1010.7395309199047
+   ],
+   "ess_q50": [
+    939.8708666400465
+   ],
+   "ess_q95": [
+    1071.444210050275
+   ],
+   "mcse_mean": [
+    0.03224581916721291
+   ],
+   "mcse_sd": [
+    0.021718341837711687
+   ],
+   "mcse_q05": [
+    0.06531688742064645
+   ],
+   "mcse_q50": [
+    0.04396832798690031
+   ],
+   "mcse_q95": [
+    0.047479766034637993
+   ],
+   "bfmi": [
+    1.9749584426009807
+   ],
+   "summary_mean": [
+    -0.03495990391081138
+   ],
+   "summary_sd": [
+    0.9786788911486641
+   ],
+   "summary_eti90_lb": [
+    -1.6287418130460507
+   ],
+   "summary_eti90_ub": [
+    1.536565153618114
+   ],
+   "summary_ess_bulk": [
+    917.788258483308
+   ],
+   "summary_ess_tail": [
+    803.4111309128044
+   ],
+   "summary_r_hat": [
+    NaN
+   ],
+   "summary_mcse_mean": [
+    0.03224581916721291
+   ],
+   "summary_mcse_sd": [
+    0.021718341837711687
+   ],
+   "summary_hdi90_lb": [
+    -1.554676786942216
+   ],
+   "summary_hdi90_ub": [
+    1.59477336246269
+   ]
+  },
+  "posterior": {
+   "rhat": [
+    1.0008433074320986
+   ],
+   "rhat_split": [
+    0.999051838437777
+   ],
+   "ess_bulk": [
+    917.788258483308
+   ],
+   "ess_tail": [
+    1010.7395309199048
+   ],
+   "ess_mean": [
+    921.1569097750531
+   ],
+   "ess_q05": [
+    1010.7395309199048
+   ],
+   "ess_q50": [
+    939.8708666400465
+   ],
+   "ess_q95": [
+    1071.4442100502745
+   ],
+   "mcse_mean": [
+    0.03224581916721294
+   ],
+   "mcse_sd": [
+    0.02171834183771169
+   ],
+   "mcse_q05": [
+    0.06531688742064645
+   ],
+   "mcse_q50": [
+    0.04396832798690031
+   ],
+   "mcse_q95": [
+    0.047479766034637993
+   ],
+   "mean": [
+    -0.034959903910811364
+   ],
+   "sd": [
+    0.9786788911486649
+   ],
+   "q05": [
+    -1.6287418130460507
+   ],
+   "q95": [
+    1.536565153618114
+   ]
+  },
+  "posterior_skip": {
+   "rhat": {
+    "0": "arviz-stats needs 2 chains for R-hat; posterior splits a single chain"
+   },
+   "rhat_split": {
+    "0": "arviz-stats needs 2 chains for R-hat; posterior splits a single chain"
+   }
+  }
+ }
+}

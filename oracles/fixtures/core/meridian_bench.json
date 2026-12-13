@@ -1,0 +1,188 @@
+{
+ "bench_large:cpu": {
+  "analyze_seconds": 4.9029989319997185,
+  "build_seconds": 2.9256450780000005,
+  "dataset": "bench_large",
+  "device": "cpu",
+  "dtype": "float64",
+  "ess_bulk_min": 209.0,
+  "jax_devices": [
+   "cpu:0"
+  ],
+  "jax_version": "0.11.2",
+  "jax_x64": true,
+  "meridian_spec": {},
+  "meridian_version": "2.1.0",
+  "note": "synthetic seed=203; true roi=[2.59, 0.845, 2.69, 2.501, 1.035, 2.761, 2.711, 2.37, 1.505, 0.939]",
+  "rhat_max": 1.02,
+  "sample_seconds": 4058.3089790970002,
+  "sampler": {
+   "n_adapt": 1000,
+   "n_burnin": 500,
+   "n_chains": 4,
+   "n_keep": 1000,
+   "seed": 1
+  },
+  "shape": [
+   40,
+   156,
+   10,
+   5
+  ]
+ },
+ "bench_large:t4": {
+  "analyze_seconds": 2.196553788999836,
+  "build_seconds": 5.141004195000001,
+  "dataset": "bench_large",
+  "device": "t4",
+  "dtype": "float64",
+  "ess_bulk_min": 368.0,
+  "jax_devices": [
+   "cuda:0"
+  ],
+  "jax_version": "0.11.2",
+  "jax_x64": true,
+  "meridian_spec": {},
+  "meridian_version": "2.1.0",
+  "note": "synthetic seed=203; true roi=[2.59, 0.845, 2.69, 2.501, 1.035, 2.761, 2.711, 2.37, 1.505, 0.939]",
+  "rhat_max": 1.02,
+  "sample_seconds": 1624.846790471,
+  "sampler": {
+   "n_adapt": 1000,
+   "n_burnin": 500,
+   "n_chains": 4,
+   "n_keep": 1000,
+   "seed": 1
+  },
+  "shape": [
+   40,
+   156,
+   10,
+   5
+  ]
+ },
+ "bench_small:cpu": {
+  "analyze_seconds": 0.5514708439999936,
+  "build_seconds": 2.944707977,
+  "dataset": "bench_small",
+  "device": "cpu",
+  "dtype": "float64",
+  "ess_bulk_min": 48.0,
+  "jax_devices": [
+   "cpu:0"
+  ],
+  "jax_version": "0.11.2",
+  "jax_x64": true,
+  "meridian_spec": {},
+  "meridian_version": "2.1.0",
+  "note": "synthetic seed=201; true roi=[1.637, 2.897, 2.316]",
+  "rhat_max": 1.06,
+  "sample_seconds": 212.13530926200002,
+  "sampler": {
+   "n_adapt": 1000,
+   "n_burnin": 500,
+   "n_chains": 4,
+   "n_keep": 1000,
+   "seed": 1
+  },
+  "shape": [
+   5,
+   104,
+   3,
+   1
+  ]
+ },
+ "bench_small:t4": {
+  "analyze_seconds": 0.781086087999995,
+  "build_seconds": 5.636870822999999,
+  "dataset": "bench_small",
+  "device": "t4",
+  "dtype": "float64",
+  "ess_bulk_min": 63.0,
+  "jax_devices": [
+   "cuda:0"
+  ],
+  "jax_version": "0.11.2",
+  "jax_x64": true,
+  "meridian_spec": {},
+  "meridian_version": "2.1.0",
+  "note": "synthetic seed=201; true roi=[1.637, 2.897, 2.316]",
+  "rhat_max": 1.04,
+  "sample_seconds": 312.612168658,
+  "sampler": {
+   "n_adapt": 1000,
+   "n_burnin": 500,
+   "n_chains": 4,
+   "n_keep": 1000,
+   "seed": 1
+  },
+  "shape": [
+   5,
+   104,
+   3,
+   1
+  ]
+ },
+ "bench_typical:cpu": {
+  "analyze_seconds": 0.8201217659999998,
+  "build_seconds": 2.2647008789999994,
+  "dataset": "bench_typical",
+  "device": "cpu",
+  "dtype": "float64",
+  "ess_bulk_min": 349.0,
+  "jax_devices": [
+   "cpu:0"
+  ],
+  "jax_version": "0.11.2",
+  "jax_x64": true,
+  "meridian_spec": {},
+  "meridian_version": "2.1.0",
+  "note": "synthetic seed=202; true roi=[1.316, 1.27, 2.83, 1.721, 0.895, 1.08, 1.649, 1.259]",
+  "rhat_max": 1.01,
+  "sample_seconds": 461.383140497,
+  "sampler": {
+   "n_adapt": 1000,
+   "n_burnin": 500,
+   "n_chains": 4,
+   "n_keep": 1000,
+   "seed": 1
+  },
+  "shape": [
+   10,
+   104,
+   8,
+   3
+  ]
+ },
+ "bench_typical:t4": {
+  "analyze_seconds": 1.0037627590000398,
+  "build_seconds": 5.5624545539999986,
+  "dataset": "bench_typical",
+  "device": "t4",
+  "dtype": "float64",
+  "ess_bulk_min": 391.0,
+  "jax_devices": [
+   "cuda:0"
+  ],
+  "jax_version": "0.11.2",
+  "jax_x64": true,
+  "meridian_spec": {},
+  "meridian_version": "2.1.0",
+  "note": "synthetic seed=202; true roi=[1.316, 1.27, 2.83, 1.721, 0.895, 1.08, 1.649, 1.259]",
+  "rhat_max": 1.01,
+  "sample_seconds": 391.74957355099997,
+  "sampler": {
+   "n_adapt": 1000,
+   "n_burnin": 500,
+   "n_chains": 4,
+   "n_keep": 1000,
+   "seed": 1
+  },
+  "shape": [
+   10,
+   104,
+   8,
+   3
+  ]
+ }
+}

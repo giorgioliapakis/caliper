@@ -1,0 +1,217 @@
+{
+ "reference": {
+  "name": "meridian-geox",
+  "version": "1.0.1",
+  "jax": "0.11.2",
+  "x64": true
+ },
+ "inputs": {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "cases": {
+   "design_single_holdback": "same data and config as design_single_holdback.json, seed varied",
+   "design_single_random": "same data and config as design_single_random.json, seed varied",
+   "design_multi_go_dark_heavy_up": "same data and config as design_multi_go_dark_heavy_up.json, seed varied"
+  }
+ },
+ "outputs": {
+  "design_single_holdback": [
+   {
+    "treated_geos_cell_1": 34.425,
+    "treated_share_cell_1": 0.2972006751150274,
+    "r2_q90": 0.6531990673452919,
+    "r2_q99": 0.8250454117176997,
+    "best_max_mde": 0.015007051028553643
+   },
+   {
+    "treated_geos_cell_1": 34.151,
+    "treated_share_cell_1": 0.2971255286418559,
+    "r2_q90": 0.6495294464884305,
+    "r2_q99": 0.822547117321229,
+    "best_max_mde": 0.014688889272417188
+   },
+   {
+    "treated_geos_cell_1": 34.925,
+    "treated_share_cell_1": 0.2969810933234285,
+    "r2_q90": 0.6308341860691618,
+    "r2_q99": 0.8136474755238805,
+    "best_max_mde": 0.017757117822491203
+   },
+   {
+    "treated_geos_cell_1": 34.61,
+    "treated_share_cell_1": 0.2969398872449018,
+    "r2_q90": 0.6459103005238871,
+    "r2_q99": 0.8236263648817378,
+    "best_max_mde": 0.014503530520437038
+   },
+   {
+    "treated_geos_cell_1": 34.882,
+    "treated_share_cell_1": 0.2977095479687625,
+    "r2_q90": 0.6614693543853533,
+    "r2_q99": 0.8385731990566515,
+    "best_max_mde": 0.018730319810819532
+   },
+   {
+    "treated_geos_cell_1": 34.762,
+    "treated_share_cell_1": 0.2975172825072905,
+    "r2_q90": 0.6431871696091072,
+    "r2_q99": 0.8199583821455958,
+    "best_max_mde": 0.014574682895965268
+   },
+   {
+    "treated_geos_cell_1": 35.338,
+    "treated_share_cell_1": 0.2977016325077847,
+    "r2_q90": 0.6775321267445739,
+    "r2_q99": 0.8307745196658138,
+    "best_max_mde": 0.017867909988087856
+   },
+   {
+    "treated_geos_cell_1": 35.021,
+    "treated_share_cell_1": 0.2976422276844555,
+    "r2_q90": 0.6445315027233722,
+    "r2_q99": 0.8467418313588734,
+    "best_max_mde": 0.014558576044553061
+   }
+  ],
+  "design_single_random": [
+   {
+    "treated_geos_cell_1": 33.0,
+    "treated_share_cell_1": 0.27408181295224243,
+    "r2_q90": 0.6084426867702749,
+    "r2_q99": 0.8159067443176096,
+    "best_max_mde": 0.018335674096445747
+   },
+   {
+    "treated_geos_cell_1": 33.0,
+    "treated_share_cell_1": 0.2746901635909731,
+    "r2_q90": 0.6499874448120809,
+    "r2_q99": 0.8499162931088626,
+    "best_max_mde": 0.01705626376958507
+   },
+   {
+    "treated_geos_cell_1": 33.0,
+    "treated_share_cell_1": 0.2734386620128028,
+    "r2_q90": 0.6690093534142252,
+    "r2_q99": 0.8410239680720891,
+    "best_max_mde": 0.018734232097075195
+   },
+   {
+    "treated_geos_cell_1": 33.0,
+    "treated_share_cell_1": 0.2743582802544498,
+    "r2_q90": 0.6372605103215955,
+    "r2_q99": 0.8313828336618231,
+    "best_max_mde": 0.017150452677856188
+   },
+   {
+    "treated_geos_cell_1": 33.0,
+    "treated_share_cell_1": 0.2744670540328293,
+    "r2_q90": 0.6419241823896525,
+    "r2_q99": 0.8048146104190823,
+    "best_max_mde": 0.0172902344288174
+   },
+   {
+    "treated_geos_cell_1": 33.0,
+    "treated_share_cell_1": 0.27412315076255706,
+    "r2_q90": 0.6236289494723308,
+    "r2_q99": 0.8103037107663429,
+    "best_max_mde": 0.01671172040790819
+   },
+   {
+    "treated_geos_cell_1": 33.0,
+    "treated_share_cell_1": 0.27441900184552953,
+    "r2_q90": 0.6399837464962366,
+    "r2_q99": 0.820913917444172,
+    "best_max_mde": 0.017216944172671684
+   },
+   {
+    "treated_geos_cell_1": 33.0,
+    "treated_share_cell_1": 0.27385704216541384,
+    "r2_q90": 0.6334923192612496,
+    "r2_q99": 0.8391880432852921,
+    "best_max_mde": 0.015671064721767235
+   }
+  ],
+  "design_multi_go_dark_heavy_up": [
+   {
+    "treated_geos_cell_1": 17.036,
+    "treated_share_cell_1": 0.14731989105533064,
+    "treated_geos_cell_2": 16.778,
+    "treated_share_cell_2": 0.1470379156833372,
+    "r2_q90": 0.9527134604675622,
+    "r2_q99": 0.9634537701455365,
+    "best_max_mde": 0.040965149116646365
+   },
+   {
+    "treated_geos_cell_1": 16.314,
+    "treated_share_cell_1": 0.14716546680933393,
+    "treated_geos_cell_2": 16.871,
+    "treated_share_cell_2": 0.14712114972263596,
+    "r2_q90": 0.9507965726009714,
+    "r2_q99": 0.9616463856623169,
+    "best_max_mde": 0.045567431897231656
+   },
+   {
+    "treated_geos_cell_1": 17.317,
+    "treated_share_cell_1": 0.1471973274086863,
+    "treated_geos_cell_2": 16.788,
+    "treated_share_cell_2": 0.1470051257774981,
+    "r2_q90": 0.9536750547016504,
+    "r2_q99": 0.9634218096067064,
+    "best_max_mde": 0.037235205821716966
+   },
+   {
+    "treated_geos_cell_1": 16.321,
+    "treated_share_cell_1": 0.14769689352982726,
+    "treated_geos_cell_2": 17.1,
+    "treated_share_cell_2": 0.1477607653633992,
+    "r2_q90": 0.9518198906822241,
+    "r2_q99": 0.959899127514533,
+    "best_max_mde": 0.04053883097230344
+   },
+   {
+    "treated_geos_cell_1": 16.894,
+    "treated_share_cell_1": 0.1470350157462465,
+    "treated_geos_cell_2": 16.766,
+    "treated_share_cell_2": 0.14710738417245198,
+    "r2_q90": 0.9527432067716228,
+    "r2_q99": 0.9624865374440077,
+    "best_max_mde": 0.04223247564737274
+   },
+   {
+    "treated_geos_cell_1": 16.839,
+    "treated_share_cell_1": 0.14701194382135782,
+    "treated_geos_cell_2": 16.77,
+    "treated_share_cell_2": 0.14701749819950477,
+    "r2_q90": 0.9524012046946007,
+    "r2_q99": 0.9637001514386391,
+    "best_max_mde": 0.040243754062522404
+   },
+   {
+    "treated_geos_cell_1": 17.273,
+    "treated_share_cell_1": 0.14737341954827637,
+    "treated_geos_cell_2": 16.845,
+    "treated_share_cell_2": 0.1471947394509591,
+    "r2_q90": 0.9528860500388939,
+    "r2_q99": 0.9635273811758164,
+    "best_max_mde": 0.041292511866607304
+   },
+   {
+    "treated_geos_cell_1": 16.755,
+    "treated_share_cell_1": 0.14735892957477809,
+    "treated_geos_cell_2": 16.949,
+    "treated_share_cell_2": 0.14737614447642763,
+    "r2_q90": 0.9529287748563434,
+    "r2_q99": 0.9621911716419442,
+    "best_max_mde": 0.03607823291262456
+   }
+  ]
+ }
+}

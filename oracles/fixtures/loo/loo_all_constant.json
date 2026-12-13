@@ -1,0 +1,107 @@
+{
+ "reference": {
+  "name": "arviz-stats",
+  "version": "1.3.3",
+  "arviz-base": "1.3.1",
+  "numpy": "2.4.6",
+  "scipy": "1.18.1",
+  "second": "loo 2.10.1 (R 4.6.1)"
+ },
+ "inputs": {
+  "recipe": {
+   "name": "all_constant",
+   "seed": 13,
+   "chains": 2,
+   "draws": 200,
+   "n_obs": 3,
+   "constant": [
+    [
+     0,
+     -2.0
+    ],
+    [
+     1,
+     -2.0
+    ],
+    [
+     2,
+     0.5
+    ]
+   ],
+   "r_eff": 1.0
+  },
+  "shape": [
+   2,
+   200,
+   3
+  ],
+  "sha256": "1a766e96ec5bb2321497ad92f9ebcc565040c86b4be2efaa6b345721bb55cfc1",
+  "r_eff": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "outputs": {
+  "arviz": {
+   "elpd_loo_i": [
+    NaN,
+    NaN,
+    NaN
+   ],
+   "k_hat": [
+    NaN,
+    NaN,
+    NaN
+   ],
+   "p_loo_i": [
+    NaN,
+    NaN,
+    NaN
+   ],
+   "errors": {
+    "0": "All tail values are the same",
+    "1": "All tail values are the same",
+    "2": "All tail values are the same"
+   }
+  },
+  "loo": {
+   "elpd_loo": -3.5,
+   "se_elpd_loo": 2.5,
+   "p_loo": 0.0,
+   "se_p_loo": 0.0,
+   "looic": 7.0,
+   "se_looic": 5.0,
+   "elpd_loo_i": [
+    -2.0,
+    -2.0,
+    0.5
+   ],
+   "p_loo_i": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "k_hat": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "n_eff": [
+    399.99999999999875,
+    399.99999999999875,
+    399.99999999999875
+   ],
+   "tail_len": [
+    60.0,
+    60.0,
+    60.0
+   ],
+   "relative_eff": [
+    NaN,
+    NaN,
+    NaN
+   ]
+  }
+ }
+}

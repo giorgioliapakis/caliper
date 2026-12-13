@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "version": "exp-1",
+ "decision": "D636 (learned), D639 (product rule, confirmatory holdout)",
+ "metric": "roi",
+ "base_table": "cover-5",
+ "prior_rule": "product",
+ "base_prior": {"family": "lognormal", "mu": 0.2, "sigma": 0.9},
+ "level": 0.9,
+ "scheme": "global",
+ "asymmetric": true,
+ "equal_tailed": true,
+ "tau_low": 0.18671781566894982,
+ "tau_high": 0.494649371858489,
+ "worlds": 128,
+ "channels": 457,
+ "raw_coverage": 0.7141927083333333,
+ "calibration_set": "bench/exploop run `tune` (salt caliper-exploop-tune/v1): 128 dev worlds (8 business models x 12 core, pmx and sgw x 16), the tested channels of arms B, C and D (one or two clean 56-day go-dark geo tests, about 30% of KPI volume, read out by the ratio readout), each test's ROI put into the default ROI prior by the product rule over the fitted window; table `bench/exploop/table.json`",
+ "caveat": "Learned on simulated geo tests, which are cleaner than real ones (no leakage, contamination or mid-test changes), each read as the channel's ROI over the whole fitted history."
+}

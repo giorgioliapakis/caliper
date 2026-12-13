@@ -1,0 +1,104 @@
+{
+ "reference": {
+  "name": "google-meridian",
+  "version": "2.1.0"
+ },
+ "inputs": {
+  "dataset": "syn_wide",
+  "shape": [
+   8,
+   78,
+   4,
+   2
+  ],
+  "sampler": {
+   "n_chains": 4,
+   "n_adapt": 1000,
+   "n_burnin": 500,
+   "n_keep": 1000,
+   "seed": 1
+  }
+ },
+ "outputs": {
+  "dataset": "syn_wide",
+  "shape": [
+   8,
+   78,
+   4,
+   2
+  ],
+  "note": "synthetic seed=102; true roi=[1.956, 1.114, 2.48, 2.755]",
+  "meridian_spec": {},
+  "meridian_version": "2.1.0",
+  "jax_version": "0.11.2",
+  "jax_x64": true,
+  "device": "cpu",
+  "jax_devices": [
+   "cpu:0"
+  ],
+  "sampler": {
+   "n_chains": 4,
+   "n_adapt": 1000,
+   "n_burnin": 500,
+   "n_keep": 1000,
+   "seed": 1
+  },
+  "build_seconds": 1.9300908079999992,
+  "dtype": "float64",
+  "sample_seconds": 451.388553537,
+  "analyze_seconds": 0.49543431200004306,
+  "baseline_geo_idx": 6,
+  "kpi_population_scaled_mean": 13.906688223914626,
+  "kpi_population_scaled_stdev": 3.506137725289891,
+  "posterior_vars": [
+   "alpha_m",
+   "beta_gm",
+   "beta_m",
+   "ec_m",
+   "eta_m",
+   "gamma_c",
+   "gamma_gc",
+   "knot_values",
+   "mu_t",
+   "roi_m",
+   "sigma",
+   "slope_m",
+   "tau_g",
+   "xi_c"
+  ],
+  "reconstructed": [
+   "tau_g_excl_baseline",
+   "beta_gm_dev",
+   "gamma_gc_dev"
+  ],
+  "log_prob_params": [
+   "knot_values",
+   "sigma",
+   "tau_g_excl_baseline",
+   "alpha_m",
+   "ec_m",
+   "eta_m",
+   "slope_m",
+   "beta_gm_dev",
+   "roi_m",
+   "gamma_c",
+   "xi_c",
+   "gamma_gc_dev"
+  ],
+  "joint_dist_names": [
+   "knot_values",
+   "sigma",
+   "tau_g_excl_baseline",
+   "alpha_m",
+   "ec_m",
+   "eta_m",
+   "slope_m",
+   "beta_gm_dev",
+   "roi_m",
+   "gamma_c",
+   "xi_c",
+   "gamma_gc_dev",
+   "y"
+  ]
+ }
+}

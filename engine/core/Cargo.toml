@@ -1,0 +1,25 @@
+[package]
+name = "caliper-core"
+description = "Caliper engine core: a Meridian-equivalent Bayesian MMM (log density, hand-written gradients, NUTS)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+# NUTS with diagonal or low-rank mass-matrix adaptation (MIT). Its `rand` re-export is used
+# for seeding.
+nuts-rs = "0.19.1"
+# Not used directly: nuts-rs builds faer (its low-rank mass matrix) without `std`. Enabling
+# it here took one low-rank demo fit from 64 s to 57 s (about 10%).
+faer = { version = "0.24", default-features = false, features = ["std", "linalg"] }
+libm = "0.2"
+
+[dev-dependencies]
+approx.workspace = true
+# Forward-mode dual numbers: an independent check of the hand-written gradients (tests only).
+num-dual = "0.15"

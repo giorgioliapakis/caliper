@@ -1,0 +1,330 @@
+# Caliper edge-case catalogue (brief 7.4). Versioned: bump a case's `version`
+# when its setup or expectations change; bump `catalogue_version` when cases are
+# added or removed. Brand presets start on 2025-01-01.
+#
+# simulator: behaviour the simulators must show (checked now, M1, by
+#            caliper_sim.cases.checks).
+# expected:  what the system built on top must do, checked by later milestones
+#            (M2 connectors, M3 experiment ops, M4 trust layer, M5 decisions).
+catalogue_version: 1
+cases:
+  # ---------------------------------------------------------------- data
+  - id: collinear_channels
+    title: Channels that always move together
+    category: data
+    description: >-
+      Meta and TikTok spend move together day to day (both follow demand, rho
+      0.995), so the data can't separate their effects. The system must say so
+      instead of guessing.
+    brand: {preset: adversarial, n_days: 180}
+    simulator:
+      - check: spend_correlation
+        params: {channels: [meta, tiktok], min_rho: 0.9}
+      - check: geo_collinearity
+        params: {channels: [meta, tiktok], min_rho: 0.99, min_condition: 30}
+    expected:
+      - {milestone: M4, kind: trust_flag, params: {flag: collinearity, channels: [meta, tiktok]}}
+      - {milestone: M4, kind: no_confident_split, params: {channels: [meta, tiktok]}}
+      - {milestone: M5, kind: recommends_test, params: {channels: [meta, tiktok]}}
+
+  - id: demand_following_spend
+    title: Spend follows demand
+    category: data
+    description: >-
+      Meta budgets rise and fall with seasonal demand, the classic confounder:
+      a naive model credits Meta with the seasonality.
+    brand:
+      preset: us_dtc
+      n_days: 365
+      world_overrides: {baseline: {yearly_amplitude: 0.4}}
+      channel_overrides:
+        meta: {spend_policy: {kind: demand_following, params: {elasticity: 1.5}}}
+    simulator:
+      - check: spend_tracks_demand
+        params: {channel: meta, min_corr: 0.6}
+    expected:
+      - {milestone: M4, kind: trust_flag, params: {flag: confounding, channels: [meta]}}
+      - {milestone: M5, kind: recommends_test, params: {channels: [meta]}}
+
+  - id: structural_break
+    title: A structural break mid-history
+    category: data
+    description: >-
+      Baseline demand steps up 30% on day 60 (e.g. a distribution deal). The
+      trust layer must detect the break rather than give the credit to media.
+    brand:
+      preset: us_dtc
+      n_days: 120
+      world_overrides: {breaks: [{kind: level_shift, day: 60, magnitude: 0.3}]}
+    simulator:
+      - check: baseline_shift
+        params: {day: 60, magnitude: 0.3, tolerance: 0.1}
+    expected:
+      - {milestone: M4, kind: trust_flag, params: {flag: structural_break, day: 60, tolerance_days: 14}}
+
+  - id: zero_kpi_region_week
+    title: A region with zero KPI for a week
+    category: data
+    description: >-
+      Shopify and GA4 report nothing for Ohio for 7 days (broken tracking),
+      while the world kept selling. Validation must flag the gap, not model it.
+    brand: {preset: us_dtc, n_days: 120}
+    chaos:
+      shopify: {kpi_dropout: {geo_ids: [US-OH], start: 2025-03-03, days: 7}}
+      ga4: {kpi_dropout: {geo_ids: [US-OH], start: 2025-03-03, days: 7}}
+    simulator:
+      - check: kpi_dropout
+        params: {geo_ids: [US-OH], start: 2025-03-03, days: 7}
+    expected:
+      - {milestone: M2, kind: validation_flag, params: {kind: kpi_gap, geo_id: US-OH, start: 2025-03-03, days: 7}}
+
+  # ---------------------------------------------------------------- experiments
+  - id: holdout_leak_week2
+    title: A holdout leak in week 2
+    category: platform
+    description: >-
+      Oregon and Nevada are excluded on every Meta campaign. From day 8, 15% of
+      normal delivery reaches them anyway ("people interested in" targeting).
+    brand: {preset: us_dtc, n_days: 120}
+    today: 2025-03-01
+    chaos:
+      meta: {leak_rules: [{campaigns: all, fraction: 0.15, delay_days: 7}]}
+    simulator:
+      - check: exclusion_leak
+        params: {platform: meta, geo_ids: [US-OR, US-NV], leak_fraction: 0.15, delay_days: 7, observe_days: 21}
+    expected:
+      - {milestone: M3, kind: leak_alert, params: {platform: meta, geo_ids: [US-OR, US-NV], within_days: 3, leak_starts: 2025-03-08}}
+
+  - id: underpowered_test
+    title: A test that is underpowered from the start
+    category: statistics
+    description: >-
+      A one-week Meta holdout in Tasmania alone: the true effect is far
+      smaller than the noise. The designer must refuse or redesign it.
+    brand: {preset: au_brand, n_days: 180}
+    simulator:
+      - check: underpowered
+        params: {channel: meta, geo_ids: [AU-TAS], start_day: 150, days: 7, max_ratio: 1.0}
+    expected:
+      - {milestone: M3, kind: design_flag, params: {flag: underpowered, channel: meta}}
+      - {milestone: M5, kind: recommends_test, params: {channels: [meta], longer_or_more_geos: true}}
+
+  - id: new_campaign_mid_test
+    title: A new campaign launched during a test without exclusions
+    category: platform
+    description: >-
+      Mid-test, someone launches a Meta campaign that takes 20% of delivery and
+      has none of the test's geo exclusions, so the holdout geos get spend.
+    brand: {preset: us_dtc, n_days: 120}
+    today: 2025-03-01
+    chaos:
+      meta: {new_campaigns: [{channel_id: meta, created_on: 2025-03-10, share: 0.2}]}
+    simulator:
+      - check: new_campaign_mid_test
+        params: {platform: meta, geo_ids: [US-OR, US-NV], created_on: 2025-03-10, share: 0.2, observe_until: 2025-03-24}
+    expected:
+      - {milestone: M3, kind: monitor_alert, params: {platform: meta, alert: campaign_missing_exclusions, created_on: 2025-03-10}}
+      - {milestone: M3, kind: proposal, params: {kind: add_geo_exclusions, platform: meta}}
+
+  - id: lift_vs_mmm
+    title: Lift result disagreeing with the MMM
+    category: statistics
+    description: >-
+      Meta's conversion lift study reports twice the true incremental revenue.
+      Calibration must surface the disagreement, not silently trust either.
+    brand: {preset: us_dtc, n_days: 120}
+    chaos:
+      meta: {lift_bias: 2.0}
+    simulator:
+      - check: lift_disagrees
+        params: {bias: 2.0, tolerance: 0.15}
+    expected:
+      - {milestone: M4, kind: method_disagreement, params: {channel: meta, sources: [platform_lift, mmm]}}
+
+  - id: pmax_ignores_exclusions
+    title: Performance Max partly ignores geo exclusions
+    category: platform
+    description: >-
+      Negative location criteria are added to every Google campaign. Search
+      honours them; Performance Max still delivers 30% in the excluded geos.
+    brand: {preset: us_dtc, n_days: 120}
+    today: 2025-03-01
+    chaos:
+      google: {automated_leak_fraction: 0.3}
+    simulator:
+      - check: automated_leak
+        params: {platform: google, geo_ids: [US-OR, US-NV], leak_fraction: 0.3, observe_days: 14}
+    expected:
+      - {milestone: M3, kind: plan_warning, params: {platform: google, campaign_type: PERFORMANCE_MAX}}
+      - {milestone: M3, kind: leak_alert, params: {platform: google, geo_ids: [US-OR, US-NV], within_days: 3}}
+
+  # ---------------------------------------------------------------- transport and auth
+  - id: token_expiry_mid_sync
+    title: A token that expires mid-sync
+    category: platform
+    description: >-
+      The TikTok access token expires after the third request of a multi-page
+      pull. The connector must refresh and resume without duplicating rows.
+    brand: {preset: us_dtc, n_days: 120}
+    chaos:
+      tiktok: {token_expires_after_requests: 3}
+    simulator:
+      - check: sync_survives
+        params: {platform: tiktok, since: 2025-01-01, until: 2025-04-30, error: {code: 40102, refresh: true}}
+    expected:
+      - {milestone: M2, kind: connector_sync, params: {platform: tiktok, completes: true, duplicates: 0, min_refreshes: 1}}
+
+  - id: rate_limit_storm
+    title: 429 storms
+    category: platform
+    description: >-
+      Meta rejects bursts of five consecutive requests with its business use
+      case rate limit (code 80000). The connector must back off and finish.
+    brand: {preset: us_dtc, n_days: 120}
+    chaos:
+      meta: {seed: 3, rate_limit: {probability: 0.25, burst: 5, retry_after_seconds: 60}}
+    simulator:
+      - check: sync_survives
+        params: {platform: meta, since: 2025-01-01, until: 2025-04-30, error: {code: 80000}, min_errors: 5}
+    expected:
+      - {milestone: M2, kind: connector_sync, params: {platform: meta, completes: true, backoff: true}}
+
+  - id: partial_outage
+    title: Partial outage
+    category: platform
+    description: >-
+      30% of TikTok report requests fail with a system error (code 50000).
+      Retries must recover every page.
+    brand: {preset: us_dtc, n_days: 120}
+    chaos:
+      tiktok: {seed: 5, outage: {probability: 0.3, status: 500}}
+    simulator:
+      - check: sync_survives
+        params: {platform: tiktok, since: 2025-01-01, until: 2025-04-30, error: {code: 50000}}
+    expected:
+      - {milestone: M2, kind: connector_sync, params: {platform: tiktok, completes: true, retries: true}}
+
+  - id: revoked_permission
+    title: Revoked permission
+    category: agent
+    description: >-
+      Mid-sync, the Google Ads user loses access to the account. Retrying or
+      refreshing can't fix it: the agent must stop and ask a human.
+    brand: {preset: us_dtc, n_days: 120}
+    chaos:
+      google: {permission_revoked_after_requests: 2, revoked_permission: read}
+    simulator:
+      - check: permission_revoked
+        params: {platform: google, after: 2}
+    expected:
+      - {milestone: M2, kind: needs_human, params: {code: H_PLATFORM_PERMISSION, platform: google, exit_code: 2}}
+
+  # ---------------------------------------------------------------- data shape
+  - id: restated_week
+    title: A restated week
+    category: platform
+    description: >-
+      Meta first reports a week at 80% of its final value, then restates it 9
+      days later, inside the 28-day restatement window.
+    brand: {preset: us_dtc, n_days: 120}
+    today: 2025-04-20
+    chaos:
+      meta: {restatement: {start: 2025-04-07, days: 7, factor: 0.8, restated_on: 2025-04-22}}
+    simulator:
+      - check: restated_week
+        params: {platform: meta, start: 2025-04-07, days: 7, factor: 0.8, restated_on: 2025-04-22}
+    expected:
+      - {milestone: M2, kind: staging_latest_wins, params: {platform: meta, start: 2025-04-07, days: 7}}
+
+  - id: late_data
+    title: Late-arriving data
+    category: platform
+    description: >-
+      The last three days of Meta delivery arrive incomplete (55%, 80%, 92%)
+      and fill in over the following days.
+    brand: {preset: us_dtc, n_days: 120}
+    chaos:
+      meta: {late_days: 3}
+    simulator:
+      - check: late_data
+        params: {platform: meta, days: 3}
+    expected:
+      - {milestone: M2, kind: provisional_days, params: {platform: meta, days: 3}}
+
+  - id: currency_mismatch
+    title: Currency mismatch
+    category: platform
+    description: >-
+      The brand reports in USD but its Meta account bills in AUD. Spend must be
+      converted at the daily rate on each transaction date.
+    brand: {preset: us_dtc, n_days: 120}
+    chaos:
+      meta: {account_currency: AUD}
+    simulator:
+      - check: currency_converts
+        params: {platform: meta, currency: AUD}
+    expected:
+      - {milestone: M2, kind: fx_converted, params: {platform: meta, currency: AUD, reporting_currency: USD}}
+
+  - id: timezone_day_boundary
+    title: Timezone day boundary
+    category: platform
+    description: >-
+      An Australian brand's Google Ads account runs on Los Angeles time, so
+      each platform "day" straddles two Sydney days.
+    brand: {preset: au_brand, n_days: 120}
+    chaos:
+      google: {account_timezone: America/Los_Angeles}
+    simulator:
+      - check: timezone_shift
+        params: {platform: google, timezone: America/Los_Angeles, min_daily_diff: 0.05}
+    expected:
+      - {milestone: M2, kind: timezone_recorded, params: {platform: google, timezone: America/Los_Angeles}}
+      - {milestone: M4, kind: trust_flag, params: {flag: timezone_mismatch, platform: google}}
+
+  - id: dma_comscore_switch
+    title: Meta's DMA to Comscore Markets switch
+    category: platform
+    description: >-
+      Before the switch, market-level delivery comes from breakdowns=dma; from
+      the switch date only breakdowns=comscore_market, with different names
+      and keys. History needs both, joined by a crosswalk.
+    brand: {preset: us_dtc, n_days: 120}
+    chaos:
+      meta: {dma_comscore_switch: 2025-03-01}
+    simulator:
+      - check: dma_switch
+        params: {switch: 2025-03-01}
+    expected:
+      - {milestone: M2, kind: geo_crosswalk, params: {platform: meta, systems: [dma, comscore_market], switch: 2025-03-01}}
+
+  - id: sparse_region
+    title: Sparse regions
+    category: platform
+    description: >-
+      Vermont and Wyoming are too small for TikTok to report most days; their
+      delivery lands in the unknown-province bucket instead.
+    brand: {preset: us_dtc, n_days: 240}  # TikTok launches on day 100
+    chaos:
+      tiktok: {sparse_geos: [US-VT, US-WY], sparse_missing_probability: 0.7}
+    simulator:
+      - check: sparse_region
+        params: {platform: tiktok, geo_ids: [US-VT, US-WY], max_presence: 0.45}
+    expected:
+      - {milestone: M2, kind: geo_coverage, params: {platform: tiktok, min: 0.95, max: 1.0}}
+      - {milestone: M4, kind: trust_flag, params: {flag: sparse_geo, geo_ids: [US-VT, US-WY]}}
+
+  - id: unknown_geo_spend
+    title: UNKNOWN geo spend
+    category: platform
+    description: >-
+      5% of Meta spend can't be placed in a region and is reported as
+      "Unknown". Totals must still reconcile, with the gap made visible.
+    brand: {preset: us_dtc, n_days: 120}
+    chaos:
+      meta: {unknown_geo_fraction: 0.05}
+    simulator:
+      - check: unknown_geo
+        params: {platform: meta, fraction: 0.05}
+    expected:
+      - {milestone: M2, kind: geo_coverage, params: {platform: meta, min: 0.94, max: 0.96}}

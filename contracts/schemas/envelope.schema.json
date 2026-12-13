@@ -1,0 +1,79 @@
+{
+  "$defs": {
+    "Problem": {
+      "description": "An error or warning. `code` is stable; `message` and `hint` are for people and agents.",
+      "properties": {
+        "code": {
+          "description": "Stable machine-readable code, e.g. E_DB_UNREACHABLE",
+          "title": "Code",
+          "type": "string"
+        },
+        "hint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What to do about it",
+          "title": "Hint"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "Problem",
+      "type": "object"
+    }
+  },
+  "description": "Standard response: `ok`, a payload, problems, and suggested next steps.",
+  "properties": {
+    "data": {
+      "default": null,
+      "title": "Data"
+    },
+    "envelope_version": {
+      "default": "1",
+      "title": "Envelope Version",
+      "type": "string"
+    },
+    "errors": {
+      "items": {
+        "$ref": "#/$defs/Problem"
+      },
+      "title": "Errors",
+      "type": "array"
+    },
+    "next_steps": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Next Steps",
+      "type": "array"
+    },
+    "ok": {
+      "title": "Ok",
+      "type": "boolean"
+    },
+    "warnings": {
+      "items": {
+        "$ref": "#/$defs/Problem"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "ok"
+  ],
+  "title": "Envelope",
+  "type": "object"
+}

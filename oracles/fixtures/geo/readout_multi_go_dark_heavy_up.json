@@ -1,0 +1,45 @@
+{
+ "reference": {
+  "name": "meridian-geox",
+  "version": "1.0.1",
+  "jax": "0.11.2",
+  "x64": true
+ },
+ "inputs": {
+  "note": "meridian-geox e2e_test.test_multicell_stratified_sampling_analysis_go_dark_heavy_up",
+  "n_val": 30,
+  "cells": [
+   {
+    "cell": "cell_1",
+    "cell_id": 1,
+    "experiment_type": "go_dark",
+    "alpha": 0.1,
+    "test_type": "two_sided",
+    "has_spend": true
+   },
+   {
+    "cell": "cell_2",
+    "cell_id": 2,
+    "experiment_type": "heavy_up",
+    "alpha": 0.1,
+    "test_type": "two_sided",
+    "has_spend": true
+   }
+  ],
+  "analysis_start_date": "2020-04-01",
+  "analysis_end_date": "2020-04-30",
+  "n_top_placebos": 500,
+  "min_placebo_r2": 0.6,
+  "n_placebo_candidates": 100000,
+  "n_placebo_valid": 100000,
+  "outlier_dates": [],
+  "arrays": "readout_multi_go_dark_heavy_up.npz",
+  "arrays_sha256": "c03adc80791e2a808069837b9ec18c6a910d95f0da994005aabb9a8e7be7a0e2"
+ },
+ "outputs": {
+  "cells": [
+   "cell_1",
+   "cell_2"
+  ]
+ }
+}

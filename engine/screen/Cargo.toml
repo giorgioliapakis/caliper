@@ -1,0 +1,20 @@
+[package]
+name = "caliper-screen"
+description = "Robyn-style screening of model specifications: adstock and Hill transforms, ridge (glmnet semantics), NRMSE / DECOMP.RSSD / lift MAPE, TwoPointsDE and CMA-ES search, Pareto fronts (port of Robyn 3.12.1 and nevergrad 1.0.12)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+rand_distr.workspace = true
+rayon = "1.11"
+
+[dev-dependencies]
+approx.workspace = true

@@ -1,0 +1,348 @@
+{
+  "$defs": {
+    "BudgetChange": {
+      "properties": {
+        "changes": {
+          "items": {
+            "$ref": "#/$defs/ChannelBudget"
+          },
+          "minItems": 1,
+          "title": "Changes",
+          "type": "array"
+        },
+        "effective_from": {
+          "format": "date",
+          "title": "Effective From",
+          "type": "string"
+        },
+        "type": {
+          "const": "budget_change",
+          "default": "budget_change",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "changes",
+        "effective_from"
+      ],
+      "title": "BudgetChange",
+      "type": "object"
+    },
+    "ChannelBudget": {
+      "properties": {
+        "channel": {
+          "title": "Channel",
+          "type": "string"
+        },
+        "current_daily": {
+          "minimum": 0,
+          "title": "Current Daily",
+          "type": "number"
+        },
+        "proposed_daily": {
+          "minimum": 0,
+          "title": "Proposed Daily",
+          "type": "number"
+        }
+      },
+      "required": [
+        "channel",
+        "current_daily",
+        "proposed_daily"
+      ],
+      "title": "ChannelBudget",
+      "type": "object"
+    },
+    "ExpectedImpact": {
+      "description": "Effect on the KPI over the proposal's horizon, with uncertainty.\n\nInformational when an agent supplies it. Auto-approval ignores it and reads\nthe impact from a Caliper analysis run instead (see decisions.auto-approve).",
+      "properties": {
+        "ci_high": {
+          "title": "Ci High",
+          "type": "number"
+        },
+        "ci_level": {
+          "default": 0.9,
+          "title": "Ci Level",
+          "type": "number"
+        },
+        "ci_low": {
+          "title": "Ci Low",
+          "type": "number"
+        },
+        "downside": {
+          "description": "5th percentile of kpi_delta",
+          "title": "Downside",
+          "type": "number"
+        },
+        "horizon_days": {
+          "minimum": 1,
+          "title": "Horizon Days",
+          "type": "integer"
+        },
+        "kpi_delta": {
+          "title": "Kpi Delta",
+          "type": "number"
+        },
+        "prob_improvement": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Prob Improvement",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kpi_delta",
+        "ci_low",
+        "ci_high",
+        "prob_improvement",
+        "downside",
+        "horizon_days"
+      ],
+      "title": "ExpectedImpact",
+      "type": "object"
+    },
+    "LaunchTest": {
+      "properties": {
+        "channel": {
+          "title": "Channel",
+          "type": "string"
+        },
+        "design_run_id": {
+          "description": "The design run that computed power and revenue at risk for exactly this test (same workspace, channel, regions, dates and treatment); caps read risk from it",
+          "title": "Design Run Id",
+          "type": "string"
+        },
+        "end_date": {
+          "format": "date",
+          "title": "End Date",
+          "type": "string"
+        },
+        "experiment_id": {
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "start_date": {
+          "format": "date",
+          "title": "Start Date",
+          "type": "string"
+        },
+        "treatment_geos": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Treatment Geos",
+          "type": "array"
+        },
+        "treatment_type": {
+          "default": "geo_holdout",
+          "description": "What happens in the treatment regions: spend off, scaled down or scaled up",
+          "enum": [
+            "geo_holdout",
+            "geo_scale_down",
+            "geo_scale_up"
+          ],
+          "title": "Treatment Type",
+          "type": "string"
+        },
+        "type": {
+          "const": "launch_test",
+          "default": "launch_test",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "channel",
+        "treatment_geos",
+        "start_date",
+        "end_date",
+        "design_run_id"
+      ],
+      "title": "LaunchTest",
+      "type": "object"
+    },
+    "SpecChange": {
+      "properties": {
+        "alters_recommendations": {
+          "default": true,
+          "title": "Alters Recommendations",
+          "type": "boolean"
+        },
+        "from_spec_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "From Spec Hash"
+        },
+        "to_spec": {
+          "additionalProperties": true,
+          "description": "The new ModelSpec as JSON",
+          "title": "To Spec",
+          "type": "object"
+        },
+        "type": {
+          "const": "spec_change",
+          "default": "spec_change",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from_spec_hash",
+        "to_spec"
+      ],
+      "title": "SpecChange",
+      "type": "object"
+    },
+    "StopTest": {
+      "properties": {
+        "experiment_id": {
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "type": {
+          "const": "stop_test",
+          "default": "stop_test",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "reason"
+      ],
+      "title": "StopTest",
+      "type": "object"
+    },
+    "TestFix": {
+      "description": "Repair a test's setup before launch, or a running test, where the guard found a\nproblem (D410, D413, D414): the company's agent applies the change list; Caliper\nnever writes to an ad account.",
+      "properties": {
+        "change_list": {
+          "additionalProperties": true,
+          "description": "A ChangeList with purpose 'fix'",
+          "title": "Change List",
+          "type": "object"
+        },
+        "experiment_id": {
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "finding_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Finding Ids",
+          "type": "array"
+        },
+        "kind": {
+          "enum": [
+            "add_geo_exclusions",
+            "stop_holdout_delivery",
+            "revert_edit",
+            "check_delivery",
+            "check_treatment",
+            "setup_fix"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "platform": {
+          "title": "Platform",
+          "type": "string"
+        },
+        "type": {
+          "const": "test_fix",
+          "default": "test_fix",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "platform",
+        "kind",
+        "finding_ids",
+        "change_list"
+      ],
+      "title": "TestFix",
+      "type": "object"
+    }
+  },
+  "description": "What an agent submits.",
+  "properties": {
+    "evidence_run_ids": {
+      "description": "The runs the proposal rests on, shown to the approver. A budget change must cite a converged fit of the workspace's current model (E_EVIDENCE_NOT_CONVERGED, D190)",
+      "items": {
+        "type": "string"
+      },
+      "title": "Evidence Run Ids",
+      "type": "array"
+    },
+    "expected_impact": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ExpectedImpact"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "payload": {
+      "discriminator": {
+        "mapping": {
+          "budget_change": "#/$defs/BudgetChange",
+          "launch_test": "#/$defs/LaunchTest",
+          "spec_change": "#/$defs/SpecChange",
+          "stop_test": "#/$defs/StopTest",
+          "test_fix": "#/$defs/TestFix"
+        },
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/BudgetChange"
+        },
+        {
+          "$ref": "#/$defs/LaunchTest"
+        },
+        {
+          "$ref": "#/$defs/StopTest"
+        },
+        {
+          "$ref": "#/$defs/SpecChange"
+        },
+        {
+          "$ref": "#/$defs/TestFix"
+        }
+      ],
+      "title": "Payload"
+    },
+    "reason": {
+      "description": "Plain-English why, shown to the approver",
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+    }
+  },
+  "required": [
+    "payload",
+    "reason"
+  ],
+  "title": "ProposalIn",
+  "type": "object"
+}

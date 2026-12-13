@@ -1,0 +1,418 @@
+{
+  "$defs": {
+    "GeoAgreement": {
+      "description": "Do the methods tell the same story about a cell's lift?",
+      "properties": {
+        "agree": {
+          "description": "True when every two methods' intervals overlap and no two methods reach opposite conclusions (one sure the effect is positive, another negative)",
+          "title": "Agree",
+          "type": "boolean"
+        },
+        "close": {
+          "description": "Stricter: every method's estimate also lies inside every other method's interval",
+          "title": "Close",
+          "type": "boolean"
+        },
+        "max_relative_difference": {
+          "description": "Largest gap between two methods' lift estimates, relative to the TBR interval's half-width (for a one-sided interval, the distance from the estimate to its bound)",
+          "title": "Max Relative Difference",
+          "type": "number"
+        },
+        "methods": {
+          "items": {
+            "$ref": "#/$defs/GeoMethod"
+          },
+          "title": "Methods",
+          "type": "array"
+        },
+        "summary": {
+          "description": "Plain English",
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "methods",
+        "agree",
+        "close",
+        "max_relative_difference",
+        "summary"
+      ],
+      "title": "GeoAgreement",
+      "type": "object"
+    },
+    "GeoCellReadout": {
+      "properties": {
+        "agreement": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GeoAgreement"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "None with one method"
+        },
+        "cell": {
+          "title": "Cell",
+          "type": "string"
+        },
+        "experiment_type": {
+          "$ref": "#/$defs/GeoExperimentType"
+        },
+        "methods": {
+          "items": {
+            "$ref": "#/$defs/GeoMethodReadout"
+          },
+          "title": "Methods",
+          "type": "array"
+        },
+        "treatment_geos": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Treatment Geos",
+          "type": "array"
+        }
+      },
+      "required": [
+        "cell",
+        "experiment_type",
+        "treatment_geos",
+        "methods"
+      ],
+      "title": "GeoCellReadout",
+      "type": "object"
+    },
+    "GeoCumulativePoint": {
+      "properties": {
+        "ci_high": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ci High"
+        },
+        "ci_low": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ci Low"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "estimate": {
+          "title": "Estimate",
+          "type": "number"
+        }
+      },
+      "required": [
+        "date",
+        "estimate",
+        "ci_low",
+        "ci_high"
+      ],
+      "title": "GeoCumulativePoint",
+      "type": "object"
+    },
+    "GeoEffect": {
+      "description": "One readout quantity with its interval.",
+      "properties": {
+        "ci_high": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "None when unbounded (one-sided tests) or when the interval could not be computed",
+          "title": "Ci High"
+        },
+        "ci_level": {
+          "title": "Ci Level",
+          "type": "number"
+        },
+        "ci_low": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "None when the interval could not be computed",
+          "title": "Ci Low"
+        },
+        "estimate": {
+          "title": "Estimate",
+          "type": "number"
+        },
+        "metric": {
+          "description": "lift: KPI units over the test; percent_lift: fraction of the counterfactual (what the treated geos would have done without the test); iroas: lift per unit of spend change (meridian-geox's 'icpd')",
+          "enum": [
+            "lift",
+            "percent_lift",
+            "iroas"
+          ],
+          "title": "Metric",
+          "type": "string"
+        },
+        "p_value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "P Value"
+        },
+        "standard_deviation": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Standard Deviation"
+        }
+      },
+      "required": [
+        "metric",
+        "estimate",
+        "ci_low",
+        "ci_high",
+        "ci_level"
+      ],
+      "title": "GeoEffect",
+      "type": "object"
+    },
+    "GeoExperimentType": {
+      "enum": [
+        "holdback",
+        "go_dark",
+        "heavy_up"
+      ],
+      "title": "GeoExperimentType",
+      "type": "string"
+    },
+    "GeoMethod": {
+      "enum": [
+        "tbr",
+        "tbr_hac",
+        "classic_tbr",
+        "trimmed_match",
+        "ratio",
+        "synthetic_control",
+        "synthdid"
+      ],
+      "title": "GeoMethod",
+      "type": "string"
+    },
+    "GeoMethodReadout": {
+      "properties": {
+        "covers_all_treatment_geos": {
+          "default": true,
+          "description": "False when the method could only use some treatment geos (trimmed match with fewer control geos to pair with); it is then left out of the agreement",
+          "title": "Covers All Treatment Geos",
+          "type": "boolean"
+        },
+        "cumulative_lift": {
+          "items": {
+            "$ref": "#/$defs/GeoCumulativePoint"
+          },
+          "title": "Cumulative Lift",
+          "type": "array"
+        },
+        "effects": {
+          "items": {
+            "$ref": "#/$defs/GeoEffect"
+          },
+          "title": "Effects",
+          "type": "array"
+        },
+        "method": {
+          "$ref": "#/$defs/GeoMethod"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "method",
+        "effects"
+      ],
+      "title": "GeoMethodReadout",
+      "type": "object"
+    },
+    "GeoQualityIssue": {
+      "properties": {
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "metric": {
+          "title": "Metric",
+          "type": "string"
+        },
+        "threshold": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Threshold"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "metric",
+        "value",
+        "message"
+      ],
+      "title": "GeoQualityIssue",
+      "type": "object"
+    },
+    "GeoQualityReport": {
+      "description": "Data checks run before a design or readout (meridian-geox's quality checks).",
+      "properties": {
+        "excluded_dates": {
+          "items": {
+            "format": "date",
+            "type": "string"
+          },
+          "title": "Excluded Dates",
+          "type": "array"
+        },
+        "excluded_geos": {
+          "description": "Excluded by request or by the checks",
+          "items": {
+            "type": "string"
+          },
+          "title": "Excluded Geos",
+          "type": "array"
+        },
+        "issues": {
+          "items": {
+            "$ref": "#/$defs/GeoQualityIssue"
+          },
+          "title": "Issues",
+          "type": "array"
+        },
+        "outlier_dates": {
+          "items": {
+            "format": "date",
+            "type": "string"
+          },
+          "title": "Outlier Dates",
+          "type": "array"
+        },
+        "outlier_geos": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Outlier Geos",
+          "type": "array"
+        }
+      },
+      "title": "GeoQualityReport",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "analysis_end": {
+      "format": "date",
+      "title": "Analysis End",
+      "type": "string"
+    },
+    "analysis_start": {
+      "format": "date",
+      "title": "Analysis Start",
+      "type": "string"
+    },
+    "cells": {
+      "items": {
+        "$ref": "#/$defs/GeoCellReadout"
+      },
+      "title": "Cells",
+      "type": "array"
+    },
+    "data_hash": {
+      "title": "Data Hash",
+      "type": "string"
+    },
+    "design_id": {
+      "title": "Design Id",
+      "type": "string"
+    },
+    "engine": {
+      "title": "Engine",
+      "type": "string"
+    },
+    "n_placebos": {
+      "title": "N Placebos",
+      "type": "integer"
+    },
+    "quality": {
+      "$ref": "#/$defs/GeoQualityReport"
+    },
+    "readout_version": {
+      "const": "1",
+      "default": "1",
+      "title": "Readout Version",
+      "type": "string"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "design_id",
+    "analysis_start",
+    "analysis_end",
+    "cells",
+    "n_placebos",
+    "quality",
+    "engine",
+    "data_hash"
+  ],
+  "title": "GeoReadout",
+  "type": "object"
+}

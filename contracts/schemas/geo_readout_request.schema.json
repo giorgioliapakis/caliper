@@ -1,0 +1,626 @@
+{
+  "$defs": {
+    "GeoAssignment": {
+      "enum": [
+        "stratified_sampling",
+        "random"
+      ],
+      "title": "GeoAssignment",
+      "type": "string"
+    },
+    "GeoCell": {
+      "description": "One treatment group and what changes in it.",
+      "properties": {
+        "budget": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Holdback: budget available (a warning if exceeded)",
+          "title": "Budget"
+        },
+        "budget_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Go-dark/heavy-up: spend change as a fraction of the treated geos' usual spend (default -1 for go-dark, +1 for heavy-up). Go-dark: between -1 (all spend off) and 0.",
+          "title": "Budget Pct"
+        },
+        "channel_ids": {
+          "description": "Channels whose spend the test changes. Their spend columns are summed. Required for go-dark and heavy-up cells (spend sizes the budget and the slope check).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Channel Ids",
+          "type": "array"
+        },
+        "cost_per_incremental_conversion": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Holdback: expected cost of one incremental conversion, used to size the budget the test needs (budget = MDE x treated volume x cost).",
+          "title": "Cost Per Incremental Conversion"
+        },
+        "experiment_type": {
+          "$ref": "#/$defs/GeoExperimentType"
+        }
+      },
+      "required": [
+        "experiment_type"
+      ],
+      "title": "GeoCell",
+      "type": "object"
+    },
+    "GeoCellDesign": {
+      "properties": {
+        "budget": {
+          "description": "Holdback: budget needed to detect the MDE. Go-dark/heavy-up: spend change",
+          "title": "Budget",
+          "type": "number"
+        },
+        "cell": {
+          "description": "cell_1, cell_2, ...",
+          "title": "Cell",
+          "type": "string"
+        },
+        "channel_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Channel Ids",
+          "type": "array"
+        },
+        "design_implied_cpic": {
+          "description": "Cost per incremental conversion at which the budget just reaches the MDE",
+          "title": "Design Implied Cpic",
+          "type": "number"
+        },
+        "experiment_type": {
+          "$ref": "#/$defs/GeoExperimentType"
+        },
+        "mde": {
+          "description": "Minimum detectable effect as a fraction of the treated geos' volume (0.05 = 5%)",
+          "title": "Mde",
+          "type": "number"
+        },
+        "mde_abs": {
+          "description": "Minimum detectable effect in KPI units, over a test as long as the experiment, measured on the last experiment-length window of the design data",
+          "title": "Mde Abs",
+          "type": "number"
+        },
+        "p_value_aa": {
+          "description": "A/A test p-value (large is good)",
+          "title": "P Value Aa",
+          "type": "number"
+        },
+        "r2": {
+          "description": "Out-of-sample R\u00b2 of the pre-test fit",
+          "title": "R2",
+          "type": "number"
+        },
+        "treatment_conversions_pct": {
+          "description": "Treated share of total volume over the last experiment-length window of the design data, in percent (0-100), as meridian-geox reports it",
+          "title": "Treatment Conversions Pct",
+          "type": "number"
+        },
+        "treatment_geo_count": {
+          "title": "Treatment Geo Count",
+          "type": "integer"
+        },
+        "treatment_geos": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Treatment Geos",
+          "type": "array"
+        }
+      },
+      "required": [
+        "cell",
+        "experiment_type",
+        "treatment_geos",
+        "mde",
+        "mde_abs",
+        "p_value_aa",
+        "r2",
+        "budget",
+        "design_implied_cpic",
+        "treatment_conversions_pct",
+        "treatment_geo_count"
+      ],
+      "title": "GeoCellDesign",
+      "type": "object"
+    },
+    "GeoDesign": {
+      "description": "One ranked design.",
+      "properties": {
+        "cells": {
+          "items": {
+            "$ref": "#/$defs/GeoCellDesign"
+          },
+          "title": "Cells",
+          "type": "array"
+        },
+        "control_geos": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Control Geos",
+          "type": "array"
+        },
+        "data_end": {
+          "format": "date",
+          "title": "Data End",
+          "type": "string"
+        },
+        "data_hash": {
+          "default": "",
+          "description": "Hash of the design panel; the readout checks its placebo data against it",
+          "title": "Data Hash",
+          "type": "string"
+        },
+        "data_start": {
+          "description": "First design date; the readout reuses this window",
+          "format": "date",
+          "title": "Data Start",
+          "type": "string"
+        },
+        "design_id": {
+          "title": "Design Id",
+          "type": "string"
+        },
+        "design_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Design Version",
+          "type": "string"
+        },
+        "excluded_dates": {
+          "items": {
+            "format": "date",
+            "type": "string"
+          },
+          "title": "Excluded Dates",
+          "type": "array"
+        },
+        "excluded_geos": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Excluded Geos",
+          "type": "array"
+        },
+        "geo_strata": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Stratum (cluster) of each geo, stratified designs only",
+          "title": "Geo Strata"
+        },
+        "max_mde": {
+          "description": "Largest MDE across cells (designs are ranked by it)",
+          "title": "Max Mde",
+          "type": "number"
+        },
+        "rank": {
+          "minimum": 1,
+          "title": "Rank",
+          "type": "integer"
+        },
+        "request": {
+          "$ref": "#/$defs/GeoDesignRequest"
+        }
+      },
+      "required": [
+        "design_id",
+        "rank",
+        "max_mde",
+        "cells",
+        "control_geos",
+        "excluded_geos",
+        "data_start",
+        "data_end",
+        "request"
+      ],
+      "title": "GeoDesign",
+      "type": "object"
+    },
+    "GeoDesignRequest": {
+      "description": "What to design. Defaults are meridian-geox 1.0.1's.",
+      "properties": {
+        "alpha": {
+          "default": 0.1,
+          "description": "False-alarm rate",
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "title": "Alpha",
+          "type": "number"
+        },
+        "assignment": {
+          "$ref": "#/$defs/GeoAssignment",
+          "default": "stratified_sampling"
+        },
+        "cells": {
+          "items": {
+            "$ref": "#/$defs/GeoCell"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Cells",
+          "type": "array"
+        },
+        "design_output_count": {
+          "default": 10,
+          "maximum": 1000,
+          "minimum": 1,
+          "title": "Design Output Count",
+          "type": "integer"
+        },
+        "exclude_geos_no_response": {
+          "default": true,
+          "description": "Drop geos with spend but no response",
+          "title": "Exclude Geos No Response",
+          "type": "boolean"
+        },
+        "exclude_outlier_dates": {
+          "default": true,
+          "title": "Exclude Outlier Dates",
+          "type": "boolean"
+        },
+        "excluded_dates": {
+          "items": {
+            "format": "date",
+            "type": "string"
+          },
+          "title": "Excluded Dates",
+          "type": "array"
+        },
+        "excluded_geos": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Excluded Geos",
+          "type": "array"
+        },
+        "experiment_duration_days": {
+          "maximum": 365,
+          "minimum": 7,
+          "title": "Experiment Duration Days",
+          "type": "integer"
+        },
+        "included_control_geos": {
+          "description": "Geos that must stay in control",
+          "items": {
+            "type": "string"
+          },
+          "title": "Included Control Geos",
+          "type": "array"
+        },
+        "k_means_iterations": {
+          "default": 10,
+          "minimum": 1,
+          "title": "K Means Iterations",
+          "type": "integer"
+        },
+        "kpi": {
+          "default": "conversions",
+          "description": "Response column (conversions, revenue)",
+          "title": "Kpi",
+          "type": "string"
+        },
+        "max_candidate_generation_retries": {
+          "default": 10,
+          "minimum": 1,
+          "title": "Max Candidate Generation Retries",
+          "type": "integer"
+        },
+        "max_conversions_percent": {
+          "default": 0.3,
+          "description": "Largest share of total volume all treatment cells together may hold (split evenly between cells)",
+          "exclusiveMaximum": 0.5,
+          "exclusiveMinimum": 0,
+          "title": "Max Conversions Percent",
+          "type": "number"
+        },
+        "min_r2": {
+          "default": 0.8,
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "title": "Min R2",
+          "type": "number"
+        },
+        "n_candidates": {
+          "default": 100000,
+          "maximum": 5000000,
+          "minimum": 1,
+          "title": "N Candidates",
+          "type": "integer"
+        },
+        "n_ranked_candidates": {
+          "default": 100,
+          "description": "Candidates with the best R\u00b2 that get a full MDE",
+          "minimum": 1,
+          "title": "N Ranked Candidates",
+          "type": "integer"
+        },
+        "num_strata": {
+          "default": 4,
+          "description": "Clusters of similar geos (stratified)",
+          "minimum": 1,
+          "title": "Num Strata",
+          "type": "integer"
+        },
+        "power": {
+          "default": 0.8,
+          "description": "Chance of detecting the MDE",
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "title": "Power",
+          "type": "number"
+        },
+        "request_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Request Version",
+          "type": "string"
+        },
+        "seed": {
+          "default": 42,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "slope_tolerance": {
+          "default": 0.2,
+          "description": "Go-dark/heavy-up: largest allowed difference in spend-response slope between treatment and control",
+          "minimum": 0,
+          "title": "Slope Tolerance",
+          "type": "number"
+        },
+        "test_type": {
+          "$ref": "#/$defs/GeoTestType",
+          "default": "two_sided"
+        }
+      },
+      "required": [
+        "cells",
+        "experiment_duration_days"
+      ],
+      "title": "GeoDesignRequest",
+      "type": "object"
+    },
+    "GeoExperimentType": {
+      "enum": [
+        "holdback",
+        "go_dark",
+        "heavy_up"
+      ],
+      "title": "GeoExperimentType",
+      "type": "string"
+    },
+    "GeoMethod": {
+      "enum": [
+        "tbr",
+        "tbr_hac",
+        "classic_tbr",
+        "trimmed_match",
+        "ratio",
+        "synthetic_control",
+        "synthdid"
+      ],
+      "title": "GeoMethod",
+      "type": "string"
+    },
+    "GeoTestType": {
+      "enum": [
+        "two_sided",
+        "one_sided"
+      ],
+      "title": "GeoTestType",
+      "type": "string"
+    }
+  },
+  "description": "What to read out: a design, the test window and the methods.",
+  "properties": {
+    "alpha": {
+      "anyOf": [
+        {
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Default: the design's",
+      "title": "Alpha"
+    },
+    "analysis_end": {
+      "format": "date",
+      "title": "Analysis End",
+      "type": "string"
+    },
+    "analysis_start": {
+      "format": "date",
+      "title": "Analysis Start",
+      "type": "string"
+    },
+    "design": {
+      "$ref": "#/$defs/GeoDesign"
+    },
+    "exclude_outlier_dates": {
+      "default": true,
+      "title": "Exclude Outlier Dates",
+      "type": "boolean"
+    },
+    "excluded_dates": {
+      "description": "Days to leave out of the pre-test and test (an outage, a tracking break)",
+      "items": {
+        "format": "date",
+        "type": "string"
+      },
+      "title": "Excluded Dates",
+      "type": "array"
+    },
+    "methods": {
+      "items": {
+        "$ref": "#/$defs/GeoMethod"
+      },
+      "title": "Methods",
+      "type": "array"
+    },
+    "min_placebo_count_error": {
+      "default": 10,
+      "minimum": 1,
+      "title": "Min Placebo Count Error",
+      "type": "integer"
+    },
+    "min_placebo_count_warning": {
+      "default": 100,
+      "minimum": 1,
+      "title": "Min Placebo Count Warning",
+      "type": "integer"
+    },
+    "min_placebo_r2": {
+      "default": 0.6,
+      "exclusiveMaximum": 1,
+      "exclusiveMinimum": -1,
+      "title": "Min Placebo R2",
+      "type": "number"
+    },
+    "n_placebo_candidates": {
+      "default": 100000,
+      "minimum": 10,
+      "title": "N Placebo Candidates",
+      "type": "integer"
+    },
+    "n_top_placebos": {
+      "default": 500,
+      "minimum": 10,
+      "title": "N Top Placebos",
+      "type": "integer"
+    },
+    "pretest_end": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Last pre-test date; default the day before analysis_start",
+      "title": "Pretest End"
+    },
+    "ratio_pretest_days": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Ratio readout: the pre-test dates its ratio learns from (the last ones before the test); default 3 x the design's experiment duration (D276)",
+      "title": "Ratio Pretest Days"
+    },
+    "request_version": {
+      "const": "1",
+      "default": "1",
+      "title": "Request Version",
+      "type": "string"
+    },
+    "synth_fixed_effects": {
+      "default": true,
+      "description": "Synthetic control readout: remove each geo's pre-test mean",
+      "title": "Synth Fixed Effects",
+      "type": "boolean"
+    },
+    "synth_model": {
+      "default": "none",
+      "description": "Synthetic control readout: GeoLift's model, plain synthetic control weights ('none', GeoLift's default) or with ridge augmentation ('ridge')",
+      "enum": [
+        "none",
+        "ridge"
+      ],
+      "title": "Synth Model",
+      "type": "string"
+    },
+    "synth_permutation": {
+      "default": "iid",
+      "description": "Synthetic control readout: conformal permutations, 1000 random reshuffles of the days ('iid', GeoLift's default) or every cyclic shift ('block')",
+      "enum": [
+        "iid",
+        "block"
+      ],
+      "title": "Synth Permutation",
+      "type": "string"
+    },
+    "synth_pretest_days": {
+      "anyOf": [
+        {
+          "minimum": 3,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Synthetic control readout: the pre-test dates the weights learn from (the last ones before the test); default all of them, as GeoLift does",
+      "title": "Synth Pretest Days"
+    },
+    "test_type": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/GeoTestType"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "design",
+    "analysis_start",
+    "analysis_end"
+  ],
+  "title": "GeoReadoutRequest",
+  "type": "object"
+}

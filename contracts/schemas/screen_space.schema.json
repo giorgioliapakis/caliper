@@ -1,0 +1,244 @@
+{
+  "$defs": {
+    "ScreenChannelSpace": {
+      "additionalProperties": false,
+      "description": "Bounds for one media variable (Robyn's demo defaults). Geometric adstock\nuses `theta`; Weibull uses `shape` and `scale`.",
+      "properties": {
+        "alpha": {
+          "$ref": "#/$defs/ScreenRange",
+          "description": "Hill shape"
+        },
+        "gamma": {
+          "$ref": "#/$defs/ScreenRange",
+          "description": "Hill inflexion, share of max adstock"
+        },
+        "scale": {
+          "$ref": "#/$defs/ScreenRange",
+          "description": "Weibull scale"
+        },
+        "shape": {
+          "$ref": "#/$defs/ScreenRange",
+          "description": "Weibull shape"
+        },
+        "theta": {
+          "$ref": "#/$defs/ScreenRange",
+          "description": "Geometric decay"
+        }
+      },
+      "title": "ScreenChannelSpace",
+      "type": "object"
+    },
+    "ScreenRange": {
+      "additionalProperties": false,
+      "description": "Bounds of one hyperparameter; `lo == hi` fixes it.",
+      "properties": {
+        "hi": {
+          "title": "Hi",
+          "type": "number"
+        },
+        "lo": {
+          "title": "Lo",
+          "type": "number"
+        }
+      },
+      "required": [
+        "lo",
+        "hi"
+      ],
+      "title": "ScreenRange",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "What to screen: model settings and hyperparameter bounds.",
+  "properties": {
+    "adstock": {
+      "default": "geometric",
+      "enum": [
+        "geometric",
+        "weibull_cdf",
+        "weibull_pdf"
+      ],
+      "title": "Adstock",
+      "type": "string"
+    },
+    "algo": {
+      "default": "two_points_de",
+      "enum": [
+        "two_points_de",
+        "de",
+        "cma_es",
+        "random_search"
+      ],
+      "title": "Algo",
+      "type": "string"
+    },
+    "calibrate": {
+      "default": true,
+      "description": "Use the snapshot's experiments (MAPE.LIFT)",
+      "title": "Calibrate",
+      "type": "boolean"
+    },
+    "channels": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ScreenChannelSpace"
+      },
+      "description": "Per-channel bounds by channel_id",
+      "title": "Channels",
+      "type": "object"
+    },
+    "control_signs": {
+      "additionalProperties": {
+        "enum": [
+          "default",
+          "positive",
+          "negative"
+        ],
+        "type": "string"
+      },
+      "title": "Control Signs",
+      "type": "object"
+    },
+    "controls": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Controls to include (None: all in the snapshot)",
+      "title": "Controls"
+    },
+    "decomposition": {
+      "default": "builtin",
+      "description": "builtin: trend and yearly-season columns fitted by least squares (stands in for Robyn's Prophet step, which is not ported)",
+      "enum": [
+        "builtin",
+        "none"
+      ],
+      "title": "Decomposition",
+      "type": "string"
+    },
+    "default": {
+      "$ref": "#/$defs/ScreenChannelSpace",
+      "description": "Bounds for channels not listed"
+    },
+    "intercept": {
+      "default": true,
+      "title": "Intercept",
+      "type": "boolean"
+    },
+    "intercept_sign": {
+      "default": "non_negative",
+      "enum": [
+        "non_negative",
+        "unconstrained"
+      ],
+      "title": "Intercept Sign",
+      "type": "string"
+    },
+    "lambda_hp": {
+      "$ref": "#/$defs/ScreenRange",
+      "description": "Robyn's lambda_hp: 0 is the weakest ridge penalty searched, 1 the strongest"
+    },
+    "min_candidates": {
+      "default": 100,
+      "minimum": 1,
+      "title": "Min Candidates",
+      "type": "integer"
+    },
+    "pareto_fronts": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "None: Robyn's auto",
+      "title": "Pareto Fronts"
+    },
+    "rssd_zero_penalty": {
+      "default": true,
+      "title": "Rssd Zero Penalty",
+      "type": "boolean"
+    },
+    "solver": {
+      "default": "glmnet",
+      "description": "glmnet: glmnet's default convergence, as Robyn; exact: the exact ridge",
+      "enum": [
+        "glmnet",
+        "exact"
+      ],
+      "title": "Solver",
+      "type": "string"
+    },
+    "space_version": {
+      "const": "1",
+      "default": "1",
+      "title": "Space Version",
+      "type": "string"
+    },
+    "train_size": {
+      "$ref": "#/$defs/ScreenRange",
+      "description": "Training share, with ts_validation"
+    },
+    "ts_validation": {
+      "default": false,
+      "description": "Score NRMSE on a validation split (Robyn ts_validation)",
+      "title": "Ts Validation",
+      "type": "boolean"
+    },
+    "use_exposure": {
+      "default": false,
+      "description": "Model impressions instead of spend (spend still sets ROI)",
+      "title": "Use Exposure",
+      "type": "boolean"
+    },
+    "window_end": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Window End"
+    },
+    "window_start": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Window Start"
+    },
+    "workers": {
+      "default": 8,
+      "description": "Points per round (Robyn's cores): changes the search",
+      "maximum": 256,
+      "minimum": 1,
+      "title": "Workers",
+      "type": "integer"
+    }
+  },
+  "title": "ScreenSpace",
+  "type": "object"
+}

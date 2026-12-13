@@ -1,0 +1,1008 @@
+{
+  "$defs": {
+    "ScreenChannel": {
+      "properties": {
+        "channel_id": {
+          "title": "Channel Id",
+          "type": "string"
+        },
+        "contribution": {
+          "description": "Modelled incremental KPI over the window",
+          "title": "Contribution",
+          "type": "number"
+        },
+        "effect_share": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Effect Share"
+        },
+        "revenue_roi": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Incremental revenue per unit of spend (KPI ROI x revenue_per_kpi)",
+          "title": "Revenue Roi"
+        },
+        "roi": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Incremental KPI per unit of spend",
+          "title": "Roi"
+        },
+        "spend": {
+          "description": "Spend over the modelling window",
+          "title": "Spend",
+          "type": "number"
+        },
+        "spend_share": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Spend Share"
+        },
+        "variable": {
+          "description": "What the channel was modelled on: exposure needs use_exposure and exposure data for the channel, else spend",
+          "enum": [
+            "spend",
+            "exposure"
+          ],
+          "title": "Variable",
+          "type": "string"
+        }
+      },
+      "required": [
+        "channel_id",
+        "variable",
+        "spend",
+        "contribution",
+        "roi",
+        "revenue_roi",
+        "effect_share",
+        "spend_share"
+      ],
+      "title": "ScreenChannel",
+      "type": "object"
+    },
+    "ScreenChannelHyper": {
+      "properties": {
+        "alpha": {
+          "title": "Alpha",
+          "type": "number"
+        },
+        "gamma": {
+          "title": "Gamma",
+          "type": "number"
+        },
+        "inflexion": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Hill inflexion in adstocked units",
+          "title": "Inflexion"
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scale"
+        },
+        "shape": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shape"
+        },
+        "theta": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Theta"
+        }
+      },
+      "required": [
+        "alpha",
+        "gamma",
+        "inflexion"
+      ],
+      "title": "ScreenChannelHyper",
+      "type": "object"
+    },
+    "ScreenChannelSpace": {
+      "additionalProperties": false,
+      "description": "Bounds for one media variable (Robyn's demo defaults). Geometric adstock\nuses `theta`; Weibull uses `shape` and `scale`.",
+      "properties": {
+        "alpha": {
+          "$ref": "#/$defs/ScreenRange",
+          "description": "Hill shape"
+        },
+        "gamma": {
+          "$ref": "#/$defs/ScreenRange",
+          "description": "Hill inflexion, share of max adstock"
+        },
+        "scale": {
+          "$ref": "#/$defs/ScreenRange",
+          "description": "Weibull scale"
+        },
+        "shape": {
+          "$ref": "#/$defs/ScreenRange",
+          "description": "Weibull shape"
+        },
+        "theta": {
+          "$ref": "#/$defs/ScreenRange",
+          "description": "Geometric decay"
+        }
+      },
+      "title": "ScreenChannelSpace",
+      "type": "object"
+    },
+    "ScreenData": {
+      "properties": {
+        "channels": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Channels",
+          "type": "array"
+        },
+        "controls": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Controls",
+          "type": "array"
+        },
+        "decomposition": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Decomposition",
+          "type": "array"
+        },
+        "first_week": {
+          "format": "date",
+          "title": "First Week",
+          "type": "string"
+        },
+        "kpi_is_revenue": {
+          "title": "Kpi Is Revenue",
+          "type": "boolean"
+        },
+        "kpi_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The snapshot's KPI (null if its definition wasn't given)",
+          "title": "Kpi Name"
+        },
+        "last_week": {
+          "format": "date",
+          "title": "Last Week",
+          "type": "string"
+        },
+        "revenue_per_kpi": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Revenue Per Kpi"
+        },
+        "skipped_experiments": {
+          "items": {
+            "$ref": "#/$defs/ScreenSkipped"
+          },
+          "title": "Skipped Experiments",
+          "type": "array"
+        },
+        "studies": {
+          "items": {
+            "$ref": "#/$defs/ScreenStudy"
+          },
+          "title": "Studies",
+          "type": "array"
+        },
+        "weeks": {
+          "title": "Weeks",
+          "type": "integer"
+        },
+        "window_end": {
+          "format": "date",
+          "title": "Window End",
+          "type": "string"
+        },
+        "window_start": {
+          "format": "date",
+          "title": "Window Start",
+          "type": "string"
+        }
+      },
+      "required": [
+        "weeks",
+        "first_week",
+        "last_week",
+        "window_start",
+        "window_end",
+        "kpi_is_revenue",
+        "revenue_per_kpi",
+        "channels",
+        "controls",
+        "decomposition",
+        "studies",
+        "skipped_experiments"
+      ],
+      "title": "ScreenData",
+      "type": "object"
+    },
+    "ScreenEngine": {
+      "properties": {
+        "name": {
+          "const": "caliper-screen",
+          "default": "caliper-screen",
+          "title": "Name",
+          "type": "string"
+        },
+        "port_of": {
+          "default": "Robyn 3.12.1 (MIT) with nevergrad 1.0.12 (MIT); ridge clean-room (D151)",
+          "title": "Port Of",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version"
+      ],
+      "title": "ScreenEngine",
+      "type": "object"
+    },
+    "ScreenLift": {
+      "properties": {
+        "experiment_id": {
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "mape": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Mape"
+        },
+        "measured": {
+          "description": "Measured incremental KPI",
+          "title": "Measured",
+          "type": "number"
+        },
+        "modelled": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Model's estimate over the same days",
+          "title": "Modelled"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "measured",
+        "modelled",
+        "mape"
+      ],
+      "title": "ScreenLift",
+      "type": "object"
+    },
+    "ScreenModel": {
+      "properties": {
+        "channels": {
+          "items": {
+            "$ref": "#/$defs/ScreenChannel"
+          },
+          "title": "Channels",
+          "type": "array"
+        },
+        "cluster": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cluster"
+        },
+        "decomposition": {
+          "items": {
+            "$ref": "#/$defs/ScreenTerm"
+          },
+          "title": "Decomposition",
+          "type": "array"
+        },
+        "front": {
+          "description": "Pareto front (1 = best)",
+          "title": "Front",
+          "type": "integer"
+        },
+        "hyperparameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ScreenChannelHyper"
+          },
+          "title": "Hyperparameters",
+          "type": "object"
+        },
+        "lambda_hp": {
+          "title": "Lambda Hp",
+          "type": "number"
+        },
+        "lift": {
+          "items": {
+            "$ref": "#/$defs/ScreenLift"
+          },
+          "title": "Lift",
+          "type": "array"
+        },
+        "objectives": {
+          "$ref": "#/$defs/ScreenObjectives"
+        },
+        "ridge_lambda": {
+          "description": "Ridge penalty (Robyn's lambda)",
+          "title": "Ridge Lambda",
+          "type": "number"
+        },
+        "sol_id": {
+          "description": "Robyn's solID: trial_round_position",
+          "title": "Sol Id",
+          "type": "string"
+        },
+        "top_in_cluster": {
+          "default": false,
+          "title": "Top In Cluster",
+          "type": "boolean"
+        },
+        "train_size": {
+          "title": "Train Size",
+          "type": "number"
+        },
+        "trial": {
+          "title": "Trial",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "sol_id",
+        "trial",
+        "front",
+        "objectives",
+        "hyperparameters",
+        "ridge_lambda",
+        "lambda_hp",
+        "train_size",
+        "decomposition",
+        "channels"
+      ],
+      "title": "ScreenModel",
+      "type": "object"
+    },
+    "ScreenObjectives": {
+      "properties": {
+        "decomp_rssd": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Distance of effect shares from spend shares",
+          "title": "Decomp Rssd"
+        },
+        "error_score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Robyn's combined, normalised error",
+          "title": "Error Score"
+        },
+        "mape_lift": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Mean lift-study error; null without studies",
+          "title": "Mape Lift"
+        },
+        "nrmse": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The searched NRMSE (validation with ts_validation)",
+          "title": "Nrmse"
+        },
+        "nrmse_test": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Nrmse Test"
+        },
+        "nrmse_train": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Nrmse Train"
+        },
+        "nrmse_val": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Nrmse Val"
+        },
+        "rsq_train": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rsq Train"
+        }
+      },
+      "required": [
+        "nrmse",
+        "nrmse_train",
+        "nrmse_val",
+        "nrmse_test",
+        "decomp_rssd",
+        "mape_lift",
+        "rsq_train",
+        "error_score"
+      ],
+      "title": "ScreenObjectives",
+      "type": "object"
+    },
+    "ScreenRange": {
+      "additionalProperties": false,
+      "description": "Bounds of one hyperparameter; `lo == hi` fixes it.",
+      "properties": {
+        "hi": {
+          "title": "Hi",
+          "type": "number"
+        },
+        "lo": {
+          "title": "Lo",
+          "type": "number"
+        }
+      },
+      "required": [
+        "lo",
+        "hi"
+      ],
+      "title": "ScreenRange",
+      "type": "object"
+    },
+    "ScreenSettings": {
+      "properties": {
+        "iterations": {
+          "title": "Iterations",
+          "type": "integer"
+        },
+        "seed": {
+          "title": "Seed",
+          "type": "integer"
+        },
+        "space": {
+          "$ref": "#/$defs/ScreenSpace"
+        },
+        "trials": {
+          "title": "Trials",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "iterations",
+        "trials",
+        "seed",
+        "space"
+      ],
+      "title": "ScreenSettings",
+      "type": "object"
+    },
+    "ScreenSkipped": {
+      "properties": {
+        "experiment_id": {
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "reason"
+      ],
+      "title": "ScreenSkipped",
+      "type": "object"
+    },
+    "ScreenSpace": {
+      "additionalProperties": false,
+      "description": "What to screen: model settings and hyperparameter bounds.",
+      "properties": {
+        "adstock": {
+          "default": "geometric",
+          "enum": [
+            "geometric",
+            "weibull_cdf",
+            "weibull_pdf"
+          ],
+          "title": "Adstock",
+          "type": "string"
+        },
+        "algo": {
+          "default": "two_points_de",
+          "enum": [
+            "two_points_de",
+            "de",
+            "cma_es",
+            "random_search"
+          ],
+          "title": "Algo",
+          "type": "string"
+        },
+        "calibrate": {
+          "default": true,
+          "description": "Use the snapshot's experiments (MAPE.LIFT)",
+          "title": "Calibrate",
+          "type": "boolean"
+        },
+        "channels": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ScreenChannelSpace"
+          },
+          "description": "Per-channel bounds by channel_id",
+          "title": "Channels",
+          "type": "object"
+        },
+        "control_signs": {
+          "additionalProperties": {
+            "enum": [
+              "default",
+              "positive",
+              "negative"
+            ],
+            "type": "string"
+          },
+          "title": "Control Signs",
+          "type": "object"
+        },
+        "controls": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Controls to include (None: all in the snapshot)",
+          "title": "Controls"
+        },
+        "decomposition": {
+          "default": "builtin",
+          "description": "builtin: trend and yearly-season columns fitted by least squares (stands in for Robyn's Prophet step, which is not ported)",
+          "enum": [
+            "builtin",
+            "none"
+          ],
+          "title": "Decomposition",
+          "type": "string"
+        },
+        "default": {
+          "$ref": "#/$defs/ScreenChannelSpace",
+          "description": "Bounds for channels not listed"
+        },
+        "intercept": {
+          "default": true,
+          "title": "Intercept",
+          "type": "boolean"
+        },
+        "intercept_sign": {
+          "default": "non_negative",
+          "enum": [
+            "non_negative",
+            "unconstrained"
+          ],
+          "title": "Intercept Sign",
+          "type": "string"
+        },
+        "lambda_hp": {
+          "$ref": "#/$defs/ScreenRange",
+          "description": "Robyn's lambda_hp: 0 is the weakest ridge penalty searched, 1 the strongest"
+        },
+        "min_candidates": {
+          "default": 100,
+          "minimum": 1,
+          "title": "Min Candidates",
+          "type": "integer"
+        },
+        "pareto_fronts": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "None: Robyn's auto",
+          "title": "Pareto Fronts"
+        },
+        "rssd_zero_penalty": {
+          "default": true,
+          "title": "Rssd Zero Penalty",
+          "type": "boolean"
+        },
+        "solver": {
+          "default": "glmnet",
+          "description": "glmnet: glmnet's default convergence, as Robyn; exact: the exact ridge",
+          "enum": [
+            "glmnet",
+            "exact"
+          ],
+          "title": "Solver",
+          "type": "string"
+        },
+        "space_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Space Version",
+          "type": "string"
+        },
+        "train_size": {
+          "$ref": "#/$defs/ScreenRange",
+          "description": "Training share, with ts_validation"
+        },
+        "ts_validation": {
+          "default": false,
+          "description": "Score NRMSE on a validation split (Robyn ts_validation)",
+          "title": "Ts Validation",
+          "type": "boolean"
+        },
+        "use_exposure": {
+          "default": false,
+          "description": "Model impressions instead of spend (spend still sets ROI)",
+          "title": "Use Exposure",
+          "type": "boolean"
+        },
+        "window_end": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Window End"
+        },
+        "window_start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Window Start"
+        },
+        "workers": {
+          "default": 8,
+          "description": "Points per round (Robyn's cores): changes the search",
+          "maximum": 256,
+          "minimum": 1,
+          "title": "Workers",
+          "type": "integer"
+        }
+      },
+      "title": "ScreenSpace",
+      "type": "object"
+    },
+    "ScreenStudy": {
+      "properties": {
+        "channels": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Channels",
+          "type": "array"
+        },
+        "end_date": {
+          "format": "date",
+          "title": "End Date",
+          "type": "string"
+        },
+        "experiment_id": {
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "lift_abs": {
+          "description": "Incremental KPI used, national",
+          "title": "Lift Abs",
+          "type": "number"
+        },
+        "scope": {
+          "enum": [
+            "immediate",
+            "total"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "start_date": {
+          "format": "date",
+          "title": "Start Date",
+          "type": "string"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "channels",
+        "start_date",
+        "end_date",
+        "lift_abs",
+        "scope"
+      ],
+      "title": "ScreenStudy",
+      "type": "object"
+    },
+    "ScreenTerm": {
+      "description": "One term of the decomposition over the modelling window.",
+      "properties": {
+        "coef": {
+          "title": "Coef",
+          "type": "number"
+        },
+        "contribution": {
+          "description": "Total over the window, in KPI units",
+          "title": "Contribution",
+          "type": "number"
+        },
+        "share": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Share of the fitted KPI",
+          "title": "Share"
+        },
+        "term": {
+          "title": "Term",
+          "type": "string"
+        }
+      },
+      "required": [
+        "term",
+        "coef",
+        "contribution",
+        "share"
+      ],
+      "title": "ScreenTerm",
+      "type": "object"
+    },
+    "ScreenTiming": {
+      "properties": {
+        "fits_per_second": {
+          "title": "Fits Per Second",
+          "type": "number"
+        },
+        "seconds": {
+          "title": "Seconds",
+          "type": "number"
+        }
+      },
+      "required": [
+        "seconds",
+        "fits_per_second"
+      ],
+      "title": "ScreenTiming",
+      "type": "object"
+    }
+  },
+  "description": "What `caliper screen` returns.",
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/ScreenData"
+    },
+    "engine": {
+      "$ref": "#/$defs/ScreenEngine"
+    },
+    "failed_fits": {
+      "title": "Failed Fits",
+      "type": "integer"
+    },
+    "models": {
+      "description": "Models in the kept fronts, best error first",
+      "items": {
+        "$ref": "#/$defs/ScreenModel"
+      },
+      "title": "Models",
+      "type": "array"
+    },
+    "n_clusters": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "N Clusters"
+    },
+    "n_models": {
+      "title": "N Models",
+      "type": "integer"
+    },
+    "pareto_fronts": {
+      "description": "Fronts kept",
+      "title": "Pareto Fronts",
+      "type": "integer"
+    },
+    "result_version": {
+      "const": "1",
+      "default": "1",
+      "title": "Result Version",
+      "type": "string"
+    },
+    "settings": {
+      "$ref": "#/$defs/ScreenSettings"
+    },
+    "snapshot_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Snapshot Id"
+    },
+    "timing": {
+      "$ref": "#/$defs/ScreenTiming"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "snapshot_id",
+    "engine",
+    "settings",
+    "data",
+    "n_models",
+    "failed_fits",
+    "pareto_fronts",
+    "n_clusters",
+    "models",
+    "timing"
+  ],
+  "title": "ScreenResult",
+  "type": "object"
+}

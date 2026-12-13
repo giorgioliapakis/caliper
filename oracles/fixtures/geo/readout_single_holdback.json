@@ -1,0 +1,36 @@
+{
+ "reference": {
+  "name": "meridian-geox",
+  "version": "1.0.1",
+  "jax": "0.11.2",
+  "x64": true
+ },
+ "inputs": {
+  "note": "meridian-geox e2e_test.test_single_cell_stratified_sampling_holdback_analysis",
+  "n_val": 30,
+  "cells": [
+   {
+    "cell": "cell_1",
+    "cell_id": 1,
+    "experiment_type": "holdback",
+    "alpha": 0.1,
+    "test_type": "two_sided",
+    "has_spend": true
+   }
+  ],
+  "analysis_start_date": "2020-04-01",
+  "analysis_end_date": "2020-04-30",
+  "n_top_placebos": 500,
+  "min_placebo_r2": 0.6,
+  "n_placebo_candidates": 100000,
+  "n_placebo_valid": 7684,
+  "outlier_dates": [],
+  "arrays": "readout_single_holdback.npz",
+  "arrays_sha256": "1418570764c3720c78138f927467c7fbf7f717feb16038260201cd7584fe346d"
+ },
+ "outputs": {
+  "cells": [
+   "cell_1"
+  ]
+ }
+}

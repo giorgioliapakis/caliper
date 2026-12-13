@@ -1,0 +1,496 @@
+{
+ "reference": {
+  "name": "trimmed_match",
+  "version": "git 0be8552"
+ },
+ "inputs": {
+  "cases": [
+   {
+    "name": "unit_auto",
+    "max_trim_rate": 0.25,
+    "confidence": 0.8,
+    "trim_rate": -1.0,
+    "note": "estimator_test.py data, data-driven trim rate"
+   },
+   {
+    "name": "unit_trim0",
+    "max_trim_rate": 0.25,
+    "confidence": 0.8,
+    "trim_rate": 0.0,
+    "note": "estimator_test.py, trim 0"
+   },
+   {
+    "name": "unit_trim_020",
+    "max_trim_rate": 0.25,
+    "confidence": 0.8,
+    "trim_rate": 0.2,
+    "note": "estimator_test.py, trim 0.2"
+   },
+   {
+    "name": "random_n5_c0.8",
+    "max_trim_rate": 0.25,
+    "confidence": 0.8,
+    "trim_rate": -1.0,
+    "note": "positive spend gaps, outliers"
+   },
+   {
+    "name": "random_n5_c0.9",
+    "max_trim_rate": 0.25,
+    "confidence": 0.9,
+    "trim_rate": -1.0,
+    "note": "positive spend gaps, outliers"
+   },
+   {
+    "name": "random_n5_trim01",
+    "max_trim_rate": 0.25,
+    "confidence": 0.8,
+    "trim_rate": 0.1,
+    "note": "fixed trim 0.1"
+   },
+   {
+    "name": "random_n8_c0.8",
+    "max_trim_rate": 0.25,
+    "confidence": 0.8,
+    "trim_rate": -1.0,
+    "note": "positive spend gaps, outliers"
+   },
+   {
+    "name": "random_n8_c0.9",
+    "max_trim_rate": 0.25,
+    "confidence": 0.9,
+    "trim_rate": -1.0,
+    "note": "positive spend gaps, outliers"
+   },
+   {
+    "name": "random_n8_trim01",
+    "max_trim_rate": 0.25,
+    "confidence": 0.8,
+    "trim_rate": 0.1,
+    "note": "fixed trim 0.1"
+   },
+   {
+    "name": "random_n13_c0.8",
+    "max_trim_rate": 0.25,
+    "confidence": 0.8,
+    "trim_rate": -1.0,
+    "note": "positive spend gaps, outliers"
+   },
+   {
+    "name": "random_n13_c0.9",
+    "max_trim_rate": 0.25,
+    "confidence": 0.9,
+    "trim_rate": -1.0,
+    "note": "positive spend gaps, outliers"
+   },
+   {
+    "name": "random_n13_trim01",
+    "max_trim_rate": 0.25,
+    "confidence": 0.8,
+    "trim_rate": 0.1,
+    "note": "fixed trim 0.1"
+   },
+   {
+    "name": "random_n25_c0.8",
+    "max_trim_rate": 0.25,
+    "confidence": 0.8,
+    "trim_rate": -1.0,
+    "note": "positive spend gaps, outliers"
+   },
+   {
+    "name": "random_n25_c0.9",
+    "max_trim_rate": 0.25,
+    "confidence": 0.9,
+    "trim_rate": -1.0,
+    "note": "positive spend gaps, outliers"
+   },
+   {
+    "name": "random_n25_trim01",
+    "max_trim_rate": 0.25,
+    "confidence": 0.8,
+    "trim_rate": 0.1,
+    "note": "fixed trim 0.1"
+   },
+   {
+    "name": "random_n60_c0.8",
+    "max_trim_rate": 0.25,
+    "confidence": 0.8,
+    "trim_rate": -1.0,
+    "note": "positive spend gaps, outliers"
+   },
+   {
+    "name": "random_n60_c0.9",
+    "max_trim_rate": 0.25,
+    "confidence": 0.9,
+    "trim_rate": -1.0,
+    "note": "positive spend gaps, outliers"
+   },
+   {
+    "name": "random_n60_trim01",
+    "max_trim_rate": 0.25,
+    "confidence": 0.8,
+    "trim_rate": 0.1,
+    "note": "fixed trim 0.1"
+   },
+   {
+    "name": "random_n101_c0.8",
+    "max_trim_rate": 0.25,
+    "confidence": 0.8,
+    "trim_rate": -1.0,
+    "note": "positive spend gaps, outliers"
+   },
+   {
+    "name": "random_n101_c0.9",
+    "max_trim_rate": 0.25,
+    "confidence": 0.9,
+    "trim_rate": -1.0,
+    "note": "positive spend gaps, outliers"
+   },
+   {
+    "name": "random_n101_trim01",
+    "max_trim_rate": 0.25,
+    "confidence": 0.8,
+    "trim_rate": 0.1,
+    "note": "fixed trim 0.1"
+   },
+   {
+    "name": "negative_n10",
+    "max_trim_rate": 0.25,
+    "confidence": 0.8,
+    "trim_rate": -1.0,
+    "note": "go-dark style: negative spend gaps"
+   },
+   {
+    "name": "mixed_n10",
+    "max_trim_rate": 0.25,
+    "confidence": 0.8,
+    "trim_rate": -1.0,
+    "note": "spend gaps of both signs"
+   },
+   {
+    "name": "negative_n30",
+    "max_trim_rate": 0.25,
+    "confidence": 0.8,
+    "trim_rate": -1.0,
+    "note": "go-dark style: negative spend gaps"
+   },
+   {
+    "name": "mixed_n30",
+    "max_trim_rate": 0.25,
+    "confidence": 0.8,
+    "trim_rate": -1.0,
+    "note": "spend gaps of both signs"
+   },
+   {
+    "name": "ties_spend",
+    "max_trim_rate": 0.25,
+    "confidence": 0.8,
+    "trim_rate": -1.0,
+    "note": "ties in delta spend"
+   },
+   {
+    "name": "ties_theta",
+    "max_trim_rate": 0.25,
+    "confidence": 0.8,
+    "trim_rate": -1.0,
+    "note": "every pairwise slope equal (ties in theta)"
+   },
+   {
+    "name": "max_trim_010",
+    "max_trim_rate": 0.1,
+    "confidence": 0.8,
+    "trim_rate": -1.0,
+    "note": "max trim rate 0.1"
+   },
+   {
+    "name": "max_trim_045",
+    "max_trim_rate": 0.45,
+    "confidence": 0.8,
+    "trim_rate": -1.0,
+    "note": "max trim above the core's 0.3 (clamped)"
+   },
+   {
+    "name": "trim_035_above_core",
+    "max_trim_rate": 0.45,
+    "confidence": 0.8,
+    "trim_rate": 0.35,
+    "note": "fixed trim between the core's 0.3 and the wrapper's max: falls back to data-driven"
+   }
+  ],
+  "post_analysis": {
+   "test": [
+    "2020-11-04",
+    "2020-12-01"
+   ],
+   "cooldown_end": "2020-12-16",
+   "post": {
+    "n_pairs": 57
+   },
+   "post_cooldown": {
+    "n_pairs": 57
+   }
+  },
+  "pairs": {
+   "design": [
+    "2020-01-01",
+    "2020-10-01"
+   ],
+   "eval": [
+    "2020-09-03",
+    "2020-10-01"
+   ],
+   "weights": {
+    "response": 1.0,
+    "cost": 0.01
+   }
+  },
+  "sign_confidences": [
+   0.2,
+   0.5,
+   0.8,
+   0.95
+  ],
+  "repr_params": [
+   [
+    0.0,
+    1,
+    1.0
+   ],
+   [
+    1000.0,
+    5,
+    0.3
+   ],
+   [
+    1200.0,
+    12,
+    0.2
+   ],
+   [
+    0.0,
+    13,
+    1.0
+   ]
+  ],
+  "aa_confidences": [
+   0.5,
+   0.8
+  ],
+  "errors": [
+   {
+    "name": "n3_trim01",
+    "dr": [
+     0.48626972401129,
+     0.6828788279355181,
+     -1.4096839940548036
+    ],
+    "ds": [
+     3.2658745998793988,
+     2.1106854319184833,
+     1.9459512837034507
+    ],
+    "max_trim_rate": 0.25,
+    "confidence": 0.8,
+    "trim_rate": 0.1,
+    "error": "RuntimeError: CHECK failed: num_pairs_ >= 2 * n1 + 2 Less than 2 values are left after trimming"
+   },
+   {
+    "name": "n5_trim03",
+    "dr": [
+     0.48626972401129,
+     0.6828788279355181,
+     -1.4096839940548036,
+     1.1102185088285144,
+     -0.3309763418264713
+    ],
+    "ds": [
+     3.2658745998793988,
+     2.1106854319184833,
+     1.9459512837034507,
+     1.8945521562461562,
+     2.603622921326884
+    ],
+    "max_trim_rate": 0.4,
+    "confidence": 0.8,
+    "trim_rate": 0.3,
+    "error": "RuntimeError: CHECK failed: num_pairs_ >= 2 * n1 + 2 Less than 2 values are left after trimming"
+   },
+   {
+    "name": "n7_trim03",
+    "dr": [
+     0.48626972401129,
+     0.6828788279355181,
+     -1.4096839940548036,
+     1.1102185088285144,
+     -0.3309763418264713,
+     -0.3114583966155744,
+     0.15611167299781684
+    ],
+    "ds": [
+     3.2658745998793988,
+     2.1106854319184833,
+     1.9459512837034507,
+     1.8945521562461562,
+     2.603622921326884,
+     1.3051762736366477,
+     1.2573339968677648
+    ],
+    "max_trim_rate": 0.4,
+    "confidence": 0.8,
+    "trim_rate": 0.3,
+    "error": "RuntimeError: CHECK failed: num_pairs_ >= 2 * n1 + 2 Less than 2 values are left after trimming"
+   },
+   {
+    "name": "length_mismatch",
+    "dr": [
+     0.48626972401129,
+     0.6828788279355181,
+     -1.4096839940548036,
+     1.1102185088285144,
+     -0.3309763418264713,
+     -0.3114583966155744,
+     0.15611167299781684
+    ],
+    "ds": [
+     3.2658745998793988,
+     2.1106854319184833,
+     1.9459512837034507,
+     1.8945521562461562,
+     2.603622921326884,
+     1.3051762736366477
+    ],
+    "max_trim_rate": 0.25,
+    "confidence": 0.8,
+    "trim_rate": -1.0,
+    "error": "ValueError: Lengths of delta_response and delta_spend differ."
+   },
+   {
+    "name": "zero_spend",
+    "dr": [
+     0.48626972401129,
+     0.6828788279355181,
+     -1.4096839940548036,
+     1.1102185088285144,
+     -0.3309763418264713,
+     -0.3114583966155744,
+     0.15611167299781684
+    ],
+    "ds": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "max_trim_rate": 0.25,
+    "confidence": 0.8,
+    "trim_rate": -1.0,
+    "error": "ValueError: delta_spends are all too close to 0!"
+   },
+   {
+    "name": "trim_above_max",
+    "dr": [
+     0.48626972401129,
+     0.6828788279355181,
+     -1.4096839940548036,
+     1.1102185088285144,
+     -0.3309763418264713,
+     -0.3114583966155744,
+     0.15611167299781684
+    ],
+    "ds": [
+     3.2658745998793988,
+     2.1106854319184833,
+     1.9459512837034507,
+     1.8945521562461562,
+     2.603622921326884,
+     1.3051762736366477,
+     1.2573339968677648
+    ],
+    "max_trim_rate": 0.25,
+    "confidence": 0.8,
+    "trim_rate": 0.3,
+    "error": "ValueError: trim_rate 0.3 is greater than max_trim_rate which is 0.25."
+   },
+   {
+    "name": "confidence_0",
+    "dr": [
+     0.48626972401129,
+     0.6828788279355181,
+     -1.4096839940548036,
+     1.1102185088285144,
+     -0.3309763418264713,
+     -0.3114583966155744,
+     0.15611167299781684
+    ],
+    "ds": [
+     3.2658745998793988,
+     2.1106854319184833,
+     1.9459512837034507,
+     1.8945521562461562,
+     2.603622921326884,
+     1.3051762736366477,
+     1.2573339968677648
+    ],
+    "max_trim_rate": 0.25,
+    "confidence": 0.0,
+    "trim_rate": -1.0,
+    "error": "ValueError: Confidence is outside of (0, 1]"
+   },
+   {
+    "name": "confidence_15",
+    "dr": [
+     0.48626972401129,
+     0.6828788279355181,
+     -1.4096839940548036,
+     1.1102185088285144,
+     -0.3309763418264713,
+     -0.3114583966155744,
+     0.15611167299781684
+    ],
+    "ds": [
+     3.2658745998793988,
+     2.1106854319184833,
+     1.9459512837034507,
+     1.8945521562461562,
+     2.603622921326884,
+     1.3051762736366477,
+     1.2573339968677648
+    ],
+    "max_trim_rate": 0.25,
+    "confidence": 1.5,
+    "trim_rate": -1.0,
+    "error": "ValueError: Confidence is outside of (0, 1]"
+   },
+   {
+    "name": "negative_max_trim",
+    "dr": [
+     0.48626972401129,
+     0.6828788279355181,
+     -1.4096839940548036,
+     1.1102185088285144,
+     -0.3309763418264713,
+     -0.3114583966155744,
+     0.15611167299781684
+    ],
+    "ds": [
+     3.2658745998793988,
+     2.1106854319184833,
+     1.9459512837034507,
+     1.8945521562461562,
+     2.603622921326884,
+     1.3051762736366477,
+     1.2573339968677648
+    ],
+    "max_trim_rate": -0.1,
+    "confidence": 0.8,
+    "trim_rate": -1.0,
+    "error": "ValueError: max_trim_rate is negative."
+   }
+  ],
+  "arrays": "trimmed_match.npz",
+  "arrays_sha256": "617450bc7861521803a7b994203ef28b39922541cc612098612c735fcbc8d32c"
+ },
+ "outputs": {}
+}

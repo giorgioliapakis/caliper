@@ -1,0 +1,18 @@
+{
+ "reference": {
+  "name": "scipy.stats.qmc.Sobol",
+  "version": "1.18.1"
+ },
+ "inputs": {
+  "seeds": [
+   0,
+   1,
+   12345,
+   2147483646
+  ],
+  "n": 10113,
+  "arrays": "sobol.npz",
+  "arrays_sha256": "d5fc4d0950d7269cf3d518094cf2ec3acb254961eceebd130a0ad199f857fb76"
+ },
+ "outputs": {}
+}

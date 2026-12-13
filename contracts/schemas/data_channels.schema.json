@@ -1,0 +1,75 @@
+{
+  "additionalProperties": false,
+  "description": "One media channel (`channels`).",
+  "properties": {
+    "active_from": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Optional: the first day the channel was deliberately live. No spend is expected before it (D195)",
+      "title": "Active From"
+    },
+    "active_to": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Optional: the last day the channel was deliberately live (paused or ended after it). No spend is expected after it, so quiet days after it are a declared pause, not missing rows: the validator doesn't warn that the channel went dark or ends early (D195)",
+      "title": "Active To"
+    },
+    "channel_id": {
+      "pattern": "^[a-z0-9_]+$",
+      "title": "Channel Id",
+      "type": "string"
+    },
+    "has_geo": {
+      "description": "False for national-only media, sent with geo_id NATIONAL",
+      "title": "Has Geo",
+      "type": "boolean"
+    },
+    "name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Name"
+    },
+    "platform": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "meta, google, tiktok, ... or null for offline media",
+      "title": "Platform"
+    }
+  },
+  "required": [
+    "channel_id",
+    "has_geo"
+  ],
+  "title": "ChannelRow",
+  "type": "object"
+}

@@ -1,0 +1,128 @@
+{
+  "additionalProperties": false,
+  "description": "A past lift study or geo test (`experiments`), for calibration.",
+  "properties": {
+    "channel_id": {
+      "title": "Channel Id",
+      "type": "string"
+    },
+    "ci_high": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ci High"
+    },
+    "ci_level": {
+      "anyOf": [
+        {
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": 0.9,
+      "title": "Ci Level"
+    },
+    "ci_low": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ci Low"
+    },
+    "end_date": {
+      "format": "date",
+      "title": "End Date",
+      "type": "string"
+    },
+    "estimate": {
+      "description": "In `unit`",
+      "title": "Estimate",
+      "type": "number"
+    },
+    "experiment_id": {
+      "title": "Experiment Id",
+      "type": "string"
+    },
+    "geo_ids": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Treated geos, ';'-separated",
+      "title": "Geo Ids"
+    },
+    "kind": {
+      "enum": [
+        "geo_holdout",
+        "geo_scale",
+        "platform_lift",
+        "go_dark",
+        "other"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "kpi_name": {
+      "title": "Kpi Name",
+      "type": "string"
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Notes"
+    },
+    "start_date": {
+      "format": "date",
+      "title": "Start Date",
+      "type": "string"
+    },
+    "unit": {
+      "enum": [
+        "incremental_kpi",
+        "roi",
+        "relative_lift"
+      ],
+      "title": "Unit",
+      "type": "string"
+    }
+  },
+  "required": [
+    "experiment_id",
+    "channel_id",
+    "kind",
+    "start_date",
+    "end_date",
+    "kpi_name",
+    "estimate",
+    "unit"
+  ],
+  "title": "ExperimentRow",
+  "type": "object"
+}

@@ -1,0 +1,83 @@
+name: ci
+# Manual only: CI runs locally with `make ci` (scripts/ci-local.sh), so pushes use no
+# Actions minutes. Trigger by hand from the Actions tab if ever needed.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace
+
+  python:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: caliper
+          POSTGRES_PASSWORD: caliper
+          POSTGRES_DB: caliper
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U caliper" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      CALIPER_REQUIRE_DB: "1"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: uv sync --all-groups
+      - run: uv run maturin develop -m engine/py/Cargo.toml --release -q
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run caliper contracts export --check
+      - name: tolerances not loosened without a decision
+        run: uv run python oracles/check_tolerances.py "${{ github.event.pull_request.base.sha || github.event.before }}"
+      - run: uv run caliper db migrate
+      - run: uv run pytest
+
+  app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: app/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      # The generated API types must match the contracts (contracts/schemas and the
+      # Pydantic models gen-types reads with uv; no Rust engine needed).
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - run: uv sync
+        working-directory: ${{ github.workspace }}
+      - run: pnpm check:types
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm build

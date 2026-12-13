@@ -1,0 +1,312 @@
+{
+ "reference": {
+  "name": "pymc-marketing",
+  "version": "1.2.0"
+ },
+ "inputs": {
+  "dataset": "meridian-sample:10x52",
+  "dataset_hash": "d0bacae5e409c56f06e0fb600bc373c41c9d1e9090605c96c402f04765f160c5",
+  "variant": "cpu",
+  "spec": {
+   "spec_version": "1",
+   "kpi": "revenue",
+   "kpi_is_revenue": true,
+   "time_grain": "week",
+   "geo_level": "region",
+   "channels": [
+    {
+     "name": "channel0",
+     "spend_column": "channel0_spend",
+     "exposure_column": null,
+     "adstock": {
+      "family": "geometric",
+      "max_lag": 8
+     },
+     "saturation": {
+      "family": "hill"
+     },
+     "roi_prior": null
+    },
+    {
+     "name": "channel1",
+     "spend_column": "channel1_spend",
+     "exposure_column": null,
+     "adstock": {
+      "family": "geometric",
+      "max_lag": 8
+     },
+     "saturation": {
+      "family": "hill"
+     },
+     "roi_prior": null
+    },
+    {
+     "name": "channel2",
+     "spend_column": "channel2_spend",
+     "exposure_column": null,
+     "adstock": {
+      "family": "geometric",
+      "max_lag": 8
+     },
+     "saturation": {
+      "family": "hill"
+     },
+     "roi_prior": null
+    },
+    {
+     "name": "channel3",
+     "spend_column": "channel3_spend",
+     "exposure_column": null,
+     "adstock": {
+      "family": "geometric",
+      "max_lag": 8
+     },
+     "saturation": {
+      "family": "hill"
+     },
+     "roi_prior": null
+    },
+    {
+     "name": "channel4",
+     "spend_column": "channel4_spend",
+     "exposure_column": null,
+     "adstock": {
+      "family": "geometric",
+      "max_lag": 8
+     },
+     "saturation": {
+      "family": "hill"
+     },
+     "roi_prior": null
+    }
+   ],
+   "controls": [
+    "competitor_sales_control",
+    "sentiment_score_control",
+    "promo",
+    "organic_channel0_impression"
+   ],
+   "seasonality": "knots",
+   "sampler": {
+    "chains": 2,
+    "warmup": 200,
+    "draws": 200,
+    "seed": 1
+   },
+   "holdout": {
+    "last_n_periods": 0
+   }
+  }
+ },
+ "outputs": {
+  "estimates": [
+   {
+    "channel": "channel0",
+    "geo": null,
+    "metric": "roi",
+    "estimate": 1.8837224273781206,
+    "ci_low": 0.9900859335496935,
+    "ci_high": 3.1885171585393572,
+    "ci_level": 0.9
+   },
+   {
+    "channel": "channel1",
+    "geo": null,
+    "metric": "roi",
+    "estimate": 1.4088470683110412,
+    "ci_low": 0.6825499988307208,
+    "ci_high": 2.224098843675522,
+    "ci_level": 0.9
+   },
+   {
+    "channel": "channel2",
+    "geo": null,
+    "metric": "roi",
+    "estimate": 1.4795322513578002,
+    "ci_low": 0.7530105295479819,
+    "ci_high": 2.6177238169135557,
+    "ci_level": 0.9
+   },
+   {
+    "channel": "channel3",
+    "geo": null,
+    "metric": "roi",
+    "estimate": 1.627425858288357,
+    "ci_low": 0.8047198794244985,
+    "ci_high": 2.6663135802196023,
+    "ci_level": 0.9
+   },
+   {
+    "channel": "channel4",
+    "geo": null,
+    "metric": "roi",
+    "estimate": 1.1980482046828014,
+    "ci_low": 0.7132771598421019,
+    "ci_high": 1.9759540204401609,
+    "ci_level": 0.9
+   },
+   {
+    "channel": "channel0",
+    "geo": null,
+    "metric": "mroi",
+    "estimate": 2.067182679845299,
+    "ci_low": 1.064450032762364,
+    "ci_high": 3.4068966230432176,
+    "ci_level": 0.9
+   },
+   {
+    "channel": "channel1",
+    "geo": null,
+    "metric": "mroi",
+    "estimate": 1.5440472984952436,
+    "ci_low": 0.7436035450874517,
+    "ci_high": 2.4274469659907365,
+    "ci_level": 0.9
+   },
+   {
+    "channel": "channel2",
+    "geo": null,
+    "metric": "mroi",
+    "estimate": 1.611639759459336,
+    "ci_low": 0.8062434789982359,
+    "ci_high": 2.806810831433836,
+    "ci_level": 0.9
+   },
+   {
+    "channel": "channel3",
+    "geo": null,
+    "metric": "mroi",
+    "estimate": 1.6833478875577055,
+    "ci_low": 0.8576857160089619,
+    "ci_high": 2.6918051647100585,
+    "ci_level": 0.9
+   },
+   {
+    "channel": "channel4",
+    "geo": null,
+    "metric": "mroi",
+    "estimate": 1.2921877422368262,
+    "ci_low": 0.7978277657854091,
+    "ci_high": 2.149662107089169,
+    "ci_level": 0.9
+   },
+   {
+    "channel": "channel0",
+    "geo": null,
+    "metric": "contribution",
+    "estimate": 6216927.084857087,
+    "ci_low": 3267621.5811627903,
+    "ci_high": 10523195.134988884,
+    "ci_level": 0.9
+   },
+   {
+    "channel": "channel1",
+    "geo": null,
+    "metric": "contribution",
+    "estimate": 3815786.444279387,
+    "ci_low": 1848649.9291959836,
+    "ci_high": 6023851.991691727,
+    "ci_level": 0.9
+   },
+   {
+    "channel": "channel2",
+    "geo": null,
+    "metric": "contribution",
+    "estimate": 1511931.0740696606,
+    "ci_low": 769499.9670878529,
+    "ci_high": 2675046.778123062,
+    "ci_level": 0.9
+   },
+   {
+    "channel": "channel3",
+    "geo": null,
+    "metric": "contribution",
+    "estimate": 13045733.630488973,
+    "ci_low": 6450776.937496027,
+    "ci_high": 21373641.42627325,
+    "ci_level": 0.9
+   },
+   {
+    "channel": "channel4",
+    "geo": null,
+    "metric": "contribution",
+    "estimate": 5413670.022721378,
+    "ci_low": 3223115.032463489,
+    "ci_high": 8928825.23835082,
+    "ci_level": 0.9
+   },
+   {
+    "channel": "channel0",
+    "geo": null,
+    "metric": "adstock_decay",
+    "estimate": 0.2585707099797917,
+    "ci_low": 0.15523680472374093,
+    "ci_high": 0.3690284570692832,
+    "ci_level": 0.9
+   },
+   {
+    "channel": "channel1",
+    "geo": null,
+    "metric": "adstock_decay",
+    "estimate": 0.2674094815859697,
+    "ci_low": 0.17419250705575778,
+    "ci_high": 0.37752279761588275,
+    "ci_level": 0.9
+   },
+   {
+    "channel": "channel2",
+    "geo": null,
+    "metric": "adstock_decay",
+    "estimate": 0.26979687437197686,
+    "ci_low": 0.17451208193235515,
+    "ci_high": 0.38620418851370053,
+    "ci_level": 0.9
+   },
+   {
+    "channel": "channel3",
+    "geo": null,
+    "metric": "adstock_decay",
+    "estimate": 0.2584581088472767,
+    "ci_low": 0.16669817309353557,
+    "ci_high": 0.36396621208186003,
+    "ci_level": 0.9
+   },
+   {
+    "channel": "channel4",
+    "geo": null,
+    "metric": "adstock_decay",
+    "estimate": 0.2763381248171213,
+    "ci_low": 0.17788160423712815,
+    "ci_high": 0.38640964759098034,
+    "ci_level": 0.9
+   }
+  ],
+  "diagnostics": {
+   "rhat_max": 1.2227490433333916,
+   "ess_bulk_min": 8.000967779975978,
+   "ess_tail_min": 7.771303826967162,
+   "divergences": 0,
+   "converged": false
+  },
+  "wall_seconds": 95.42,
+  "extra": {
+   "adstock": "GeometricAdstock",
+   "chains": 2,
+   "draws": 200,
+   "n_geos": 10,
+   "n_periods": 52,
+   "nutpie_version": "0.16.11",
+   "pymc_version": "6.3.2",
+   "sampler": "nutpie",
+   "saturation": "HillSaturationSigmoid",
+   "seconds": {
+    "analysis": 10.545931374000006,
+    "build": 0.007823719000001006,
+    "posterior": 50.85399350299999,
+    "prior": 30.784858551000003
+   },
+   "tune": 200,
+   "variant": "cpu"
+  }
+ }
+}

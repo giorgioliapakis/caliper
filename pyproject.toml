@@ -1,0 +1,71 @@
+[project]
+name = "caliper-workspace"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["caliper", "caliper-sim", "caliper-adapters"]
+
+[tool.uv]
+package = false
+
+# Meridian pins arviz<0.20; nutpie needs arviz>=0.23. They run in separate Modal images.
+conflicts = [
+    [
+        { package = "caliper-adapters", extra = "meridian" },
+        { package = "caliper-adapters", extra = "pymc" },
+    ],
+]
+
+[tool.uv.workspace]
+members = ["service", "sim", "adapters"]
+
+[tool.uv.sources]
+caliper = { workspace = true }
+caliper-sim = { workspace = true }
+caliper-adapters = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
+    "ruff>=0.7",
+    "mypy>=1.13",
+    "hypothesis>=6.100",
+    "maturin>=1.15.0",
+]
+oracle = [
+    "arviz-stats[xarray]==1.3.3",
+    "pandas>=2.3.3",
+    "bridgestan>=2.9",
+    "mpmath>=1.3",
+]
+# Geo-experiment references (engine/geo oracles and bench/geo). absl-py is a
+# runtime import of meridian-geox 1.0.1 that its metadata omits (fixed upstream
+# after 1.0.1). matched_markets isn't on PyPI, so it is pinned to a commit.
+geo-oracle = [
+    "meridian-geox==1.0.1",
+    "absl-py>=2.1",
+    "matched-markets @ git+https://github.com/google/matched_markets@5e3cd95",
+    # trimmed_match 0be8552 has no wheel; oracles/geo/trimmed_match_ref.py builds
+    # its C++ core against these.
+    "pybind11>=2.13",
+    "seaborn>=0.13",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "SIM"]
+ignore = ["E501", "N803", "N806"]  # G, T, C dims are conventional in model code
+
+[tool.ruff.lint.isort]
+known-first-party = ["caliper", "caliper_sim", "caliper_adapters", "oracles", "_caliper_engine"]
+
+[tool.pytest.ini_options]
+testpaths = ["service/tests", "sim/tests", "adapters/tests", "oracles"]
+markers = [
+    "db: needs Postgres (docker compose up)",
+    "modal: runs on Modal; skipped unless CALIPER_RUN_MODAL=1",
+    "slow: slow tests, run nightly",
+]

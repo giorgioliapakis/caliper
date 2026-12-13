@@ -1,0 +1,213 @@
+{
+ "reference": {
+  "name": "arviz-stats",
+  "version": "1.3.3",
+  "arviz-base": "1.3.1",
+  "numpy": "2.4.6",
+  "scipy": "1.18.1",
+  "second": "posterior 1.7.0 (R 4.6.1)"
+ },
+ "inputs": {
+  "recipe": {
+   "name": "short_n4",
+   "seed": 21,
+   "chains": 2,
+   "draws": 4,
+   "params": [
+    {
+     "kind": "normal"
+    }
+   ]
+  },
+  "shape": [
+   2,
+   4,
+   1
+  ],
+  "sha256": "6952f7f18166ea6aea72f90a2a894aeb4cc5fdf2395a788347d0a78f258995a1",
+  "draws": [
+   -0.054610897708622375,
+   -2.180120533871036,
+   1.2010716267076003,
+   0.6516770466138979,
+   0.8655497801798768,
+   -0.22665641147562,
+   1.7041125776483446,
+   -1.6023714592277258
+  ]
+ },
+ "outputs": {
+  "arviz": {
+   "rhat": [
+    0.9012144386980897
+   ],
+   "rhat_bulk": [
+    0.9012144386980897
+   ],
+   "rhat_tail": [
+    0.8693309652337219
+   ],
+   "rhat_split": [
+    0.9201766531463329
+   ],
+   "ess_bulk": [
+    7.224719895935548
+   ],
+   "ess_tail": [
+    7.224719895935548
+   ],
+   "ess_mean": [
+    7.224719895935548
+   ],
+   "ess_q05": [
+    7.224719895935548
+   ],
+   "ess_q50": [
+    7.224719895935548
+   ],
+   "ess_q95": [
+    7.224719895935548
+   ],
+   "mcse_mean": [
+    0.5046443300941216
+   ],
+   "mcse_sd": [
+    0.23807800557426978
+   ],
+   "mcse_q05": [
+    0.976732061197708
+   ],
+   "mcse_q50": [
+    1.2339606197038013
+   ],
+   "mcse_q95": [
+    0.5262177655172233
+   ],
+   "bfmi": [
+    2.4674146489059754,
+    2.5841234817458476
+   ],
+   "summary_mean": [
+    0.044831466108339435
+   ],
+   "summary_sd": [
+    1.3564253734710243
+   ],
+   "summary_eti90_lb": [
+    -1.9779083577458774
+   ],
+   "summary_eti90_ub": [
+    1.5280482448190837
+   ],
+   "summary_ess_bulk": [
+    7.224719895935548
+   ],
+   "summary_ess_tail": [
+    7.224719895935548
+   ],
+   "summary_r_hat": [
+    0.9012144386980897
+   ],
+   "summary_mcse_mean": [
+    0.5046443300941216
+   ],
+   "summary_mcse_sd": [
+    0.23807800557426978
+   ],
+   "summary_hdi90_lb": [
+    -2.180120533871036
+   ],
+   "summary_hdi90_ub": [
+    1.7041125776483446
+   ]
+  },
+  "posterior": {
+   "rhat": [
+    0.9012144386980897
+   ],
+   "rhat_split": [
+    0.9201766531463329
+   ],
+   "ess_bulk": [
+    NaN
+   ],
+   "ess_tail": [
+    NaN
+   ],
+   "ess_mean": [
+    NaN
+   ],
+   "ess_q05": [
+    NaN
+   ],
+   "ess_q50": [
+    NaN
+   ],
+   "ess_q95": [
+    NaN
+   ],
+   "mcse_mean": [
+    NaN
+   ],
+   "mcse_sd": [
+    NaN
+   ],
+   "mcse_q05": [
+    NaN
+   ],
+   "mcse_q50": [
+    NaN
+   ],
+   "mcse_q95": [
+    NaN
+   ],
+   "mean": [
+    0.04483146610833949
+   ],
+   "sd": [
+    1.3564253734710243
+   ],
+   "q05": [
+    -1.9779083577458774
+   ],
+   "q95": [
+    1.5280482448190837
+   ]
+  },
+  "posterior_skip": {
+   "ess_bulk": {
+    "0": "very short chains: posterior stops Geyer's sequence one lag earlier (t < n - 5 vs arviz's t < n - 4) and returns NA below 3 draws per split chain"
+   },
+   "ess_tail": {
+    "0": "very short chains: posterior stops Geyer's sequence one lag earlier (t < n - 5 vs arviz's t < n - 4) and returns NA below 3 draws per split chain"
+   },
+   "ess_mean": {
+    "0": "very short chains: posterior stops Geyer's sequence one lag earlier (t < n - 5 vs arviz's t < n - 4) and returns NA below 3 draws per split chain"
+   },
+   "ess_q05": {
+    "0": "very short chains: posterior stops Geyer's sequence one lag earlier (t < n - 5 vs arviz's t < n - 4) and returns NA below 3 draws per split chain"
+   },
+   "ess_q50": {
+    "0": "very short chains: posterior stops Geyer's sequence one lag earlier (t < n - 5 vs arviz's t < n - 4) and returns NA below 3 draws per split chain"
+   },
+   "ess_q95": {
+    "0": "very short chains: posterior stops Geyer's sequence one lag earlier (t < n - 5 vs arviz's t < n - 4) and returns NA below 3 draws per split chain"
+   },
+   "mcse_mean": {
+    "0": "very short chains: posterior stops Geyer's sequence one lag earlier (t < n - 5 vs arviz's t < n - 4) and returns NA below 3 draws per split chain"
+   },
+   "mcse_sd": {
+    "0": "very short chains: posterior stops Geyer's sequence one lag earlier (t < n - 5 vs arviz's t < n - 4) and returns NA below 3 draws per split chain"
+   },
+   "mcse_q05": {
+    "0": "very short chains: posterior stops Geyer's sequence one lag earlier (t < n - 5 vs arviz's t < n - 4) and returns NA below 3 draws per split chain"
+   },
+   "mcse_q50": {
+    "0": "very short chains: posterior stops Geyer's sequence one lag earlier (t < n - 5 vs arviz's t < n - 4) and returns NA below 3 draws per split chain"
+   },
+   "mcse_q95": {
+    "0": "very short chains: posterior stops Geyer's sequence one lag earlier (t < n - 5 vs arviz's t < n - 4) and returns NA below 3 draws per split chain"
+   }
+  }
+ }
+}
