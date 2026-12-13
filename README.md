@@ -1,24 +1,32 @@
 # Caliper
 
-Open-source, agent-native marketing measurement in Rust and Python: a fast Bayesian Marketing Mix Model (MMM), a unified geo-experimentation suite, local PyMC-Marketing (`nutpie`) support, and an MCP server for AI agents.
+Open-source marketing measurement built in Rust and Python, designed from the ground up for AI agents to run locally on a laptop without a GPU.
 
-> **Status:** Validated on simulated and independent synthetic benchmarks (`docs/SCORECARD.md`), including `1e-9`–`1e-12` parity oracles against Google Meridian, `meridian-geox`, Meta `GeoLift`, `trimmed_match`, and `arviz-stats`. Every result — including failures and nulls — is reported in [`docs/SCORECARD.md`](docs/SCORECARD.md).
+Traditional marketing mix models (Meridian, PyMC, Robyn) and geo-experiment tools (GeoLift, GeoX) were built for human data scientists running 15 to 60 minute jobs in notebooks or on cloud GPUs. Caliper ports the core Bayesian MMM and geo-experiment math into **Rust**, cutting runtimes to seconds on a normal MacBook CPU.
 
----
+That speed changes how measurement works. Instead of running one slow model and hoping it is right, an AI agent can validate your data, check for unexplained spikes, run a planted-truth test, compare 4 competing models, simulate next quarter's budget, and design your next geo holdout in a single real-time session.
+
+## Why Rust + Agent-Native
+
+* **Real-time on a Mac (no GPU, no R, no JAX):** Full geo-level MMM fits run in 10 to 40 seconds on CPU. Geo holdout designs, causal readouts, anomaly checks, and budget simulations run in under 1 to 3 seconds.
+* **Built for AI agents to drive:** Every CLI command supports `--json` with a strict output envelope (`ok`, `data`, `warnings`, `errors` with fix hints, and `next_steps`). Includes a 13-tool **MCP server** (`caliper mcp`) and 14 ready-to-use agent skills.
+* **Agents propose, humans approve:** Safety caps live in `caliper.toml` (read-only to agents). Agents can diagnose models, run budget what-ifs, design experiments, and draft proposals, but cannot push live ad-account changes without human approval.
+* **Honest about uncertainty:** Every channel gets a 90% range, a model-risk score showing whether results depend on fragile assumptions, and a built-in truth check (`spikein`) on your own data before anyone moves budget.
+
+> **Status:** Validated on simulated brands and independent synthetic benchmarks. Every benchmark result, including misses and null results, is documented in [`docs/SCORECARD.md`](docs/SCORECARD.md).
 
 ## What Caliper Includes
 
-| Component | What It Does | Speed / Parity |
+| Tool | What It Does | Typical Speed (Mac CPU) |
 |---|---|---|
-| **Fast Rust MMM (`engine/core`)** | Meridian-style geo-hierarchical Bayesian MMM (adstock + Hill saturation + shrunk per-region trends `geo_trend`) on `nuts-rs` | **4–15s** on laptop CPU (**12x–150x** faster than Meridian) |
-| **Local PyMC-Marketing (`caliper.engines.pymc_local`)** | Optional local PyMC-Marketing + `nutpie` (Rust `nuts-rs`) with partially-pooled geo priors behind one engine-neutral `ResponseSurface` | Runs locally on CPU, zero GPU required |
-| **Unified Rust Geo Experiments (`engine/geo`)** | Google `meridian-geox` (TBR), **`TBR_HAC`** (autocorrelation/selection-robust, 85.5% cov vs 61% upstream), Meta `GeoLift`/ASCM, **`SYNTHDID`** (Synthetic Diff-in-Diff, 87.5% cov), Google `trimmed_match`, `matched_markets`, `ratio` | **227x** faster than R `GeoLift`; zero R or JAX needed |
-| **Quant Diagnostics & Multiverse** | `caliper multiverse` (PSIS-LOO stacking + structural sensitivity), `caliper spikein` (planted-truth check on your own data), `caliper anomalies` (fast national + per-geo residual z-scores) | Seconds on laptop CPU, **zero Postgres required** |
-| **Agent & Governance Layer** | 13-tool **MCP server (`caliper mcp`)** with `diagnose_model` (separating agent-executable vs. human/external actions), JSON-envelope CLI, 14 agent skills, and a Next.js human-approval UI (`app/`) | Deterministic math; agents propose, humans approve |
+| **Rust MMM (`engine/core`)** | Geo-level Bayesian MMM ported from Google Meridian (adstock, diminishing returns, regional trends, and geo-experiment calibration) | 10-40s |
+| **Rust Geo Experiments (`engine/geo`)** | Design matched-geo holdouts, monitor daily spend leaks, and read out lift using multiple estimators (`TBR_HAC`, Synthetic Diff-in-Diff, GeoLift, Trimmed Match) | Under 1-3s |
+| **Budget Simulator & Optimizer** | Test flat, cut, or increased quarterly budgets with downside risk (`p20`), probability of gain, and channel locks for uncertain channels | Under 1s |
+| **Built-In Trust Checks** | Compare competing model assumptions (`multiverse`), plant a fake channel with known ROI to verify signal strength (`spikein`), and flag unexplained KPI spikes (`anomalies`) | 1-45s (no database needed) |
+| **Optional PyMC-Marketing Engine** | Run PyMC-Marketing locally (via Rust `nutpie`) as a second independent engine behind the exact same budget simulator | 3-8 min (no GPU needed) |
+| **Agent & Approval Layer** | 13-tool MCP server (`caliper mcp`), JSON CLI, 14 agent skills, and a Next.js approval UI (`app/`) | Real-time |
 
----
-
-## Quickstart (Zero-Database Standalone Mode)
+## Quickstart (Local, No Database Needed)
 
 Requirements: [uv](https://docs.astral.sh/uv/) and [Rust](https://rustup.rs/).
 
@@ -27,27 +35,25 @@ git clone https://github.com/giorgioliapakis/caliper.git && cd caliper
 uv sync --all-groups
 make engine
 
-# Generate a simulated 51-state demo brand in the canonical data contract
+# Generate a simulated 51-state demo brand
 uv run caliper-sim export --world us_dtc --out data/demo/us_dtc --end yesterday
 
-# 1. Validate data hygiene (missing KPIs, spend units, regional trends, tracking shifts)
+# 1. Check data hygiene (missing days, unmapped regions, paused channels)
 uv run caliper data validate data/demo/us_dtc --json
 
-# 2. Detect unexplained national and per-geo KPI anomalies (<1s)
+# 2. Flag unexplained national and regional KPI spikes (<1s)
 uv run caliper anomalies data/demo/us_dtc --json
 
-# 3. Semi-synthetic spike-in check (proves recoverability directly on this panel)
+# 3. Plant a fake channel with known ROI to verify the model can recover truth on your data
 uv run caliper spikein data/demo/us_dtc --json
 
-# 4. Causal multiverse (PSIS-LOO stacking + structural sensitivity + geo-test priority)
+# 4. Compare 4 competing models to see which channels are reliable vs. need a geo test
 uv run caliper multiverse data/demo/us_dtc --json
 ```
 
----
+## Connecting an AI Agent (MCP + Workspaces)
 
-## Full Workspace, Reports & MCP Server
-
-For persistent workspaces, replayable runs, geo-test tracking, the MCP server, and the human-approval web UI:
+For saved workspaces, full reports, geo-experiment tracking, budget proposals, and the MCP server:
 
 ```bash
 docker compose up -d --wait
@@ -56,7 +62,7 @@ uv run caliper workspace create demo --admin you@example.com   # prints token on
 uv run caliper report data/demo/us_dtc -w demo --token <token>
 ```
 
-Connect an AI agent over stdio MCP:
+Start the MCP server for Claude, Cursor, Codex, or any MCP-compatible agent:
 
 ```bash
 CALIPER_TOKEN=<agent-token> uv run caliper mcp
@@ -64,46 +70,36 @@ CALIPER_TOKEN=<agent-token> uv run caliper mcp
 
 Available MCP tools: `channel_roi`, `data_health`, `what_changed`, `trust_report`, `recommend_test`, `design_test`, `test_status`, `propose`, `proposal_status`, `diagnose_model`, `run_multiverse`, `run_spikein`, `detect_anomalies`.
 
----
+## Bringing Your Own Data (CSV or Parquet)
 
-## Input Data Contract
+Caliper has no brittle warehouse connectors or third-party cloud dependencies. Export 4 to 6 plain **CSV or Parquet** files from Snowflake, BigQuery, Hex, Postgres, or spreadsheets into one local folder alongside a small `dataset.yaml` config (schemas in [`contracts/schemas/`](contracts/schemas/)):
 
-Caliper reads one folder of Parquet or CSV files plus `dataset.yaml` (JSON Schemas in [`contracts/schemas/`](contracts/schemas/)):
-
-| Table | Contents | Required |
+| File (`.csv` or `.parquet`) | Columns | Required |
 |---|---|---|
 | `media_daily` | `date, geo_id, channel_id, spend` (optional `impressions`) | Yes |
-| `kpi_daily` | `date, geo_id, value` (missing rows are unobserved, never zero) | Yes |
+| `kpi_daily` | `date, geo_id, value` (missing rows are treated as unobserved, never zero) | Yes |
 | `geos` | `geo_id, population` | Yes |
 | `channels` | `channel_id` | Yes |
-| `controls_daily` | Exogenous controls: promos, pricing, launches, holidays, demand proxies | No |
-| `experiments` | Past geo holdouts or lift studies with dates, lift/ROI, and SE | No |
+| `controls_daily` | Product launches, pricing changes, promos, holidays, or organic demand proxies | No |
+| `experiments` | Past geo holdout results (dates, lift or ROI, standard error) used to calibrate the model | No |
 
----
+## Optional: Local PyMC-Marketing Engine
 
-## Optional Local PyMC-Marketing Engine
-
-Install PyMC-Marketing + `nutpie` alongside the Rust engine:
+Install PyMC-Marketing alongside the default Rust engine:
 
 ```bash
 uv sync --all-groups --inexact --package caliper-adapters --extra pymc
 make engine
 ```
 
-Both `CaliperResponseSurface` (Rust) and `PyMCResponseSurface` (`caliper.engines.pymc_local`) implement the same engine-neutral `ResponseSurface` protocol (`caliper.engines.response`), including group-constrained (`GroupCap`) risk-adjusted budget optimization.
+Both engines plug into the same budget simulator and risk-adjusted optimizer (`caliper.engines.response`).
 
----
+## Docs and Licenses
 
-## Documentation & Prior Art
-
-* Architecture & v2 design: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
-* Honest benchmark scorecard (wins, failures, and nulls): [`docs/SCORECARD.md`](docs/SCORECARD.md)
+* Architecture overview: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+* Benchmark scorecard: [`docs/SCORECARD.md`](docs/SCORECARD.md)
 * Worked example report: [`docs/worked-example.md`](docs/worked-example.md)
-* PyMC-Marketing feature comparison: [`docs/PYMC-PARITY.md`](docs/PYMC-PARITY.md)
-* Contributing & security: [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md)
+* PyMC-Marketing comparison: [`docs/PYMC-PARITY.md`](docs/PYMC-PARITY.md)
+* Contributing and security: [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md)
 
-### Attribution & Licenses
-Licensed under **Apache-2.0** ([`LICENSE`](LICENSE), [`NOTICE`](NOTICE), [`LICENSES/`](LICENSES/)). Builds on prior art from:
-* [Google Meridian](https://github.com/google/meridian) (Apache-2.0)
-* [PyMC-Marketing](https://github.com/pymc-labs/pymc-marketing) (Apache-2.0) and [nuts-rs](https://github.com/pymc-devs/nuts-rs) (MIT)
-* [meridian-geox](https://github.com/google/meridian-geox) (Apache-2.0), [Meta GeoLift](https://github.com/facebookincubator/GeoLift) (MIT), [augsynth](https://github.com/ebenmichael/augsynth) (MIT), [trimmed_match](https://github.com/google/trimmed_match) (Apache-2.0), and Synthetic Difference-in-Differences (Arkhangelsky et al. 2021, BSD-3-Clause reference).
+Licensed under **Apache-2.0** ([`LICENSE`](LICENSE), [`NOTICE`](NOTICE), [`LICENSES/`](LICENSES/)). Builds on prior work from [Google Meridian](https://github.com/google/meridian), [PyMC-Marketing](https://github.com/pymc-labs/pymc-marketing), [nuts-rs](https://github.com/pymc-devs/nuts-rs), [meridian-geox](https://github.com/google/meridian-geox), [Meta GeoLift](https://github.com/facebookincubator/GeoLift), [augsynth](https://github.com/ebenmichael/augsynth), [trimmed_match](https://github.com/google/trimmed_match), and Synthetic Difference-in-Differences (Arkhangelsky et al. 2021).
