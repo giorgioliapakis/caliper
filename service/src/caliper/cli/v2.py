@@ -241,8 +241,59 @@ def anomalies_cmd(
     emit(Envelope.success(res), json_)
 
 
+def iterate_cmd(
+    folder: Annotated[Path, typer.Argument(help="Validated data-contract folder.")],
+    chains: Annotated[int, typer.Option(help="MCMC chains per candidate spec.")] = 2,
+    warmup: Annotated[int, typer.Option(help="Warmup draws per chain.")] = 250,
+    draws: Annotated[int, typer.Option(help="Posterior draws per chain.")] = 250,
+    seed: Annotated[int, typer.Option(help="Random seed.")] = 42,
+    verify_spikein: Annotated[
+        bool, typer.Option(help="Verify promoted spec with a planted-truth spike-in check.")
+    ] = True,
+    json_: JsonOpt = False,
+) -> None:
+    """Run one safe autonomous model-improvement cycle on a dataset folder.
+
+    Scores candidate specs strictly on out-of-sample PSIS-LOO ELPD + spike-in
+    truth recovery (never ROI), promotes improvements only when verified, and
+    returns prioritized `data_requests` for the user.
+    """
+    from caliper.data.validate import validate
+    from caliper.iterate import iterate_model
+
+    try:
+        rep, src = validate(folder)
+        if src is not None and hasattr(src, "con"):
+            src.con.close()
+        val_warnings = [w.model_dump(mode="json") for w in rep.warnings]
+        wk, base_spec, _ = _load_folder_dataset(folder)
+    except Exception as exc:
+        emit(Envelope.failure("E_BAD_DATA", str(exc)), json_)
+
+    spec = base_spec.model_copy(
+        update={
+            "sampler": SamplerSettings(
+                chains=chains,
+                warmup=warmup,
+                draws=draws,
+                seed=seed,
+                target_accept=0.9,
+                init_radius=0.5,
+            )
+        }
+    )
+    res = iterate_model(
+        spec,
+        wk,
+        validation_warnings=val_warnings,
+        verify_spikein=verify_spikein,
+    )
+    emit(Envelope.success(res.to_dict()), json_)
+
+
 def register(app: typer.Typer) -> None:
     app.command("multiverse")(multiverse_cmd)
     app.command("spikein")(spikein_cmd)
     app.command("diagnose")(diagnose_cmd)
     app.command("anomalies")(anomalies_cmd)
+    app.command("iterate")(iterate_cmd)

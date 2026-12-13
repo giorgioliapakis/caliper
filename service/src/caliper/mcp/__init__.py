@@ -617,5 +617,66 @@ def detect_anomalies(
     )
 
 
+@server.tool(
+    description="Run one safe autonomous model-improvement cycle on the workspace's loaded data. "
+    "Evaluates candidate specs strictly on out-of-sample PSIS-LOO ELPD plus planted-truth "
+    "spike-in recovery (never ROI), promotes a candidate only when verified, and returns "
+    "prioritized `data_requests` (specific questions for the user about anomalies, geo tests, "
+    "and data hygiene)."
+)
+def improve_model(
+    workspace: str = "default",
+    chains: int = 2,
+    warmup: int = 250,
+    draws: int = 250,
+    seed: int = 42,
+    verify_spikein: bool = True,
+) -> dict[str, Any]:
+    from caliper.contracts import ChannelSpec, ModelSpec
+    from caliper.contracts.spec import SamplerSettings
+    from caliper.datasets import load_snapshot
+    from caliper.engines.checks import conform
+    from caliper.iterate import iterate_model
+
+    with _session() as s:
+        if (denied := _gate(s, workspace)) is not None:
+            return denied
+        dh = queries.data_health(s, workspace)
+        snap_id = (dh or {}).get("snapshot_id")
+        if not snap_id:
+            return Envelope.failure(
+                "E_NO_DATA",
+                "No data snapshot is loaded in this workspace.",
+                hint="Load data first with `caliper data load`.",
+            ).model_dump(mode="json")
+        ds = load_snapshot(s, snap_id)
+    base_spec = ModelSpec(
+        kpi="revenue" if ds.revenue_per_kpi is None else "conversions",
+        kpi_is_revenue=ds.revenue_per_kpi is None,
+        time_grain="week",
+        geo_level="region",
+        channels=[ChannelSpec(name=c, spend_column=c) for c in ds.channels],
+        controls=list(ds.control_names),
+        seasonality="knots",
+        geo_scale="kpi",
+        sampler=SamplerSettings(
+            chains=chains,
+            warmup=warmup,
+            draws=draws,
+            seed=seed,
+            target_accept=0.9,
+            init_radius=0.5,
+        ),
+    )
+    wk, _ = conform(base_spec, ds)
+    res = iterate_model(
+        base_spec,
+        wk,
+        validation_warnings=list((dh or {}).get("warnings") or []),
+        verify_spikein=verify_spikein,
+    )
+    return Envelope.success(res.to_dict()).model_dump(mode="json")
+
+
 def main() -> None:  # pragma: no cover
     server.run("stdio")

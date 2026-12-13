@@ -21,17 +21,39 @@ from __future__ import annotations
 
 from caliper.geo.data import GeoPanel, check_quality
 from caliper.geo.engines import ENGINES, GeoEngine, MeridianGeoxEngine, RustGeoEngine, get_engine
+from caliper.geo.extensions import (
+    CooldownCellBreakdown,
+    CooldownReadoutResult,
+    HaloKpiSummary,
+    HaloReadoutResult,
+    MultiCellCurveSummary,
+    MultiCellPoint,
+    design_multicell,
+    readout_halo,
+    readout_with_cooldown,
+    summarize_multicell_curve,
+)
 from caliper.geo.service import agreement, design, readout
 
 __all__ = [
+    "CooldownCellBreakdown",
+    "CooldownReadoutResult",
     "ENGINES",
     "GeoEngine",
     "GeoPanel",
+    "HaloKpiSummary",
+    "HaloReadoutResult",
     "MeridianGeoxEngine",
+    "MultiCellCurveSummary",
+    "MultiCellPoint",
     "RustGeoEngine",
     "agreement",
     "check_quality",
     "design",
+    "design_multicell",
     "get_engine",
     "readout",
+    "readout_halo",
+    "readout_with_cooldown",
+    "summarize_multicell_curve",
 ]

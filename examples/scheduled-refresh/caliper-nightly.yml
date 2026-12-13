@@ -1,0 +1,43 @@
+name: Caliper Scheduled Measurement Refresh
+
+on:
+  schedule:
+    # Nightly at 07:00 UTC (data hygiene + anomaly checks)
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Refresh mode (nightly or weekly)"
+        required: true
+        default: "nightly"
+        type: choice
+        options:
+          - nightly
+          - weekly
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install dependencies and build Rust engine
+        run: |
+          uv sync --all-groups
+          make engine
+
+      # Replace this step with your Snowflake / BigQuery / Hex export into data/brand
+      - name: Export demo data (replace with warehouse export)
+        run: uv run caliper-sim export --world us_dtc --out data/brand --end yesterday
+
+      - name: Run Caliper refresh
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          MODE="${{ inputs.mode || 'nightly' }}"
+          if [ "$(date +%u)" = "1" ] && [ -z "${{ inputs.mode }}" ]; then
+            MODE="weekly"
+          fi
+          uv run python examples/scheduled-refresh/refresh.py data/brand --mode "$MODE"
