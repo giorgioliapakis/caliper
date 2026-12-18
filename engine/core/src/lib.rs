@@ -30,7 +30,8 @@ pub mod synth;
 
 pub use analysis::{DrawQuantities, generated_quantities};
 pub use config::{
-    Centring, GeoSeasonality, Knots, Likelihood, MediaEffectsDist, ModelConfig, Priors,
+    Centring, ChannelChangepoints, GeoSeasonality, Knots, Likelihood, MediaEffectsDist,
+    ModelConfig, Priors,
 };
 pub use data::{MmmInput, Prepared};
 pub use error::CoreError;

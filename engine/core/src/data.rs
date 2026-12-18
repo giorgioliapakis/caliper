@@ -211,6 +211,16 @@ pub struct Prepared {
     pub n_season: usize,
     /// (T, P) row-major, each column centred over the periods.
     pub season_basis: Vec<f64>,
+    /// Channel changepoints: number of intervals per channel (1 = static).
+    pub cp_n_intervals: Vec<usize>,
+    /// (M, T) row-major: interval index in `0..cp_n_intervals[m]` for each (channel, period).
+    pub cp_interval: Vec<usize>,
+    /// Channel indices `m` that have `cp_n_intervals[m] > 1` (in ascending order).
+    pub cp_channels: Vec<usize>,
+    /// Length M: starting offset into `cp_dev` for channel `m` (unused when static).
+    pub cp_dev_offset: Vec<usize>,
+    /// Total number of `cp_dev` parameters (`sum_{m in cp_channels} cp_n_intervals[m]`).
+    pub cp_total_devs: usize,
 }
 
 fn mean_std(xs: impl Iterator<Item = f64> + Clone) -> (f64, f64) {
@@ -522,6 +532,45 @@ impl Prepared {
             }
         };
 
+        let mut cp_n_intervals = vec![1usize; m_n];
+        let mut cp_interval = vec![0usize; m_n * t_n];
+        let mut cp_channels = Vec::new();
+        let mut cp_dev_offset = vec![0usize; m_n];
+        let mut cp_total_devs = 0usize;
+        if let Some(cp_cfg) = &cfg.changepoints {
+            if cp_cfg.per_channel.len() != m_n {
+                return Err(CoreError::Invalid(format!(
+                    "changepoints.per_channel has {} entries, expected {m_n}",
+                    cp_cfg.per_channel.len()
+                )));
+            }
+            for (m, raw_cps) in cp_cfg.per_channel.iter().enumerate() {
+                if raw_cps.is_empty() {
+                    continue;
+                }
+                let mut cps = raw_cps.clone();
+                cps.sort_unstable();
+                cps.dedup();
+                if cps.iter().any(|&c| c == 0 || c >= t_n) {
+                    return Err(CoreError::Invalid(format!(
+                        "changepoints for channel {m} must lie strictly inside 1..{t_n}, got {cps:?}"
+                    )));
+                }
+                let n_iv = cps.len() + 1;
+                cp_n_intervals[m] = n_iv;
+                cp_channels.push(m);
+                cp_dev_offset[m] = cp_total_devs;
+                cp_total_devs += n_iv;
+                let mut iv = 0usize;
+                for t in 0..t_n {
+                    while iv < cps.len() && t >= cps[iv] {
+                        iv += 1;
+                    }
+                    cp_interval[m * t_n + t] = iv;
+                }
+            }
+        }
+
         Ok(Prepared {
             n_geos: g_n,
             n_times: t_n,
@@ -553,6 +602,11 @@ impl Prepared {
             window: (cfg.max_lag + 1).min(t_n),
             n_season,
             season_basis,
+            cp_n_intervals,
+            cp_interval,
+            cp_channels,
+            cp_dev_offset,
+            cp_total_devs,
         })
     }
 }

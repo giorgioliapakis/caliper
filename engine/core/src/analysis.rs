@@ -32,6 +32,8 @@ pub struct DrawQuantities {
     pub beta_gm: Vec<f64>,
     /// (G,)
     pub tau_g: Vec<f64>,
+    /// (M,) latest-interval changepoint multiplier (1.0 for static channels).
+    pub cp_latest_mult: Vec<f64>,
 }
 
 #[inline]
@@ -55,9 +57,30 @@ pub fn generated_quantities(model: &MeridianModel, x: &[f64]) -> DrawQuantities 
     let roi = &x[lay.roi_m.clone()];
     let dev = &x[lay.beta_gm_dev.clone()];
 
+    // Channel changepoint multipliers (1.0 for static channels).
+    let mut cp_mult_t = vec![1.0; mn * tn];
+    let mut cp_latest_mult = vec![1.0; mn];
+    if !d.cp_channels.is_empty() {
+        let zetas = &x[lay.cp_zeta.clone()];
+        let cp_devs = &x[lay.cp_dev.clone()];
+        for (ci_idx, &m) in d.cp_channels.iter().enumerate() {
+            let n_iv = d.cp_n_intervals[m];
+            let off = d.cp_dev_offset[m];
+            let zeta = zetas[ci_idx];
+            let mean = cp_devs[off..off + n_iv].iter().sum::<f64>() / n_iv as f64;
+            let mult_iv: Vec<f64> = (0..n_iv)
+                .map(|k| (zeta * (cp_devs[off + k] - mean)).exp())
+                .collect();
+            cp_latest_mult[m] = mult_iv[n_iv - 1];
+            for t in 0..tn {
+                cp_mult_t[m * tn + t] = mult_iv[d.cp_interval[m * tn + t]];
+            }
+        }
+    }
+
     let mut a = vec![0.0; tn];
     let mut a_cf = vec![0.0; tn];
-    let mut io = vec![0.0; gn * mn]; // sum_t H rpk * outcome_scale
+    let mut io = vec![0.0; gn * mn]; // sum_t H * mult_t * rpk * outcome_scale
     let mut io_up = vec![0.0; gn * mn]; // same with media * 1.01
     let mut io_prior = vec![0.0; gn * mn]; // the ROI prior's numerator per unit beta
     for g in 0..gn {
@@ -66,10 +89,11 @@ pub fn generated_quantities(model: &MeridianModel, x: &[f64]) -> DrawQuantities 
             let off = (g * mn + m) * tn;
             adstock::adstock(&d.media_scaled[off..off + tn], alpha[m], d.window, &mut a);
             let s = model.slope[m];
+            let mult_t = &cp_mult_t[m * tn..(m + 1) * tn];
             let (mut base, mut up) = (0.0, 0.0);
             for t in 0..tn {
-                base += hill(a[t], ec[m], s) * rpk[t];
-                up += hill(a[t] * (1.0 + MROI_INCREMENT), ec[m], s) * rpk[t];
+                base += hill(a[t], ec[m], s) * mult_t[t] * rpk[t];
+                up += hill(a[t] * (1.0 + MROI_INCREMENT), ec[m], s) * mult_t[t] * rpk[t];
             }
             io[g * mn + m] = base * d.outcome_scale[g];
             io_up[g * mn + m] = up * d.outcome_scale[g];
@@ -82,7 +106,9 @@ pub fn generated_quantities(model: &MeridianModel, x: &[f64]) -> DrawQuantities 
                 );
                 let mut acc = 0.0;
                 for t in 0..tn {
-                    acc += (hill(a[t], ec[m], s) - hill(a_cf[t], ec[m], s)).abs() * rpk[t];
+                    acc += (hill(a[t], ec[m], s) - hill(a_cf[t], ec[m], s)).abs()
+                        * mult_t[t]
+                        * rpk[t];
                 }
                 acc * d.outcome_scale[g]
             } else {
@@ -98,6 +124,7 @@ pub fn generated_quantities(model: &MeridianModel, x: &[f64]) -> DrawQuantities 
         beta_m: vec![0.0; mn],
         beta_gm: vec![0.0; gn * mn],
         tau_g: vec![0.0; gn],
+        cp_latest_mult,
     };
     for m in 0..mn {
         let r = roi[m] * d.roi_denominator[m];

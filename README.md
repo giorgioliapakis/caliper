@@ -19,7 +19,7 @@ That speed changes how measurement works. Instead of running one slow model and 
 
 | Tool | What It Does | Typical Speed (Mac CPU) |
 |---|---|---|
-| **Rust MMM (`engine/core`)** | Geo-level Bayesian MMM ported from Google Meridian (adstock, diminishing returns, regional trends, and geo-experiment calibration) | 10-40s |
+| **Rust MMM (`engine/core`)** | Geo-level Bayesian MMM ported from Google Meridian (adstock, diminishing returns, regional trends, partially-pooled channel `changepoints`, and geo-experiment calibration) | 10-40s |
 | **Rust Geo Experiments (`engine/geo`)** | Design 2-cell, multi-cell (holdout + scale-up), or rotating pulsed geo tests; track post-test cooldown carryover; detect halo/spillover on secondary KPIs; read out with `TBR_HAC`, Synthetic Diff-in-Diff, GeoLift, and Trimmed Match | Under 1-3s |
 | **Budget Simulator, VOI & Playbooks** | Test flat, cut, or increased quarterly budgets with downside risk (`p20`), compute net expected dollar Value of Information (`voi-roadmap`), and simulate conditional Q1 -> Q2 contingency playbooks (`playbook`) | Under 1s |
 | **Built-In Trust Checks & Self-Improvement** | Compare competing models (`multiverse`), run planted-truth checks (`spikein`) and a spend-share Blind-Spot Map (`blindspot`), flag KPI spikes (`anomalies`), screen covariates with a mediator guard (`screen-controls`), track time-varying ROI (`tv-roi`), model lagged `trial -> paid` funnels (`caliper.funnel`), and auto-tune specs out-of-sample (`iterate`) | 1-45s (no database needed) |

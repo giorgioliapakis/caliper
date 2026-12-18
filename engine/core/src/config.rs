@@ -167,6 +167,33 @@ pub struct ModelConfig {
     /// effect along a given seasonal basis (e.g. yearly Fourier terms), shrunk to zero.
     /// `None` (Meridian's model): every geo shares the knots' time effect.
     pub geo_seasonality: Option<GeoSeasonality>,
+    /// Partially-pooled time-varying media effects via channel changepoints
+    /// (Meridian-style piecewise-constant intervals shrunk toward static ROI).
+    /// `None`: static channel coefficients across the entire modeling window.
+    pub changepoints: Option<ChannelChangepoints>,
+}
+
+/// Channel-specific changepoints for partially-pooled time-varying media effects.
+///
+/// For each channel `m` with `K_m >= 1` sorted changepoint period indices (`0 < cp < T`),
+/// the timeline splits into `I_m = K_m + 1` intervals. Each interval `k` gets a
+/// log-multiplier `zeta_m * (dev_{m,k} - mean_k' dev_{m,k'})`, with `dev ~ Normal(0, 1)`
+/// and `zeta_m ~ zeta` (default `HalfNormal(0.5)`), so intervals share strength and
+/// shrink back to a static effect when data is sparse while preserving the overall
+/// channel ROI prior across the full window.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ChannelChangepoints {
+    /// Length M: sorted unique changepoint period indices (`0 < idx < T`) per channel.
+    /// Empty vec for channels with static effects.
+    pub per_channel: Vec<Vec<usize>>,
+    /// Prior on each changepoint channel's shrinkage scale `zeta_m`.
+    #[serde(default = "default_changepoint_zeta")]
+    pub zeta: Prior,
+}
+
+fn default_changepoint_zeta() -> Prior {
+    Prior::HalfNormal { scale: 0.5 }
 }
 
 /// Region-specific seasonal deviations (D626).
@@ -241,6 +268,7 @@ impl Default for ModelConfig {
             media_level_shift: false,
             media_level_shift_per_geo: false,
             geo_seasonality: None,
+            changepoints: None,
         }
     }
 }

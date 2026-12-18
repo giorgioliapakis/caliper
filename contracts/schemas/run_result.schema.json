@@ -477,6 +477,26 @@
     "ModelSpec": {
       "description": "A complete, reproducible description of one MMM.",
       "properties": {
+        "changepoints": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "items": {
+                  "format": "date",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional per-channel changepoint dates for partially-pooled time-varying media effects (Meridian-style piecewise-constant intervals shrunk toward static ROI). Maps channel name -> sorted list of change dates. Future budget projections use the most recent interval.",
+          "title": "Changepoints"
+        },
         "channels": {
           "items": {
             "$ref": "#/$defs/ChannelSpec"

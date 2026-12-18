@@ -33,6 +33,10 @@ pub struct Layout {
     /// standard-normal deviations (G, P); empty without it.
     pub season_xi: Range<usize>,
     pub season_dev: Range<usize>,
+    /// Channel changepoints: per-changepoint-channel shrinkage scale `zeta` and
+    /// standard-normal interval deviations; empty without changepoints.
+    pub cp_zeta: Range<usize>,
+    pub cp_dev: Range<usize>,
     pub dim: usize,
     /// Prior and support of every element.
     pub priors: Vec<Prior>,
@@ -92,6 +96,8 @@ impl Layout {
         let gamma_gc_dev = take(g * c);
         let season_xi = take(ns);
         let season_dev = take(g * ns);
+        let cp_zeta = take(data.cp_channels.len());
+        let cp_dev = take(data.cp_total_devs);
         let dim = off;
 
         let std_normal = Prior::Normal {
@@ -149,6 +155,20 @@ impl Layout {
                 names.extend((1..=ns).map(|pi| format!("season_dev.{gi}.{pi}")));
             }
         }
+        if !data.cp_channels.is_empty() {
+            let zeta_prior = cfg
+                .changepoints
+                .as_ref()
+                .expect("cp_channels non-empty comes from changepoints")
+                .zeta;
+            priors.extend(std::iter::repeat_n(zeta_prior, data.cp_channels.len()));
+            names.extend(data.cp_channels.iter().map(|&mi| format!("cp_zeta.{}", mi + 1)));
+            priors.extend(std::iter::repeat_n(std_normal, data.cp_total_devs));
+            for &mi in &data.cp_channels {
+                let n_iv = data.cp_n_intervals[mi];
+                names.extend((1..=n_iv).map(|ki| format!("cp_dev.{}.{}", mi + 1, ki)));
+            }
+        }
         debug_assert_eq!(priors.len(), dim);
         for pr in &priors {
             pr.validate().map_err(CoreError::Invalid)?;
@@ -161,6 +181,7 @@ impl Layout {
             ("roi_m", &roi_m),
             ("xi_c", &xi_c),
             ("season_xi", &season_xi),
+            ("cp_zeta", &cp_zeta),
         ];
         for (name, r) in must_be_positive {
             for i in r.clone() {
@@ -209,6 +230,8 @@ impl Layout {
             gamma_gc_dev,
             season_xi,
             season_dev,
+            cp_zeta,
+            cp_dev,
             dim,
             priors,
             supports,

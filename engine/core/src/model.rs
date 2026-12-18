@@ -69,6 +69,12 @@ struct Workspace {
     /// the residuals' projection on the basis (G, P) in the reverse pass.
     season_cdev: Vec<f64>,
     season_gb: Vec<f64>,
+    /// Channel changepoints: centred interval deviations, interval multipliers,
+    /// expanded (M, T) multipliers (1.0 for static channels), and reverse adjoints.
+    cp_cdev: Vec<f64>,
+    cp_mult_iv: Vec<f64>,
+    cp_mult_t: Vec<f64>,
+    cp_gmult: Vec<f64>,
     /// Sampling with the media-level shift (`ModelConfig::media_level_shift`, D623):
     /// the knots in `x` are the sampler's (the level including media) until `forward`
     /// moves them to the model's.
@@ -104,6 +110,10 @@ impl Workspace {
             gamma_gc: vec![0.0; g * c],
             season_cdev: vec![0.0; g * d.n_season],
             season_gb: vec![0.0; g * d.n_season],
+            cp_cdev: vec![0.0; d.cp_total_devs],
+            cp_mult_iv: vec![1.0; d.cp_total_devs],
+            cp_mult_t: vec![1.0; m * t],
+            cp_gmult: vec![0.0; d.cp_total_devs],
             shift_knots: false,
             media_mean: 0.0,
             media_geo: vec![0.0; g],
@@ -356,6 +366,27 @@ impl MeridianModel {
         let base = d.baseline_geo;
         let x = &ws.x;
 
+        // Channel changepoints: centred log-multipliers per interval (1.0 for static channels).
+        if !d.cp_channels.is_empty() {
+            let zetas = &x[lay.cp_zeta.clone()];
+            let devs = &x[lay.cp_dev.clone()];
+            for (ci_idx, &m) in d.cp_channels.iter().enumerate() {
+                let n_iv = d.cp_n_intervals[m];
+                let off = d.cp_dev_offset[m];
+                let zeta = zetas[ci_idx];
+                let mean = devs[off..off + n_iv].iter().sum::<f64>() / n_iv as f64;
+                for k in 0..n_iv {
+                    let cd = devs[off + k] - mean;
+                    ws.cp_cdev[off + k] = cd;
+                    ws.cp_mult_iv[off + k] = (zeta * cd).exp();
+                }
+                for t in 0..tn {
+                    let iv = d.cp_interval[m * tn + t];
+                    ws.cp_mult_t[m * tn + t] = ws.cp_mult_iv[off + iv];
+                }
+            }
+        }
+
         // Media: adstock (with alpha tangent), Hill, and incremental outcome per unit beta.
         let alpha = &x[lay.alpha_m.clone()];
         let ec = &x[lay.ec_m.clone()];
@@ -369,13 +400,14 @@ impl MeridianModel {
                 let adot = &mut ws.adot[off..off + tn];
                 adstock::adstock_with_tangent(xs, alpha[m], w, a, adot);
                 let h = &mut ws.h[off..off + tn];
+                let mult_t = &ws.cp_mult_t[m * tn..(m + 1) * tn];
                 let e = ec[m];
                 let mut acc = 0.0;
                 if slope[m] == 1.0 {
                     for t in 0..tn {
                         let v = a[t] / (a[t] + e);
                         h[t] = v;
-                        acc += v * rpk[t];
+                        acc += v * mult_t[t] * rpk[t];
                     }
                 } else {
                     let s = slope[m];
@@ -384,7 +416,7 @@ impl MeridianModel {
                         let as_ = a[t].powf(s);
                         let v = as_ / (as_ + es);
                         h[t] = v;
-                        acc += v * rpk[t];
+                        acc += v * mult_t[t] * rpk[t];
                     }
                 }
                 if d.calibrated[m] {
@@ -410,7 +442,7 @@ impl MeridianModel {
                         hc[t] = v;
                         let diff = h[t] - v;
                         sg[t] = if diff < 0.0 { -1.0 } else { 1.0 };
-                        acc += diff.abs() * rpk[t];
+                        acc += diff.abs() * mult_t[t] * rpk[t];
                     }
                 }
                 ws.io[g * mn + m] = scale * acc;
@@ -458,7 +490,9 @@ impl MeridianModel {
             for g in 0..gn {
                 for m in 0..mn {
                     let h = &ws.h[(g * mn + m) * tn..(g * mn + m + 1) * tn];
-                    tot += ws.beta[g * mn + m] * h.iter().sum::<f64>();
+                    let mult_t = &ws.cp_mult_t[m * tn..(m + 1) * tn];
+                    let s: f64 = (0..tn).map(|t| h[t] * mult_t[t]).sum();
+                    tot += ws.beta[g * mn + m] * s;
                 }
             }
             ws.media_mean = tot / (gn * tn) as f64;
@@ -466,7 +500,9 @@ impl MeridianModel {
                 let mut tg = 0.0;
                 for m in 0..mn {
                     let h = &ws.h[(g * mn + m) * tn..(g * mn + m + 1) * tn];
-                    tg += ws.beta[g * mn + m] * h.iter().sum::<f64>();
+                    let mult_t = &ws.cp_mult_t[m * tn..(m + 1) * tn];
+                    let s: f64 = (0..tn).map(|t| h[t] * mult_t[t]).sum();
+                    tg += ws.beta[g * mn + m] * s;
                 }
                 ws.media_geo[g] = tg / tn as f64;
             }
@@ -537,8 +573,9 @@ impl MeridianModel {
             for m in 0..mn {
                 let b = ws.beta[g * mn + m];
                 let h = &ws.h[(g * mn + m) * tn..(g * mn + m + 1) * tn];
+                let mult_t = &ws.cp_mult_t[m * tn..(m + 1) * tn];
                 for t in 0..tn {
-                    pred[t] += b * h[t];
+                    pred[t] += b * mult_t[t] * h[t];
                 }
             }
             for c in 0..cn {
@@ -783,9 +820,10 @@ impl MeridianModel {
             let e = &ws.e[g * tn..(g + 1) * tn];
             for m in 0..mn {
                 let h = &ws.h[(g * mn + m) * tn..(g * mn + m + 1) * tn];
+                let mult_t = &ws.cp_mult_t[m * tn..(m + 1) * tn];
                 let mut s = 0.0;
                 for t in 0..tn {
-                    s += e[t] * h[t];
+                    s += e[t] * mult_t[t] * h[t];
                 }
                 ws.q[g * mn + m] = s;
             }
@@ -847,14 +885,59 @@ impl MeridianModel {
             }
         }
 
-        // Reverse: Hill and adstock into ec_m and alpha_m. The predictor sees H;
-        // the ROI map sees H (or |H - H_cf| for a calibrated channel).
+        // Reverse: channel changepoints (`cp_zeta`, `cp_dev`).
+        if !d.cp_channels.is_empty() {
+            let zeta_off = lay.cp_zeta.start;
+            let dev_off_base = lay.cp_dev.start;
+            for (ci_idx, &m) in d.cp_channels.iter().enumerate() {
+                let n_iv = d.cp_n_intervals[m];
+                let off_iv = d.cp_dev_offset[m];
+                let cal = d.calibrated[m];
+                ws.cp_gmult[off_iv..off_iv + n_iv].fill(0.0);
+                for g in 0..gn {
+                    let i = g * mn + m;
+                    let b = ws.beta[i];
+                    let qi = ws.q[i];
+                    let off_h = i * tn;
+                    let e = &ws.e[g * tn..(g + 1) * tn];
+                    let rpk = &d.revenue_per_kpi[g * tn..(g + 1) * tn];
+                    for t in 0..tn {
+                        let iv = d.cp_interval[m * tn + t];
+                        let h_t = ws.h[off_h + t];
+                        let h_io = if cal {
+                            (h_t - ws.h_cf[off_h + t]).abs()
+                        } else {
+                            h_t
+                        };
+                        ws.cp_gmult[off_iv + iv] += e[t] * b * h_t + qi * h_io * rpk[t];
+                    }
+                }
+                let zeta = ws.x[zeta_off + ci_idx];
+                let mut sum_glog = 0.0;
+                let mut gzeta = 0.0;
+                for k in 0..n_iv {
+                    let glog = ws.cp_gmult[off_iv + k] * ws.cp_mult_iv[off_iv + k];
+                    sum_glog += glog;
+                    gzeta += glog * ws.cp_cdev[off_iv + k];
+                }
+                let mean_glog = sum_glog / n_iv as f64;
+                ws.gx[zeta_off + ci_idx] += gzeta;
+                for k in 0..n_iv {
+                    let glog = ws.cp_gmult[off_iv + k] * ws.cp_mult_iv[off_iv + k];
+                    ws.gx[dev_off_base + off_iv + k] += zeta * (glog - mean_glog);
+                }
+            }
+        }
+
+        // Reverse: Hill and adstock into ec_m and alpha_m. The predictor sees H * mult_t;
+        // the ROI map sees H * mult_t (or |H - H_cf| * mult_t for a calibrated channel).
         let alpha_off = lay.alpha_m.start;
         let ec_off = lay.ec_m.start;
         for m in 0..mn {
             let e_m = ws.x[ec_off + m];
             let s = slope[m];
             let cal = d.calibrated[m];
+            let mult_t = &ws.cp_mult_t[m * tn..(m + 1) * tn];
             let mut galpha = 0.0;
             let mut gec = 0.0;
             for g in 0..gn {
@@ -873,12 +956,13 @@ impl MeridianModel {
                     };
                     let sg = if cal { &ws.sgn[off..off + tn] } else { &[][..] };
                     let hbar_at = |t: usize| -> f64 {
+                        let mt = mult_t[t];
                         if !cal {
-                            e[t] * b + qi * rpk[t]
+                            mt * (e[t] * b + qi * rpk[t])
                         } else if pass == 0 {
-                            e[t] * b + qi * rpk[t] * sg[t]
+                            mt * (e[t] * b + qi * rpk[t] * sg[t])
                         } else {
-                            -qi * rpk[t] * sg[t]
+                            -mt * qi * rpk[t] * sg[t]
                         }
                     };
                     if s == 1.0 {
@@ -1201,4 +1285,90 @@ impl MeridianModel {
 pub(crate) fn poisson_lpmf(y: f64, lam: f64, lg_y1: f64) -> (f64, f64) {
     let ylog = if y > 0.0 { y * lam.ln() } else { 0.0 };
     (ylog - lam - lg_y1, y / lam - 1.0)
+}
+
+#[cfg(test)]
+mod changepoint_tests {
+    use super::*;
+    use crate::config::ChannelChangepoints;
+    use crate::prior::Prior;
+
+    #[test]
+    fn changepoint_analytical_gradient_matches_finite_difference() {
+        let (g, t, m) = (3, 12, 2);
+        let mut kpi = Vec::with_capacity(g * t);
+        let mut media = Vec::with_capacity(g * t * m);
+        for gi in 0..g {
+            for ti in 0..t {
+                let s0 = 10.0 + ((gi * 7 + ti * 3) % 11) as f64;
+                let s1 = 8.0 + ((gi * 5 + ti * 2) % 9) as f64;
+                media.push(s0);
+                media.push(s1);
+                let mult = if ti >= 6 { 1.8 } else { 0.6 };
+                kpi.push(100.0 + 15.0 * gi as f64 + mult * 2.0 * s0 + 1.2 * s1);
+            }
+        }
+        let input = MmmInput {
+            n_geos: g,
+            n_times: t,
+            n_channels: m,
+            n_controls: 0,
+            kpi,
+            population: vec![1000.0, 1500.0, 1200.0],
+            media: media.clone(),
+            spend: media,
+            controls: vec![],
+            revenue_per_kpi: None,
+            holdout: None,
+            kpi_observed: None,
+        };
+        let mut cfg = ModelConfig {
+            max_lag: 4,
+            media_level_shift: true,
+            media_level_shift_per_geo: true,
+            changepoints: Some(ChannelChangepoints {
+                per_channel: vec![vec![4, 8], vec![]],
+                zeta: Prior::HalfNormal { scale: 0.5 },
+            }),
+            ..ModelConfig::default()
+        };
+        // Test both standard and calibrated channel with changepoints.
+        for calibrated in [false, true] {
+            if calibrated {
+                let mut mask = vec![false; t * m];
+                for ti in 2..10 {
+                    mask[ti * m] = true;
+                }
+                for ti in 0..t {
+                    mask[ti * m + 1] = true;
+                }
+                cfg.roi_calibration_period = Some(mask);
+            }
+            let mut model = MeridianModel::new(&input, cfg.clone()).unwrap();
+            let dim = model.dim();
+            let theta: Vec<f64> = (0..dim).map(|i| 0.15 * ((i % 7) as f64 - 3.0)).collect();
+            let mut grad = vec![0.0; dim];
+            let lp = model.logp_grad(&theta, &mut grad);
+            assert!(lp.is_finite());
+
+            let eps = 1e-6;
+            for i in 0..dim {
+                let mut tp = theta.clone();
+                let mut tm = theta.clone();
+                tp[i] += eps;
+                tm[i] -= eps;
+                let fd = (model.logp(&tp) - model.logp(&tm)) / (2.0 * eps);
+                let err = (grad[i] - fd).abs();
+                let tol = 1e-5 * (1.0 + fd.abs());
+                assert!(
+                    err <= tol,
+                    "calibrated={calibrated} grad mismatch at idx={i} ({}): analytic={} fd={} err={}",
+                    model.layout.names[i],
+                    grad[i],
+                    fd,
+                    err
+                );
+            }
+        }
+    }
 }

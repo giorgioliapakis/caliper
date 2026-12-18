@@ -158,6 +158,12 @@ class CaliperResponseSurface:
 
         d = draws_from_fit(spec, wk, draws)
         plan = default_plan(d, horizon_weeks + tail_weeks)
+        if factors is None and "cp_latest_mult" in draws:
+            cm = np.asarray(draws["cp_latest_mult"], dtype=float)
+            if cm.ndim == 3:
+                cm = cm.reshape(-1, cm.shape[-1])
+            if cm.shape == (d.beta.shape[0], len(d.channels)) and not np.allclose(cm, 1.0):
+                factors = cm
         rm = ResponseModel.build(d, plan, factors=factors)
         return cls(model=rm, horizon_weeks=horizon_weeks, tail_weeks=tail_weeks)
 

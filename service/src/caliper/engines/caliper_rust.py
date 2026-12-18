@@ -84,7 +84,7 @@ NAME = "caliper"
 CI_LEVEL = 0.9
 MAX_THREADS = 8
 #: Draws that are deterministic transforms of the sampled parameters: not checked.
-EXCLUDED_PARAMS = ("beta_gm",)
+EXCLUDED_PARAMS = ("beta_gm", "cp_latest_mult")
 #: See `CaliperRustEngine.input_mapping_version`.
 INPUT_MAPPING_VERSION = 2
 #: Derived draws behind the reported estimates: not in R-hat/ESS, but must be finite.
@@ -247,15 +247,49 @@ def geo_seasonality(spec: ModelSpec, dates) -> dict | None:
     }
 
 
+#: Default HalfNormal shrinkage scale for partially-pooled channel changepoints.
+CHANGEPOINT_ZETA_SCALE = 0.5
+
+
+def channel_changepoints(spec: ModelSpec, dates: list) -> dict | None:
+    """Map `spec.changepoints` dates onto period indices for the Rust engine, or None."""
+    raw = getattr(spec, "changepoints", None)
+    if not raw:
+        return None
+    t_n = len(dates)
+    per_channel: list[list[int]] = []
+    any_cp = False
+    for ch in spec.channels:
+        cp_dates = sorted(set(raw.get(ch.name) or []))
+        indices: list[int] = []
+        for d in cp_dates:
+            idx = next((i for i, dt in enumerate(dates) if dt >= d), None)
+            if idx is not None and 0 < idx < t_n:
+                indices.append(idx)
+        indices = sorted(set(indices))
+        if indices:
+            any_cp = True
+        per_channel.append(indices)
+    if not any_cp:
+        return None
+    return {
+        "per_channel": per_channel,
+        "zeta": {"dist": "half_normal", "scale": float(CHANGEPOINT_ZETA_SCALE)},
+    }
+
+
 def calibrated_config(spec: ModelSpec, data: MMMDataset) -> dict:
     """`model_config` plus what depends on the dataset's periods: the ROI calibration
-    periods (D202) and the region-specific seasonality (D626)."""
+    periods (D202), region-specific seasonality (D626), and channel changepoints."""
     from caliper.calibration import calibration_mask
 
     cfg = model_config(spec)
     gs = geo_seasonality(spec, list(data.dates))
     if gs is not None:
         cfg["geo_seasonality"] = gs
+    cp = channel_changepoints(spec, list(data.dates))
+    if cp is not None:
+        cfg["changepoints"] = cp
     try:
         mask = calibration_mask(spec, list(data.dates))
     except ValueError as exc:
@@ -468,6 +502,8 @@ def fit_draws(fit: dict) -> dict[str, np.ndarray]:
         "incremental_outcome": fit["incremental_outcome"],
         "beta_gm": fit["beta_gm"],
     }
+    if "cp_latest_mult" in fit:
+        draws["cp_latest_mult"] = fit["cp_latest_mult"]
     for i, n in enumerate(fit["param_names"]):
         draws[n] = fit["params"][:, :, i]
     return draws
@@ -511,6 +547,10 @@ def param_labels(
             label = f"season_dev[{pick(geos, idx[0])}, {_season_term(idx[1])}]"
         elif base == "season_xi" and len(idx) == 1:
             label = f"season_xi[{_season_term(idx[0])}]"
+        elif base == "cp_zeta" and len(idx) == 1:
+            label = f"cp_zeta[{pick(channels, idx[0])}]"
+        elif base == "cp_dev" and len(idx) == 2:
+            label = f"cp_dev[{pick(channels, idx[0])}, interval_{idx[1]}]"
         elif idx:
             label = f"{base}[{', '.join(idx)}]"
         else:

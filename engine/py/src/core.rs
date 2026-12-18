@@ -223,6 +223,10 @@ fn fit_mmm<'py>(
         arr(py, gather(&|d| &d.beta_gm), vec![ch, dr, g, m])?,
     )?;
     out.set_item("tau_g", arr(py, gather(&|d| &d.tau_g), vec![ch, dr, g])?)?;
+    out.set_item(
+        "cp_latest_mult",
+        arr(py, gather(&|d| &d.cp_latest_mult), vec![ch, dr, m])?,
+    )?;
     let st = res.stats;
     let to_f = |v: &[u64]| v.iter().map(|&x| x as f64).collect::<Vec<f64>>();
     out.set_item(
@@ -459,6 +463,10 @@ fn quantities<'py>(
     out.set_item(
         "beta_gm",
         arr(py, col(&|d| &d.beta_gm), vec![n, input.n_geos, m])?,
+    )?;
+    out.set_item(
+        "cp_latest_mult",
+        arr(py, col(&|d| &d.cp_latest_mult), vec![n, m])?,
     )?;
     Ok(out)
 }

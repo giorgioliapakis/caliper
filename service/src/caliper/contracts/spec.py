@@ -148,7 +148,7 @@ class Holdout(BaseModel):
 
 
 #: ModelSpec fields added after spec version 1 shipped (D161): not in the hash while unset.
-_OMIT_WHEN_UNSET = ("knots", "likelihood", "geo_scale", "geo_trend")
+_OMIT_WHEN_UNSET = ("knots", "likelihood", "geo_scale", "geo_trend", "changepoints")
 #: The same for SamplerSettings fields (D384, D715).
 _SAMPLER_OMIT_WHEN_UNSET = ("target_accept", "init_radius")
 #: The same for ChannelSpec fields (D202).
@@ -206,6 +206,13 @@ class ModelSpec(BaseModel):
         "geos, so national knots keep the shared trend). Absorbs differential regional growth "
         "rates that otherwise inflate media credit (D703, D712). Default (unset/False): off.",
     )
+    changepoints: dict[str, list[date]] | None = Field(
+        default=None,
+        description="Optional per-channel changepoint dates for partially-pooled time-varying "
+        "media effects (Meridian-style piecewise-constant intervals shrunk toward static ROI). "
+        "Maps channel name -> sorted list of change dates. Future budget projections use the "
+        "most recent interval.",
+    )
     sampler: SamplerSettings = Field(default_factory=SamplerSettings)
     holdout: Holdout = Field(default_factory=Holdout)
 
@@ -214,6 +221,11 @@ class ModelSpec(BaseModel):
         names = [c.name for c in self.channels]
         if len(names) != len(set(names)):
             raise ValueError("channel names must be unique")
+        if self.changepoints:
+            known = set(names)
+            unknown = sorted(set(self.changepoints) - known)
+            if unknown:
+                raise ValueError(f"changepoints reference unknown channels: {unknown}")
         return self
 
     @model_validator(mode="after")
